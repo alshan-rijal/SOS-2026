@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { ArrowRight, Lock, MapPin, ThumbsUp } from 'lucide-react'
+import { ArrowRight, Lock, ThumbsUp } from 'lucide-react'
+import { REPORT_ICON_URL } from '@/lib/mapIcons'
 import { SeverityBadge, StatusBadge } from '@/components/Badges'
 import { categoryLabel, timeAgo } from '@/lib/reports'
 import { useLanguage } from '@/components/LanguageContext'
 
-export default function ReportCard({ report, onVerify, isVerifying = false }) {
+export default function ReportCard({ report, onVerify, isVerifying = false, verifyDisabledReason = null }) {
   const { t, lang, localize } = useLanguage()
   return (
     <article className="card card-hover flex min-w-0 flex-col p-5">
@@ -27,7 +28,8 @@ export default function ReportCard({ report, onVerify, isVerifying = false }) {
       </h3>
 
       <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink/55">
-        <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
+        <img src={REPORT_ICON_URL} alt="" className="h-4 w-4 shrink-0 object-contain" />
         <span className="truncate">
           {categoryLabel(report.category, lang)}
           {localize(report, 'locationName') ? ` · ${localize(report, 'locationName')}` : ''}
@@ -47,7 +49,18 @@ export default function ReportCard({ report, onVerify, isVerifying = false }) {
         </span>
 
         <div className="flex shrink-0 items-center gap-2">
-          {onVerify ? (
+          {verifyDisabledReason ? (
+            // Admins (or signed-out) cannot verify: neutral label, tooltip, no handler.
+            <button
+              type="button"
+              disabled
+              title={verifyDisabledReason}
+              className="btn btn-ghost px-2.5 text-xs text-ink/50"
+            >
+              <ThumbsUp className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+              {verifyDisabledReason}
+            </button>
+          ) : onVerify ? (
             <button
               type="button"
               onClick={() => onVerify(report)}

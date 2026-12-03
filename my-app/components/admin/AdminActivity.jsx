@@ -43,7 +43,7 @@ export default function AdminActivity() {
 
   return (
     <div className="space-y-5">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Activity log' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Audit Log' }]} />
 
       {dbStale ? <DbNotice /> : null}
       {error ? <ErrorCard message={error.message} detail={error.detail} onRetry={load} /> : null}

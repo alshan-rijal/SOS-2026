@@ -65,13 +65,13 @@ export default function ResetPasswordForm() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/forgot-password"
-            className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+            className="btn btn-cta px-4"
           >
             {t('Request a new link')}
           </Link>
           <Link
             href="/login"
-            className="rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+            className="btn btn-outline px-4"
           >
             {t('Back to sign in')}
           </Link>
@@ -90,7 +90,7 @@ export default function ResetPasswordForm() {
         </div>
         <Link
           href="/dashboard"
-          className="mt-6 inline-block rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+          className="btn btn-cta mt-6 px-4"
         >
           {t('Go to dashboard')}
         </Link>
@@ -130,14 +130,14 @@ export default function ResetPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-cta w-full px-4"
         >
           {isLoading ? t('Updating…') : t('Update password')}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-semibold text-ink hover:underline">
+        <Link href="/login" className="link-underline font-semibold text-ink">
           {t('Back to sign in')}
         </Link>
       </p>

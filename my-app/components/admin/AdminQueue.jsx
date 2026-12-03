@@ -89,7 +89,7 @@ export default function AdminQueue() {
 
   return (
     <div className="space-y-5">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Verification queue' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Moderation Queue' }]} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink/60">{t('Oldest first. Verify to move a report to Under verification.')}</p>

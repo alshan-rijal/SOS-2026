@@ -18,7 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { ITAHARI_CENTER } from '@/lib/reports'
+import { ADMIN_BLOCKED_MESSAGE, ITAHARI_CENTER } from '@/lib/reports'
 import {
   EVENTS_BACKEND,
   createApplication,
@@ -26,6 +26,7 @@ import {
   getEvent,
   updateApplication,
 } from '@/lib/events'
+import { usePermissions } from '@/lib/permissions'
 import { EVENT_TYPES, eventTypeMeta } from '@/components/EventTypeIcon'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { Field, inputClass, inputIdle, inputInvalid } from '@/components/Field'
@@ -127,6 +128,7 @@ export default function EventForm() {
   const supabase = useMemo(() => createClient(), [])
   const editId = searchParams.get('edit')
   const { t } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [user, setUser] = useState(undefined) // undefined = loading, null = signed out
   const [todayDate, setTodayDate] = useState('')
@@ -416,6 +418,11 @@ export default function EventForm() {
 
   async function handleSubmit(submitEvent) {
     submitEvent.preventDefault()
+    // Enforce the admin rule before any request.
+    if (isAdmin) {
+      setFormError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (!validateStep(5) || !user || isSubmitting) return
 
     setIsSubmitting(true)
@@ -524,13 +531,13 @@ export default function EventForm() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/login?next=/events/new"
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+              className="btn btn-cta px-4"
             >
               {t('Log in')}
             </Link>
             <Link
               href="/register"
-              className="rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+              className="btn btn-outline px-4"
             >
               {t('Create account')}
             </Link>
@@ -565,13 +572,13 @@ export default function EventForm() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/profile?tab=events"
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+              className="btn btn-cta px-4"
             >
               {t('My events')}
             </Link>
             <Link
               href="/events"
-              className="rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+              className="btn btn-outline px-4"
             >
               {t('Browse events')}
             </Link>
@@ -872,6 +879,7 @@ export default function EventForm() {
                     showPopups={false}
                     showZones={false}
                     fitToReports={false}
+                    embedded
                   />
                 </div>
                 <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/50">
@@ -1183,7 +1191,7 @@ export default function EventForm() {
             <button
               type="button"
               onClick={goBack}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+              className="btn btn-outline justify-center px-4"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               {t('Back')}
@@ -1191,7 +1199,7 @@ export default function EventForm() {
           ) : (
             <Link
               href="/events"
-              className="inline-flex items-center justify-center rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+              className="btn btn-outline justify-center px-4"
             >
               {t('Cancel')}
             </Link>
@@ -1210,7 +1218,7 @@ export default function EventForm() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-cta justify-center px-5"
             >
               <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
               {isSubmitting

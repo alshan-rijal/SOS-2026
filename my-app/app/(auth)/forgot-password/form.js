@@ -87,14 +87,14 @@ export default function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-cta w-full px-4"
         >
           {isLoading ? t('Sending…') : t('Send reset link')}
         </button>
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link href="/login" className="font-semibold text-ink hover:underline">
+        <Link href="/login" className="link-underline font-semibold text-ink">
           {t('Back to sign in')}
         </Link>
       </p>

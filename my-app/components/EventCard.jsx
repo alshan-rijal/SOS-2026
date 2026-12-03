@@ -14,7 +14,7 @@ export function EventCardSkeleton() {
 }
 
 /** Public event card: icon, title, date, place and "N going". */
-export default function EventCard({ event, onJoin, onLeave, joining = false }) {
+export default function EventCard({ event, onJoin, onLeave, joining = false, joinDisabledReason = null }) {
   const { t, lang, localize } = useLanguage()
   const meta = eventTypeMeta(event.type)
   const phase = eventPhase(event)
@@ -69,6 +69,11 @@ export default function EventCard({ event, onJoin, onLeave, joining = false }) {
 
         {event.isOrganiser ? (
           <span className="text-xs font-semibold text-ink/55">{t('You are organising')}</span>
+        ) : joinDisabledReason ? (
+          // Admins (or signed-out) cannot join: neutral label, tooltip, no handler.
+          <button type="button" disabled title={joinDisabledReason} className="btn btn-ghost px-3 text-xs text-ink/50">
+            {joinDisabledReason}
+          </button>
         ) : phase === 'ended' ? (
           <span className="text-xs font-semibold text-ink/55">{t('Ended')}</span>
         ) : onJoin ? (

@@ -10,7 +10,7 @@ export default function AdminPage({ children }) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface px-[clamp(16px,2vw,24px)] py-6">
+        <div className="min-h-dvh bg-surface px-[clamp(16px,2vw,24px)] py-6">
           <div className="mx-auto h-96 w-full max-w-[1600px] animate-pulse rounded-[14px] bg-white" />
         </div>
       }

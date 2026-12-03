@@ -28,7 +28,8 @@ import {
   listParticipants,
   reviewEvent,
 } from '@/lib/events'
-import { errorDetail } from '@/lib/reports'
+import { ADMIN_BLOCKED_MESSAGE, errorDetail } from '@/lib/reports'
+import { usePermissions } from '@/lib/permissions'
 import { EventPhaseBadge, EventStatusBadge, SampleBadge } from '@/components/Badges'
 import EventTypeIcon, { eventTypeMeta } from '@/components/EventTypeIcon'
 import { useLanguage } from '@/components/LanguageContext'
@@ -162,6 +163,7 @@ export default function EventDetail() {
   const { id } = useParams()
   const { t, lang, localize } = useLanguage()
 
+  const { isAdmin: viewerIsAdmin } = usePermissions()
   const [event, setEvent] = useState(null)
   const [notFound, setNotFound] = useState(false)
   const [viewerId, setViewerId] = useState(null)
@@ -228,6 +230,10 @@ export default function EventDetail() {
 
   async function runWrite(action) {
     if (!event || busy) return
+    if (viewerIsAdmin) {
+      setError({ message: t(ADMIN_BLOCKED_MESSAGE), detail: '' })
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -418,6 +424,7 @@ export default function EventDetail() {
                   showPopups={false}
                   showLegend={false}
                   className="h-full"
+                  embedded
                 />
               </div>
             ) : (
@@ -449,7 +456,7 @@ export default function EventDetail() {
 
         <aside className="space-y-6 lg:col-span-4">
           <SectionCard title="Joining">
-            {event.isAdmin ? (
+            {event.isAdmin || viewerIsAdmin ? (
               <p className="rounded-lg bg-ink/5 px-3 py-2.5 text-center text-sm font-semibold text-ink/70">
                 {t('Review only — admins cannot join or apply.')}
               </p>
@@ -479,9 +486,7 @@ export default function EventDetail() {
                   type="button"
                   onClick={event.joined ? handleLeave : handleJoin}
                   disabled={busy || (full && !event.joined)}
-                  className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${
-                    event.joined ? 'bg-surface text-ink' : 'bg-accent text-white hover:bg-accent/90'
-                  }`}
+                  className={`btn w-full ${event.joined ? 'btn-outline' : 'btn-cta'}`}
                 >
                   {busy ? 'Saving…' : event.joined ? 'Leave event' : full ? 'Event full' : 'Join event'}
                 </button>

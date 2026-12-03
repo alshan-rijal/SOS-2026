@@ -304,23 +304,38 @@ export async function createApplication(data) {
     submitted_at: new Date().toISOString(),
     ...toRow(data),
   }
-  const { error } = await supabase.from('events').insert(row)
+  // .select().single() so a write the database refused (RLS / trigger) is an
+  // error here, never a silent success.
+  const { data: created, error } = await supabase.from('events').insert(row).select('id').single()
   if (error) throw error
+  if (!created) throw new Error('The event could not be saved.')
 
-  const { error: appError } = await supabase.from('event_applications').insert({
-    event_id: id,
-    answers: data.answers ?? {},
-    document_paths: data.documentPaths ?? [],
-  })
+  const { data: application, error: appError } = await supabase
+    .from('event_applications')
+    .insert({
+      event_id: id,
+      answers: data.answers ?? {},
+      document_paths: data.documentPaths ?? [],
+    })
+    .select('event_id')
+    .single()
   if (appError) throw appError
+  if (!application) throw new Error('The event application could not be saved.')
 
   return { id }
 }
 
 export async function updateApplication(id, data) {
   const supabase = client()
-  const { error } = await supabase.from('events').update(toRow(data)).eq('id', id)
+  // .select().single() so an update that changed nothing (RLS) is an error.
+  const { data: updated, error } = await supabase
+    .from('events')
+    .update(toRow(data))
+    .eq('id', id)
+    .select('id')
+    .single()
   if (error) throw error
+  if (!updated) throw new Error('The event could not be updated.')
 
   if ('answers' in data || 'documentPaths' in data) {
     const patch = { event_id: id }

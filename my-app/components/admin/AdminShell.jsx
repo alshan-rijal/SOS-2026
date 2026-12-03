@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { EVENTS_BACKEND } from '@/lib/events'
 import { useLanguage } from '@/components/LanguageContext'
 import LanguageToggle from '@/components/LanguageToggle'
 import Avatar from '@/components/Avatar'
@@ -27,24 +28,24 @@ import Logo from '@/components/Logo'
 
 const NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
-  { href: '/admin/reports', label: 'Reports', icon: FileText },
-  { href: '/admin/queue', label: 'Verification queue', icon: ShieldCheck, count: 'queue' },
-  { href: '/admin/confidential', label: 'Confidential', icon: Lock, count: 'confidential' },
-  { href: '/admin/map', label: 'Map', icon: MapIcon },
+  { href: '/admin/reports', label: 'Reports Management', icon: FileText },
+  { href: '/admin/queue', label: 'Moderation Queue', icon: ShieldCheck, count: 'queue' },
+  { href: '/admin/confidential', label: 'Confidential Reports', icon: Lock, count: 'confidential' },
+  { href: '/admin/map', label: 'Report Map', icon: MapIcon },
   { href: '/admin/exports', label: 'Exports', icon: Download },
-  { href: '/admin/events', label: 'Events review', icon: CalendarDays },
-  { href: '/admin/activity', label: 'Activity log', icon: ScrollText },
+  { href: '/admin/events', label: 'Event Approvals', icon: CalendarDays, count: 'events' },
+  { href: '/admin/activity', label: 'Audit Log', icon: ScrollText },
 ]
 
 const TITLES = {
   '/admin': 'Overview',
-  '/admin/reports': 'Reports',
-  '/admin/queue': 'Verification queue',
-  '/admin/confidential': 'Confidential',
-  '/admin/map': 'Map',
+  '/admin/reports': 'Reports Management',
+  '/admin/queue': 'Moderation Queue',
+  '/admin/confidential': 'Confidential Reports',
+  '/admin/map': 'Report Map',
   '/admin/exports': 'Exports',
-  '/admin/events': 'Events review',
-  '/admin/activity': 'Activity log',
+  '/admin/events': 'Events Approval Queue',
+  '/admin/activity': 'Audit Log',
 }
 
 function navActive(pathname, item) {
@@ -61,7 +62,7 @@ export default function AdminShell({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [counts, setCounts] = useState({ queue: null, confidential: null })
+  const [counts, setCounts] = useState({ queue: null, confidential: null, events: null })
   const [profile, setProfile] = useState({ name: '', email: '', avatarUrl: '' })
   const menuButtonRef = useRef(null)
 
@@ -102,9 +103,12 @@ export default function AdminShell({ children }) {
         })
       }
 
-      const [queue, confidential] = await Promise.allSettled([
-        supabase.from('reports').select('id', { count: 'exact', head: true }).in('status', ['reported', 'pending']),
+      const [queue, confidential, events] = await Promise.allSettled([
+        supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'reported'),
         supabase.from('reports').select('id', { count: 'exact', head: true }).eq('is_confidential', true),
+        EVENTS_BACKEND === 'supabase'
+          ? supabase.from('events').select('id', { count: 'exact', head: true }).eq('status', 'pending_review')
+          : Promise.resolve({ count: null }),
       ])
       if (!active) return
       setCounts({
@@ -113,6 +117,8 @@ export default function AdminShell({ children }) {
           confidential.status === 'fulfilled' && !confidential.value.error
             ? confidential.value.count ?? 0
             : null,
+        events:
+          events.status === 'fulfilled' && !events.value.error ? events.value.count ?? null : null,
       })
     }
     load()
@@ -213,7 +219,7 @@ export default function AdminShell({ children }) {
   )
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-dvh bg-surface">
       {/* Fixed sidebar: 240px, icons-only at <=1100px, off-canvas drawer <=900px. */}
       <aside
         aria-label={t('Admin panel')}

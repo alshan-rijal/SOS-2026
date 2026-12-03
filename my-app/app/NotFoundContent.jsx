@@ -4,11 +4,10 @@ import Link from 'next/link'
 import { Compass } from 'lucide-react'
 import Logo from '@/components/Logo'
 import { useLanguage } from '@/components/LanguageContext'
-
 export default function NotFoundContent() {
   const { t } = useLanguage()
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-16 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-4 py-16 text-center">
       <Logo />
       <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-xl bg-ink/5 text-ink/50">
         <Compass className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
@@ -23,13 +22,13 @@ export default function NotFoundContent() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/"
-          className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+          className="btn btn-cta px-4"
         >
           {t('Back to home')}
         </Link>
         <Link
           href="/reports"
-          className="rounded-lg border border-ink/15 bg-white px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+          className="btn btn-outline px-4"
         >
           {t('Browse reports')}
         </Link>

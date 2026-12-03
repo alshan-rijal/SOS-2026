@@ -11,6 +11,7 @@ import {
   CircleCheck,
   ClipboardList,
   EyeOff,
+  FileText,
   Heart,
   History,
   Languages,
@@ -83,7 +84,7 @@ export const FEATURES = [
   },
   {
     icon: History,
-    title: 'Track status from Pending to Resolved',
+    title: 'Track status from Reported to Fixed',
     text: 'Every change is written to the report timeline with a note and a date.',
     mock: 'timeline',
   },
@@ -169,55 +170,127 @@ export const STEPS = [
   },
 ]
 
-export const FAQ_ITEMS = [
+// The FAQ is grouped into categories so the section can offer the tabbed
+// layout of the FAQ reference. FAQ_ITEMS stays a flat list (derived below) so
+// the landing page's FAQPage JSON-LD keeps working from one source.
+export const FAQ_CATEGORIES = [
   {
-    question: 'Is it free?',
-    answer:
-      'Yes. Reporting, verifying and browsing are all free. There are no fees, subscriptions or charges of any kind.',
+    id: 'reporting',
+    label: 'Reporting',
+    icon: FileText,
+    items: [
+      {
+        question: 'How do I report a problem?',
+        answer:
+          'Open the report form, add a photo, choose a category and a severity, then drop a pin on the map. It takes about two minutes, and the report is public from the moment you submit it.',
+      },
+      {
+        question: 'Is it free?',
+        answer:
+          'Yes. Reporting, verifying and browsing are all free. There are no fees, subscriptions or charges of any kind.',
+      },
+      {
+        question: 'Do I need an account?',
+        answer:
+          'Only to post a report or verify someone else’s. Reading reports and using the map needs no account at all.',
+      },
+      {
+        question: 'Who can see my report?',
+        answer:
+          'Everyone. Reports are public records: the title, category, severity, description, photo if you add one, location and status are readable by anyone. Your name appears as you entered it, or as Anonymous if you prefer.',
+      },
+      {
+        question: 'Can I report anonymously?',
+        answer:
+          'You need an account to post, but a report is published under your display name, which can simply be Anonymous. Nothing else about your account is shown to the public.',
+      },
+    ],
   },
   {
-    question: 'Do I need an account?',
-    answer:
-      'Only to post a report or verify someone else’s. Reading reports and using the map needs no account at all.',
+    id: 'verification',
+    label: 'Verification',
+    icon: ThumbsUp,
+    items: [
+      {
+        question: 'How does neighbour verification work?',
+        answer:
+          'People nearby confirm a report is real with one tap. Each account can verify a report only once, and the database enforces that, so the count reflects distinct neighbours rather than repeat clicks.',
+      },
+      {
+        question: 'How do you stop fake or duplicate reports?',
+        answer:
+          'A report is tied to a signed-in account, and a photo and a map pin help neighbours check it. Each account can verify a report only once — the database enforces that. When three or more reports of the same kind sit within about 500 metres, they raise a signal alert instead of scattering.',
+      },
+    ],
   },
   {
-    question: 'Who can see my report?',
-    answer:
-      'Everyone. Reports are public records: the title, category, severity, description, photo if you add one, location and status are readable by anyone. Your name appears as you entered it, or as Anonymous if you prefer.',
+    id: 'privacy',
+    label: 'Privacy',
+    icon: Lock,
+    items: [
+      {
+        question: 'Can I keep a report private?',
+        answer:
+          'Yes. A report can be marked confidential when you create it. A confidential report is visible only to you and the admin team: it stays off the public map, public lists and public counts. Only a normal report appears for everyone.',
+      },
+      {
+        question: 'Are confidential reports really hidden?',
+        answer:
+          'Yes. A confidential report is filtered out at the database level, not just hidden in the interface, so it never appears on the public map, public lists or public counts. Only you and the admin team can open it.',
+      },
+    ],
   },
   {
-    question: 'How do you stop fake or duplicate reports?',
-    answer:
-      'A report is tied to a signed-in account, and a photo and a map pin help neighbours check it. Each account can verify a report only once — the database enforces that. When three or more reports of the same kind sit within about 500 metres, they raise a signal alert instead of scattering.',
+    id: 'tracking',
+    label: 'Status and tracking',
+    icon: History,
+    items: [
+      {
+        question: 'What do the statuses mean?',
+        answer:
+          'Every report moves through Reported, Under verification, In progress, Fixed or Cannot be fixed. Each change is stamped with a date, and a report that cannot be fixed always carries a written reason, so the timeline shows exactly where things stand.',
+      },
+      {
+        question: 'Who fixes the problem?',
+        answer:
+          'Sajha Pahal does not repair roads, drains or streetlights itself. It records and verifies reports and keeps the status public, so the problem stays visible to whoever is responsible — the ward, the municipality or the utility — and to everyone else watching.',
+      },
+      {
+        question: 'How long does it take?',
+        answer:
+          'Submitting takes about two minutes. How long the repair takes depends on the problem and who carries it out; every status change is stamped on the report timeline so you are not left guessing.',
+      },
+    ],
   },
   {
-    question: 'Who fixes the problem?',
-    answer:
-      'Sajha Pahal does not repair roads, drains or streetlights itself. It records and verifies reports and keeps the status public, so the problem stays visible to whoever is responsible — the ward, the municipality or the utility — and to everyone else watching.',
+    id: 'events',
+    label: 'Community events',
+    icon: CalendarDays,
+    items: [
+      {
+        question: 'Can I join community events?',
+        answer:
+          'Yes. Blood donation drives, plantation, clean-ups, food and clothes donation, health camps and awareness campaigns are listed on the Events page. Browse and read them without an account; an account lets you join, and lets you submit your own event for review.',
+      },
+      {
+        question: 'How does event admin approval work?',
+        answer:
+          'An organiser submits an event and it stays private until an admin reviews it. The admin can approve it, ask for changes or reject it, and the organiser sees the decision under My events. Nothing is listed publicly before approval.',
+      },
+    ],
   },
   {
-    question: 'How long does it take?',
-    answer:
-      'Submitting takes about two minutes. How long the repair takes depends on the problem and who carries it out; every status change is stamped on the report timeline so you are not left guessing.',
-  },
-  {
-    question: 'Can I report anonymously?',
-    answer:
-      'You need an account to post, but a report is published under your display name, which can simply be Anonymous. Nothing else about your account is shown to the public.',
-  },
-  {
-    question: 'Can I join community events?',
-    answer:
-      'Yes. Blood donation drives, plantation, clean-ups, food and clothes donation, health camps and awareness campaigns are listed on the Events page. Browse and read them without an account; an account lets you join, and lets you submit your own event for review. Nothing is published until an admin approves it.',
-  },
-  {
-    question: 'Can I keep a report private?',
-    answer:
-      'Yes. A report can be marked confidential when you create it. A confidential report is visible only to you and the admin team: it stays off the public map, public lists and public counts. Only a normal report appears for everyone.',
-  },
-  {
-    question: 'Does the site work in Nepali?',
-    answer:
-      'Yes. Use the language switch in the header to read the whole site in Nepali or English. Dates and numbers follow your choice, and reports can carry a title and description in both languages.',
+    id: 'language',
+    label: 'Language',
+    icon: Languages,
+    items: [
+      {
+        question: 'Does the site work in Nepali?',
+        answer:
+          'Yes. Use the language switch in the header to read the whole site in Nepali or English. Dates and numbers follow your choice, and reports can carry a title and description in both languages.',
+      },
+    ],
   },
 ]
+
+export const FAQ_ITEMS = FAQ_CATEGORIES.flatMap((category) => category.items)

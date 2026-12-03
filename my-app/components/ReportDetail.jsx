@@ -15,13 +15,18 @@ import {
   FileQuestion,
   History,
   LoaderCircle,
-  MapPin,
   RefreshCw,
   ShieldCheck,
   ThumbsUp,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { REPORT_ICON_URL } from '@/lib/mapIcons'
+
+// The report emblem, used where a generic location pin used to sit.
+// eslint-disable-next-line @next/next/no-img-element -- local static SVG
+const LocationIcon = () => <img src={REPORT_ICON_URL} alt="" aria-hidden="true" className="h-4 w-4 object-contain" />
 import {
+  ADMIN_BLOCKED_MESSAGE,
   STATUS_CONFIG,
   categoryLabel,
   fetchMyVerifiedIds,
@@ -177,6 +182,10 @@ export default function ReportDetail() {
 
   async function handleVerify() {
     if (!report) return
+    if (isAdmin) {
+      setError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (!user) {
       setError('Sign in to verify a report.')
       return
@@ -260,7 +269,7 @@ export default function ReportDetail() {
           action={
             <Link
               href="/reports"
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
+              className="btn btn-cta px-4"
             >
               {t('Back to reports')}
             </Link>
@@ -452,6 +461,16 @@ export default function ReportDetail() {
               <p className="mt-5 rounded-lg bg-surface px-3 py-2.5 text-center text-sm font-semibold text-ink">
                 {t('You reported this')}
               </p>
+            ) : isAdmin ? (
+              <button
+                type="button"
+                disabled
+                title={t("Admins can't verify")}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-surface px-4 py-2.5 text-sm font-semibold text-ink/60"
+              >
+                <ThumbsUp className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                {t("Admins can't verify")}
+              </button>
             ) : (
               <button
                 type="button"
@@ -472,7 +491,7 @@ export default function ReportDetail() {
             )}
             {!user ? (
               <p className="mt-2 text-center text-xs text-ink/60">
-                <Link href="/login" className="font-semibold text-ink hover:underline">
+                <Link href="/login" className="link-underline font-semibold text-ink">
                   {t('Sign in')}
                 </Link>{' '}
                 {t('to verify.')}
@@ -496,14 +515,14 @@ export default function ReportDetail() {
 
           <SectionCard
             title={t('Location')}
-            icon={MapPin}
+            icon={LocationIcon}
             action={
               externalMapUrl ? (
                 <a
                   href={externalMapUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:underline"
+                  className="link-underline gap-1.5 text-xs font-semibold text-ink"
                 >
                   {t('Open in map')}
                   <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -531,6 +550,7 @@ export default function ReportDetail() {
                   showPopups={false}
                   showZones={false}
                   className="w-full"
+                  embedded
                 />
               </div>
             ) : (

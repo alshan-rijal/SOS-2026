@@ -72,7 +72,7 @@ export default function AdminMap() {
       {error ? <ErrorCard message={error.message} detail={error.detail} onRetry={load} /> : null}
 
       <section className="card overflow-hidden">
-        <div className="h-[clamp(360px,60vh,640px)]">
+        <div className="map-frame">
           {loading ? (
             <div className="h-full w-full skeleton" />
           ) : (

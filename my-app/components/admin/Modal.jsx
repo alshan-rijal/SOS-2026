@@ -54,15 +54,16 @@ export default function Modal({ open, title, onClose, children, footer, labelled
 
   if (!open) return null
 
+  // Centered dialog on desktop, a bottom sheet on phones.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="pop-in relative z-10 w-full max-w-md overflow-hidden rounded-[14px] border border-ink/12 bg-white shadow-[0_24px_64px_rgba(11,74,111,0.28)]"
+        className="pop-in safe-bottom relative z-10 w-full max-w-md overflow-hidden rounded-t-2xl border border-ink/12 bg-white shadow-[0_24px_64px_rgba(11,74,111,0.28)] sm:rounded-[14px]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-ink/10 p-4">
           <h2 id={labelledBy} className="text-base font-bold text-ink">{title}</h2>
@@ -71,7 +72,7 @@ export default function Modal({ open, title, onClose, children, footer, labelled
             <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-4">{children}</div>
+        <div className="max-h-[min(70dvh,32rem)] overflow-y-auto p-4">{children}</div>
         {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-ink/10 p-4">{footer}</div> : null}
       </div>
     </div>

@@ -57,7 +57,7 @@ export default function AdminEvents() {
 
   return (
     <div className="space-y-5">
-      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Events review' }]} />
+      <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Events Approval Queue' }]} />
 
       {error ? <ErrorCard message={error.message} detail={error.detail} onRetry={load} /> : null}
 
@@ -74,7 +74,7 @@ export default function AdminEvents() {
           {rows.map((row) => (
             <li key={row.id} className="card card-hover row-hover flex flex-wrap items-center gap-3 p-[clamp(16px,2vw,24px)]">
               <div className="min-w-0 flex-1">
-                <Link href={`/events/${row.id}`} className="font-semibold text-ink hover:underline">
+                <Link href={`/events/${row.id}`} className="link-underline font-semibold text-ink">
                   {row.title || row.id}
                 </Link>
                 <p className="mt-0.5 text-xs text-ink/55">

@@ -138,7 +138,7 @@ export default function ReportImage({ src, alt, confidential = false }) {
             src={resolvedSrc}
             alt={alt}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
+            className="max-h-[85dvh] max-w-full rounded-xl object-contain shadow-2xl"
           />
         </div>
       ) : null}

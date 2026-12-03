@@ -271,7 +271,7 @@ export default function AdminReportReview({ reportId }) {
     return (
       <div className="card p-8 text-center">
         <p className="text-sm font-semibold text-ink">{t('Report not found.')}</p>
-        <Link href="/admin/reports" className="mt-3 inline-block text-sm font-semibold text-ink hover:underline">
+        <Link href="/admin/reports" className="link-underline mt-3 text-sm font-semibold text-ink">
           {t('Reports')}
         </Link>
       </div>
@@ -293,7 +293,7 @@ export default function AdminReportReview({ reportId }) {
         items={[
           { label: 'Dashboard', href: '/dashboard' },
           { label: 'Admin', href: '/admin' },
-          { label: 'Reports', href: '/admin/reports' },
+          { label: 'Reports Management', href: '/admin/reports' },
           { label: report.title },
         ]}
       />
@@ -456,7 +456,7 @@ export default function AdminReportReview({ reportId }) {
         onClose={closeStatusModal}
         footer={
           <>
-            <button type="button" onClick={closeStatusModal} className="h-10 rounded-xl border border-ink/15 px-4 text-sm font-semibold text-ink hover:bg-ink/5">
+            <button type="button" onClick={closeStatusModal} className="btn btn-outline px-4">
               {t('Cancel')}
             </button>
             <button type="button" onClick={applyStatus} disabled={busy}
@@ -516,9 +516,9 @@ export default function AdminReportReview({ reportId }) {
         onClose={() => setDeleteModal(false)}
         footer={
           <>
-            <button type="button" onClick={() => setDeleteModal(false)} className="h-10 rounded-xl border border-ink/15 px-4 text-sm font-semibold text-ink hover:bg-ink/5">{t('Cancel')}</button>
+            <button type="button" onClick={() => setDeleteModal(false)} className="btn btn-outline px-4">{t('Cancel')}</button>
             <button type="button" onClick={confirmDelete} disabled={busy}
-              className="h-10 rounded-xl bg-accent px-4 text-sm font-semibold text-white hover:bg-accent/90 disabled:opacity-50">{t('Delete')}</button>
+              className="btn btn-cta px-4">{t('Delete')}</button>
           </>
         }
       >
@@ -532,7 +532,7 @@ export default function AdminReportReview({ reportId }) {
 
       {/* Undo toast */}
       {toast ? (
-        <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-ink/12 bg-white px-4 py-3 shadow-[0_16px_40px_rgba(11,74,111,0.18)]" role="status">
+        <div className="safe-bottom fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-ink/12 bg-white px-4 py-3 shadow-[0_16px_40px_rgba(11,74,111,0.18)]" role="status">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             <ShieldCheck className="h-4 w-4 text-ink" aria-hidden="true" /> {toast.message}
           </span>

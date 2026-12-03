@@ -21,16 +21,22 @@ reports, and follow every problem from *pending* to *resolved* on a live map.
    npm install
    ```
 
-2. Create `.env.local` with the project's public API credentials
-   (Supabase → Project Settings → API):
+2. Copy `.env.example` to `.env.local` and fill in the project's public API
+   credentials (Supabase → Project Settings → API):
 
    ```
-   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-or-anon-key>
+   cp .env.example .env.local
    ```
+
+   | Variable | Purpose |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, e.g. `https://<ref>.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable/anon key |
+   | `NEXT_PUBLIC_EVENTS_BACKEND` | `local` (default) or `supabase` once the events SQL has been applied |
 
    Only ever use the publishable/anon key in this app. The service-role key must
-   never be present in the client bundle.
+   never be present in the client bundle. `.env*` is git-ignored (only
+   `.env.example` is tracked).
 
 3. Apply the database schema — Supabase → **SQL Editor** → paste the contents of
    [`supabase/schema.sql`](supabase/schema.sql) → Run.
@@ -82,4 +88,14 @@ Reports are civic records, so the RLS policies in `supabase/schema.sql` allow
 - upload to the public `report-images` bucket.
 
 Route protection lives in [`proxy.js`](proxy.js) →
-[`lib/supabase/middleware.js`](lib/supabase/middleware.js).
+[`lib/supabase/middleware.js`](lib/supabase/middleware.js). Signed-out visitors
+are redirected from `/admin` to `/admin/login`; the server-side role gate
+([`components/admin/AdminGate.jsx`](components/admin/AdminGate.jsx)) then checks
+the `admin` role on every admin page.
+
+## Admin sign-in is not the security boundary
+
+The admin sign-in page counts failed attempts in the browser and briefly locks
+the form. That is a **convenience only, not a security control** — it can be
+bypassed. Supabase enforces the real sign-in rate limit on the server, and the
+server-side role check on every admin route is what actually protects the panel.

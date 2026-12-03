@@ -25,9 +25,19 @@
   --shadow-sm: 0 1px 2px rgba(11, 74, 111, 0.08);
   --shadow-md: 0 6px 18px rgba(11, 74, 111, 0.14);
   --shadow-lg: 0 14px 34px rgba(11, 74, 111, 0.2);
+  /* Fully opaque stop for CSS masks: masks use the alpha channel, so any opaque
+     palette colour works — white keeps black out of the stylesheet. */
+  --mask-opaque: #ffffff;
 }
 
 @layer base {
+  /* Predictable box model everywhere; padding never widens an element. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -37,7 +47,28 @@
     font-family: var(--font-poppins), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
     background-color: var(--color-surface);
     color: var(--color-ink);
+    /* 100vh fallback for browsers without dvh (dynamic toolbar). */
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* A long unbroken string (an email, a URL) wraps instead of widening the page. */
+    overflow-wrap: anywhere;
   }
+
+  /* Media never pushes a container past its width. */
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  /* Nepali needs a little more leading than Latin. */
+  html[lang='ne'] {
+    line-height: 1.6;
+  }
+
+  /* Text-holding flex/grid children get min-width:0 via Tailwind's `min-w-0`,
+     and titles/descriptions clamp with Tailwind's `line-clamp-2`/`line-clamp-3`. */
 
   /* Browser surfaces ship their own defaults; theme them from the palette. */
   ::selection {
@@ -105,7 +136,7 @@
   margin: 14px 16px;
   font-size: 13px;
   line-height: 1.5;
-  max-width: calc(100vw - 5rem);
+  max-width: calc(100vw - 48px);
 }
 
 .leaflet-popup-tip {
@@ -118,12 +149,12 @@
 
 /* Leaflet's own zoom buttons ship at 26–30px. The three-class chain outranks
    both `.leaflet-bar a` and `.leaflet-touch .leaflet-bar a`, whichever order the
-   two stylesheets land in, so the 40px touch floor always holds. */
+   two stylesheets land in, so the 44px touch floor always holds. */
 .leaflet-container .leaflet-control-container .leaflet-bar a {
-  width: 40px;
-  height: 40px;
-  line-height: 40px;
-  font-size: 20px;
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
 }
 
 /* Attribution stays inside a narrow viewport instead of pushing the map wide. */
@@ -131,6 +162,17 @@
   max-width: 100%;
   font-size: 10px;
   line-height: 1.35;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* Collapse the attribution to one short line on phones. */
+@media (max-width: 640px) {
+  .leaflet-control-attribution {
+    max-width: 62vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 @media (max-width: 640px) {
@@ -144,9 +186,40 @@
 }
 
 /* Map viewport: tall enough to read, never a tall empty box on a phone or a
-   short laptop screen. */
+   short laptop screen. dvh tracks the mobile toolbar; vh is the fallback. */
 .map-frame {
-  height: clamp(340px, 52vh, 620px);
+  height: clamp(280px, 55vh, 520px);
+  height: clamp(280px, 55dvh, 520px);
+}
+
+/* The full-map page fills the space below the sticky header. */
+.map-frame-full {
+  height: calc(100vh - 4rem);
+  height: calc(100dvh - 4rem);
+}
+
+/* Safe areas: notch/home-indicator padding for headers, bars, sheets and toasts.
+   max() keeps the normal padding when the inset is zero. */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* One app container shared by every non-landing page: fluid, capped, and clear
+   of the notch in landscape. */
+.app-container {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-block: 1.5rem;
+  padding-left: max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 3vw, 48px), env(safe-area-inset-right, 0px));
 }
 
 /* iOS zooms the whole page when a focused control is under 16px. */
@@ -174,17 +247,19 @@
   display: block;
   width: var(--pin-size);
   height: var(--pin-h);
-  filter: drop-shadow(0 4px 6px rgba(11, 74, 111, 0.35));
+  /* No drop-shadow: the custom SVG emblem sits on a transparent background. */
   transform-origin: 50% 100%;
   transition: transform 150ms ease;
 }
 
-.sos-pin svg {
+.sos-pin-img {
   display: block;
   position: relative;
   z-index: 1;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  /* transparent — no white box, no ring, no halo around the emblem */
 }
 
 /* The gentle up-and-down bob. Each pin takes its index as a negative delay, so
@@ -223,6 +298,56 @@
 
 .sos-pin.is-active {
   animation: pin-bounce 420ms ease;
+}
+
+/* A pin whose list card is hovered: a quick scale, no icon rebuild. */
+.sos-pin.is-hover {
+  transform: scale(1.2);
+}
+
+/* Cluster badge — round, navy, coral when it holds a critical report. */
+.sos-cluster-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.sos-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cluster-size);
+  height: var(--cluster-size);
+  border-radius: 9999px;
+  background: var(--cluster-bg, #0b4a6f);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid #ffffff;
+  box-shadow: 0 6px 16px rgba(11, 74, 111, 0.28);
+  transition: transform 150ms var(--ease);
+}
+
+.leaflet-marker-icon:hover .sos-cluster {
+  transform: scale(1.08);
+}
+
+/* Map control buttons: locate / fit all / fullscreen. */
+.sos-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0b4a6f;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  box-shadow: 0 2px 8px rgba(11, 74, 111, 0.18);
+  transition: background-color 150ms var(--ease);
+}
+
+.sos-map-btn:hover {
+  background: #eaf4fb;
 }
 
 .sos-pin.is-pulse::before {
@@ -391,74 +516,8 @@
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Event pins — a white rounded badge with the category icon, a coral border and
-   a pointer whose tip lands on the coordinate. Only the inner element animates,
-   never the Leaflet marker element itself.
---------------------------------------------------------------------------- */
-.event-pin-wrap {
-  background: transparent;
-  border: 0;
-}
-
-.event-pin-inner {
-  display: block;
-  position: relative;
-  width: var(--b);
-  height: var(--h);
-}
-
-.event-pin-badge {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--b);
-  height: var(--b);
-  background: #ffffff;
-  border: 3px solid #ff6b5a;
-  border-radius: 12px;
-  box-shadow: 0 6px 14px rgba(11, 74, 111, 0.28);
-}
-
-.event-pin-badge svg {
-  width: 62%;
-  height: 62%;
-}
-
-.event-pin-tip {
-  position: absolute;
-  top: calc(var(--b) - 2px);
-  left: 50%;
-  width: 0;
-  height: 0;
-  transform: translateX(-50%);
-  border-left: 7px solid transparent;
-  border-right: 7px solid transparent;
-  border-top: 9px solid #ff6b5a;
-}
-
-.event-pin-inner.is-enter {
-  animation: event-pin-drop 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 40ms);
-}
-
-.leaflet-marker-icon:hover .event-pin-inner {
-  transform: translateY(-2px);
-}
-
-@keyframes event-pin-drop {
-  0% {
-    transform: translateY(-90%) scale(0.7);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
+/* Event pins now use the shared `.sos-pin` emblem (custom Map-Icons SVG), so the
+   old event-pin badge/tip rules are gone. */
 
 /* Today's event circles get a slow breath; reduced motion holds the first frame. */
 .event-zone-pulse {
@@ -510,7 +569,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 1rem;
     border: 1px solid transparent;
     border-radius: 0.75rem;
@@ -546,7 +605,7 @@
   }
 
   .btn-icon {
-    width: 40px;
+    width: 44px;
     padding: 0;
   }
 

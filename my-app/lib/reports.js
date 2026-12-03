@@ -51,19 +51,10 @@ export const STATUS_LABELS_NE = {
   in_progress: 'समाधान हुँदै',
   fixed: 'समाधान भयो',
   cannot_fix: 'समाधान गर्न नसकिने',
-  // Legacy values, kept so a row that has not been migrated yet still reads.
-  pending: 'रिपोर्ट गरिएको',
-  resolved: 'समाधान भयो',
 }
 
-/**
- * The old three-value vocabulary still lives in reports.status until migration
- * 006 is applied. Everything reads status through this so both vocabularies map
- * to the five-step model without special-casing call sites.
- */
+/** The five real statuses only; there is no legacy vocabulary to remap. */
 export function normalizeStatus(status) {
-  if (status === 'pending') return 'reported'
-  if (status === 'resolved') return 'fixed'
   return status
 }
 
@@ -258,15 +249,6 @@ export function isDbUpdateError(error) {
   return code === '42703' || code === '42P01' || code === 'PGRST204' || code === 'PGRST205'
 }
 
-/**
- * True when the database still has the pre-006 `report_status` enum, so a query
- * filtering on a new value like 'reported' is rejected with 22P02. This is the
- * same "database needs a migration" state and must fall back, not fail.
- */
-export function isLegacyStatusError(error) {
-  return error?.code === '22P02' && /report_status/.test(error?.message ?? '')
-}
-
 /** The calm notice shown when admin features need the new SQL. */
 export const DB_UPDATE_NOTICE = 'Admin features need a database update.'
 
@@ -287,7 +269,7 @@ export async function statusWorkflowReady(supabase) {
     .in('status', ['under_verification'])
     .limit(1)
   if (!error) return true
-  return !(isDbUpdateError(error) || isLegacyStatusError(error))
+  return !isDbUpdateError(error)
 }
 
 export function hasCoords(report) {
@@ -377,14 +359,43 @@ export function findProblemZones(
     return index
   }
 
-  for (let i = 0; i < located.length; i += 1) {
-    for (let j = i + 1; j < located.length; j += 1) {
-      if (haversineMeters(coords[i], coords[j]) > radiusMeters) continue
-      const rootI = find(i)
-      const rootJ = find(j)
-      if (rootI !== rootJ) parent[rootJ] = rootI
+  // Bucket by a grid the size of the join radius, then compare each report only
+  // with its own and the eight neighbouring cells. Two reports within the radius
+  // always land in adjacent cells (the lng cell uses the data's worst-case
+  // latitude), so this finds exactly the same pairs as comparing every pair —
+  // with far fewer comparisons on the ~500 reports the map loads.
+  // shortcut: one radius-sized grid assumes the reports do not span a huge
+  // latitude range; widen the lng cell (smaller cosLat) or fall back to
+  // all-pairs if that ever changes.
+  const cellLat = radiusMeters / METERS_PER_DEG_LAT
+  const maxAbsLat = located.reduce((max, r) => Math.max(max, Math.abs(r.latitude)), 0)
+  const cosLat = Math.max(0.01, Math.cos((maxAbsLat * Math.PI) / 180))
+  const cellLng = radiusMeters / (METERS_PER_DEG_LAT * cosLat)
+  const cells = new Map()
+  located.forEach((report, index) => {
+    const key = `${Math.floor(report.latitude / cellLat)}:${Math.floor(report.longitude / cellLng)}`
+    const bucket = cells.get(key)
+    if (bucket) bucket.push(index)
+    else cells.set(key, [index])
+  })
+
+  located.forEach((report, i) => {
+    const ci = Math.floor(report.latitude / cellLat)
+    const cj = Math.floor(report.longitude / cellLng)
+    for (let di = -1; di <= 1; di += 1) {
+      for (let dj = -1; dj <= 1; dj += 1) {
+        const bucket = cells.get(`${ci + di}:${cj + dj}`)
+        if (!bucket) continue
+        for (const j of bucket) {
+          if (j <= i) continue
+          if (haversineMeters(coords[i], coords[j]) > radiusMeters) continue
+          const rootI = find(i)
+          const rootJ = find(j)
+          if (rootI !== rootJ) parent[rootJ] = rootI
+        }
+      }
     }
-  }
+  })
 
   const groups = new Map()
   located.forEach((report, index) => {
@@ -479,63 +490,33 @@ export async function fetchReports(
   supabase,
   { search, category, status, severity, sort = 'newest', page = 1 } = {}
 ) {
-  const build = (legacyStatus) => {
-    // Confidential reports are hidden by RLS (migration 007); no client-side
-    // filter is needed, and asking for the column would 400 before 007 exists.
-    let query = supabase.from('reports').select(REPORT_SELECT, { count: 'exact' })
+  // Confidential reports are hidden by RLS; no client-side filter is needed.
+  let query = supabase.from('reports').select(REPORT_SELECT, { count: 'exact' })
 
-    const term = search ? sanitizeSearchTerm(search) : ''
-    if (term) {
-      query = query.or(
-        `title.ilike.%${term}%,description.ilike.%${term}%,location_name.ilike.%${term}%`
-      )
-    }
-    if (category && category !== 'All') query = query.eq('category', category)
-    if (status && status !== 'all') {
-      query = legacyStatus
-        ? query.eq('status', statusLegacyValue(status))
-        : query.in('status', statusAliasList(status))
-    }
-    if (severity && severity !== 'all') query = query.eq('severity', severity)
+  const term = search ? sanitizeSearchTerm(search) : ''
+  if (term) {
+    query = query.or(
+      `title.ilike.%${term}%,description.ilike.%${term}%,location_name.ilike.%${term}%`
+    )
+  }
+  if (category && category !== 'All') query = query.eq('category', category)
+  // Only the five real statuses are ever passed, so a single equality filter.
+  if (status && status !== 'all') query = query.eq('status', status)
+  if (severity && severity !== 'all') query = query.eq('severity', severity)
 
-    if (sort === 'oldest') {
-      query = query.order('created_at', { ascending: true })
-    } else if (sort === 'severity') {
-      query = query.order('severity', { ascending: false }).order('created_at', { ascending: false })
-    } else {
-      query = query.order('created_at', { ascending: false })
-    }
-
-    const from = (page - 1) * PAGE_SIZE
-    return query.range(from, from + PAGE_SIZE - 1)
+  if (sort === 'oldest') {
+    query = query.order('created_at', { ascending: true })
+  } else if (sort === 'severity') {
+    query = query.order('severity', { ascending: false }).order('created_at', { ascending: false })
+  } else {
+    query = query.order('created_at', { ascending: false })
   }
 
-  let { data, error, count } = await build(false)
-  // Pre-006 enum: a filter on 'reported'/'fixed' is rejected; use the old value.
-  if (error && isLegacyStatusError(error)) {
-    const legacy = statusLegacyValue(status)
-    if (!legacy) return { rows: [], count: 0 }
-    ;({ data, error, count } = await build(true))
-  }
+  const from = (page - 1) * PAGE_SIZE
+  const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1)
   if (error) throw error
 
   return { rows: data ?? [], count: count ?? 0 }
-}
-
-// A status filter matches both vocabularies while the migration rolls out.
-function statusAliasList(status) {
-  if (status === 'reported') return ['reported', 'pending']
-  if (status === 'fixed') return ['fixed', 'resolved']
-  return [status]
-}
-
-// The single-value twin on the pre-006 enum, or null when the old vocabulary has
-// no equivalent (under_verification, cannot_fix) — those match nothing.
-function statusLegacyValue(status) {
-  if (status === 'reported') return 'pending'
-  if (status === 'fixed') return 'resolved'
-  if (status === 'in_progress') return 'in_progress'
-  return null
 }
 
 export async function fetchMapReports(supabase) {
@@ -552,43 +533,37 @@ export async function fetchMapReports(supabase) {
 
 export async function fetchReportStats(supabase) {
   const head = () => supabase.from('reports').select('id', { count: 'exact', head: true })
-  // `.in` with both vocabularies keeps the count right before and after the
-  // workflow migration. On the pre-006 enum the mix is rejected (22P02), so
-  // fall back to the legacy value; a new-only status counts zero.
-  const countFor = async (statuses, legacy) => {
-    if (legacy.length === 0) return { count: 0, error: null }
-    const res = await head().in('status', statuses)
-    if (res.error && isLegacyStatusError(res.error)) return head().in('status', legacy)
-    return res
+
+  // Each count is independent: one failed query returns null for that card
+  // (shown as "—") and never fails the whole dashboard. A missing column or
+  // table still throws from PostgREST, which the catch turns into null.
+  const countWhere = async (status) => {
+    try {
+      const { count, error } = status ? await head().eq('status', status) : await head()
+      return error ? null : count ?? 0
+    } catch {
+      return null
+    }
   }
 
-  const [total, reported, underVerification, inProgress, fixed, cannotFix, categories] =
-    await Promise.all([
-      head(),
-      countFor(['reported', 'pending'], ['pending']),
-      countFor(['under_verification'], []),
-      countFor(['in_progress'], ['in_progress']),
-      countFor(['fixed', 'resolved'], ['resolved']),
-      countFor(['cannot_fix'], []),
-      supabase.from('report_category_counts').select('category,count'),
-    ])
+  const [total, reported, underVerification, inProgress, fixed, cannotFix] = await Promise.all([
+    countWhere(null),
+    countWhere('reported'),
+    countWhere('under_verification'),
+    countWhere('in_progress'),
+    countWhere('fixed'),
+    countWhere('cannot_fix'),
+  ])
 
-  const error =
-    total.error || reported.error || underVerification.error || inProgress.error || fixed.error
-  if (error) throw error
-
-  return {
-    total: total.count ?? 0,
-    reported: reported.count ?? 0,
-    underVerification: underVerification.count ?? 0,
-    inProgress: inProgress.count ?? 0,
-    fixed: fixed.count ?? 0,
-    cannotFix: cannotFix.count ?? 0,
-    // Legacy aliases so older call sites keep reading a number.
-    pending: reported.count ?? 0,
-    resolved: fixed.count ?? 0,
-    categories: categories.data ?? [],
+  let categories = []
+  try {
+    const { data } = await supabase.from('report_category_counts').select('category,count')
+    categories = data ?? []
+  } catch {
+    categories = []
   }
+
+  return { total, reported, underVerification, inProgress, fixed, cannotFix, categories }
 }
 
 export async function fetchReport(supabase, id) {
@@ -719,7 +694,7 @@ export async function fetchSimilarReports(supabase, report, limit = 3) {
     .slice(0, limit)
 }
 
-/** Fetch all reports and aggregate KPIs for /admin-panel. */
+/** Fetch all reports and aggregate KPIs for the admin overview. */
 export async function fetchAdminAnalytics(supabase) {
   const [{ data: reports, error }, stats] = await Promise.all([
     supabase
@@ -741,15 +716,11 @@ export async function createReport(supabase, payload) {
   const insert = (values) => supabase.from('reports').insert(values).select('id').single()
 
   let { data, error } = await insert(payload)
-  // is_confidential only exists after migration 007.
+  // is_confidential only exists once the DB has it; a missing-column error
+  // retries without it (this is a real missing column, not a status value).
   if (error && isDbUpdateError(error)) {
     const { is_confidential, ...rest } = payload
     ;({ data, error } = await insert(rest))
-  }
-  // Before migration 006 the status column is the old enum; 'reported' fails, so
-  // fall back to 'pending'.
-  if (error && (error.code === '22P02' || error.code === '23514')) {
-    ;({ data, error } = await insert({ ...payload, status: 'pending' }))
   }
   if (error) throw error
   return data.id
@@ -835,12 +806,14 @@ function fileExtension(file, fallback) {
   return (file.name.split('.').pop() || fallback).toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
-export async function uploadReportImage(supabase, file, reportId) {
+export async function uploadReportImage(supabase, file, userId, reportId) {
   if (file.size > MAX_IMAGE_BYTES) {
     throw new Error('Images must be 5 MB or smaller.')
   }
   const ext = fileExtension(file, 'jpg')
-  const path = `${reportId}/${Date.now()}.${ext || 'jpg'}`
+  // Owner-scoped: the first folder is the uploader's id, so the bucket policy
+  // can require (storage.foldername(name))[1] = auth.uid().
+  const path = `${userId}/${reportId}/${Date.now()}.${ext || 'jpg'}`
 
   const { error } = await supabase.storage
     .from('report-images')
@@ -940,19 +913,44 @@ export function isNetworkError(error) {
  * value actually has plus its type.
  */
 export function logSupabaseError(context, error) {
+  // Never log in production.
+  if (process.env.NODE_ENV === 'production') return
+
+  // A caller may pass a whole Supabase result ({ data, error, count }); log the
+  // error it holds rather than the empty wrapper.
+  if (error && typeof error === 'object' && error.error && !error.code && !error.message) {
+    error = error.error
+  }
+
   const code = error?.code
   const message = error?.message
   if (code || message) {
-    console.error('[Supabase]', context, code, message, error?.details, error?.hint, error)
+    console.error(
+      '[Supabase]',
+      context,
+      code ?? null,
+      message || '(no message)',
+      error?.details ?? null,
+      error?.hint ?? null,
+      error
+    )
     return
   }
+
+  // No code and no message: print what the value does have, never just {}.
   let dumped
   try {
     dumped = JSON.stringify(error, Object.getOwnPropertyNames(error ?? {}))
   } catch {
     dumped = String(error)
   }
-  console.error('[Supabase]', context, dumped, typeof error)
+  console.error('[Supabase]', context, {
+    status: error?.status ?? null,
+    statusText: error?.statusText ?? null,
+    name: error?.name ?? typeof error,
+    message: message ?? null,
+    dumped,
+  })
 }
 
 /** The raw error as a short dev-only string, for an error card's detail line. */
@@ -967,9 +965,26 @@ export function errorDetail(error) {
   }
 }
 
+/** Friendly copy for the database's own admin guard (P0001 / 42501). */
+export const ADMIN_BLOCKED_MESSAGE = "Admin accounts can't do that. Use a personal account."
+
+function isAdminBlocked(error) {
+  return /admin accounts cannot/i.test(error?.message ?? '')
+}
+
 // Friendly wording for Supabase/PostgREST failures instead of raw error text.
 // `context` names the failing request so the log line points at the caller.
 export function reportErrorMessage(error, context = 'request') {
+  // The trigger raises P0001 "Admin accounts cannot …"; RLS can raise 42501 with
+  // the same wording. That is expected for an admin on a citizen action, so log
+  // it at info level and answer the friendly line.
+  if (isAdminBlocked(error)) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.info('[Supabase]', context, 'admin-blocked', error?.code ?? null, error?.message ?? '')
+    }
+    return ADMIN_BLOCKED_MESSAGE
+  }
+
   logSupabaseError(context, error)
 
   const code = error?.code
@@ -978,7 +993,7 @@ export function reportErrorMessage(error, context = 'request') {
   const devDetail =
     process.env.NODE_ENV === 'development' && rawMessage ? ` (${rawMessage})` : ''
 
-  if (isDbUpdateError(error) || isLegacyStatusError(error)) {
+  if (isDbUpdateError(error)) {
     return `${DB_UPDATE_NOTICE}${devDetail}`
   }
   if (code === '42501' || code === 'PGRST301' || status === 401 || status === 403) {

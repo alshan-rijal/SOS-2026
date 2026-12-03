@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, ChevronLeft, ChevronRight, Plus, Search, SearchX, SlidersHorizontal } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
+  ADMIN_BLOCKED_MESSAGE,
   CATEGORIES,
   PAGE_SIZE,
   SEVERITY_ORDER,
@@ -20,6 +21,7 @@ import {
   severityLabel,
   statusLabel,
 } from '@/lib/reports'
+import { usePermissions } from '@/lib/permissions'
 import ReportCard, { ReportCardSkeleton } from '@/components/ReportCard'
 import EmptyState from '@/components/EmptyState'
 import Breadcrumbs from '@/components/Breadcrumbs'
@@ -43,6 +45,7 @@ export default function ReportsBrowser() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   // Filters live in component state but are mirrored to the URL so a filtered
   // view can be linked and bookmarked. Initial values come from the URL.
@@ -137,6 +140,10 @@ export default function ReportsBrowser() {
   }
 
   async function handleVerify(report) {
+    if (isAdmin) {
+      setError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -190,13 +197,15 @@ export default function ReportsBrowser() {
             {t('Browse and filter every reported problem. Reports are public.')}
           </p>
         </div>
-        <Link
-          href="/reports/new"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-          {t('Report an issue')}
-        </Link>
+        {!isAdmin ? (
+          <Link
+            href="/reports/new"
+            className="btn btn-cta shrink-0 px-4"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            {t('Report an issue')}
+          </Link>
+        ) : null}
       </div>
 
       <div className="card p-4">
@@ -341,14 +350,14 @@ export default function ReportsBrowser() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+                className="btn btn-outline px-4"
               >
                 {t('Clear filters')}
               </button>
-            ) : (
+            ) : isAdmin ? null : (
               <Link
                 href="/reports/new"
-                className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+                className="btn btn-cta px-4"
               >
                 <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
                 {t('Report an issue')}
@@ -376,6 +385,7 @@ export default function ReportsBrowser() {
                 report={report}
                 onVerify={handleVerify}
                 isVerifying={verifyingId === report.id}
+                verifyDisabledReason={isAdmin ? t("Admins can't verify") : null}
               />
             ))}
           </div>
@@ -386,7 +396,7 @@ export default function ReportsBrowser() {
                 type="button"
                 onClick={() => goToPage(Math.max(1, page - 1))}
                 disabled={page <= 1}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-outline gap-1.5 px-3"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                 {t('Previous')}
@@ -400,7 +410,7 @@ export default function ReportsBrowser() {
                 type="button"
                 onClick={() => goToPage(Math.min(totalPages, page + 1))}
                 disabled={page >= totalPages}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-outline gap-1.5 px-3"
               >
                 {t('Next')}
                 <ChevronRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />

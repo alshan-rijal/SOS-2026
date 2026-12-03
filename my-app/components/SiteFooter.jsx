@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import Logo from '@/components/Logo'
 import { useLanguage } from '@/components/LanguageContext'
+import { usePermissions } from '@/lib/permissions'
 
 const LINK_GROUPS = [
   {
@@ -27,10 +28,11 @@ const LINK_GROUPS = [
 // `fluid` switches the app's 1200px container for the landing page's fluid one.
 export default function SiteFooter({ fluid = false }) {
   const { t } = useLanguage()
+  const { isAdmin } = usePermissions()
   const container = fluid ? 'landing-container' : 'mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8'
 
   return (
-    <footer className="border-t border-ink/10 bg-white">
+    <footer className="safe-bottom border-t border-ink/10 bg-white">
       <div
         className={`${container} grid gap-x-10 gap-y-8 py-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]`}
       >
@@ -38,7 +40,7 @@ export default function SiteFooter({ fluid = false }) {
           <Logo />
           <p className="mt-3 max-w-sm text-xs leading-relaxed text-ink/55">
             {t(
-              'A shared public record of local infrastructure problems, verified by neighbours and tracked from pending to resolved.'
+              'A shared public record of local infrastructure problems, verified by neighbours and tracked from reported to fixed.'
             )}
           </p>
         </div>
@@ -49,7 +51,8 @@ export default function SiteFooter({ fluid = false }) {
               {t(group.title)}
             </h2>
             <ul className="mt-3 space-y-2">
-              {group.links.map((link) => (
+              {/* Admins file nothing; drop the report link. */}
+              {(isAdmin ? group.links.filter((link) => link.href !== '/reports/new') : group.links).map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}

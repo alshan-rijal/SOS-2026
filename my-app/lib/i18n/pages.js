@@ -7,7 +7,6 @@ export const NE_PAGES = {
   'Reported problems across your area, with the current status of each.':
     'तपाईंको क्षेत्रभरका रिपोर्ट गरिएका समस्या, प्रत्येकको हालको स्थिति सहित।',
   'Total reports': 'कुल रिपोर्ट',
-  Pending: 'बाँकी',
   'In progress': 'प्रक्रियामा',
   Resolved: 'समाधान भयो',
   'Recent reports': 'हालैका रिपोर्टहरू',

@@ -22,6 +22,9 @@ html {
   max-width: 1760px;
   margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 48px);
+  /* Portrait/landscape notch: never let content sit under it. */
+  padding-left: max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 3vw, 48px), env(safe-area-inset-right, 0px));
 }
 
 .landing-section {
@@ -35,7 +38,7 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -103,7 +106,16 @@ html {
 }
 
 .btn-pill:hover .btn-pill-badge {
-  transform: translateX(3px);
+  transform: translateX(2px);
+}
+
+.btn-pill:active {
+  transform: scale(0.98);
+}
+
+.btn-pill:focus-visible {
+  outline: 2px solid #ff6b5a;
+  outline-offset: 3px;
 }
 
 .btn-pill-primary {
@@ -112,8 +124,13 @@ html {
   box-shadow: 0 10px 26px rgba(255, 107, 90, 0.32);
 }
 
+/* Deeper coral on hover: keep the coral, add an rgba navy overlay (an inset
+   shadow spread across the pill), so no colour outside the palette is used. */
 .btn-pill-primary:hover {
-  background: #ff5b47;
+  background: #ff6b5a;
+  box-shadow:
+    0 10px 26px rgba(255, 107, 90, 0.32),
+    inset 0 0 0 100px rgba(11, 74, 111, 0.12);
 }
 
 .btn-pill-primary .btn-pill-badge {
@@ -144,159 +161,674 @@ html {
 .hero {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(56px, 8vw, 104px) clamp(48px, 6vw, 88px);
+  /* Exactly one screen once the sticky header is subtracted, so nothing but the
+     header and the hero shows on first load. 100vh is the fallback. */
+  --header-h: 56px;
+  min-height: 100vh;
+  min-height: calc(100dvh - var(--header-h) - env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  /* A compact band, not a section's padding, so the card holds a laptop screen. */
+  padding-block: clamp(10px, 1.6vh, 26px);
 }
 
-/* Soft coral/navy glow behind the headline. Pure decoration. */
-.hero::before,
-.hero::after {
+@media (min-width: 900px) {
+  .hero {
+    --header-h: 64px;
+  }
+}
+
+/* The hero sits inside one rounded panel, like the reference CTA: copy on the
+   left, the live-record phone on the right. The outer pink strip is gone; the
+   only glows are two soft shapes inside the card, behind the phone. */
+.hero-panel {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 32px;
+  border: 1px solid rgba(11, 74, 111, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(234, 244, 251, 0.92) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 40px 90px -44px rgba(11, 74, 111, 0.4);
+  padding: clamp(16px, 2.2vw, 36px);
+}
+
+.hero-panel::before,
+.hero-panel::after {
   content: "";
   position: absolute;
   z-index: 0;
-  border-radius: 9999px;
-  filter: blur(70px);
   pointer-events: none;
+  filter: blur(64px);
 }
 
-.hero::before {
-  top: -140px;
-  left: 50%;
-  width: min(720px, 90vw);
-  height: 520px;
-  transform: translateX(-56%);
-  background: rgba(255, 107, 90, 0.16);
+.hero-panel::before {
+  top: 4%;
+  right: 2%;
+  width: 46%;
+  height: 68%;
+  background: rgba(255, 107, 90, 0.22);
+  clip-path: polygon(0 18%, 100% 0, 82% 100%, 12% 78%);
 }
 
-.hero::after {
-  top: 80px;
-  right: -120px;
-  width: min(520px, 70vw);
-  height: 420px;
-  background: rgba(11, 74, 111, 0.1);
+.hero-panel::after {
+  right: 16%;
+  bottom: 1%;
+  width: 40%;
+  height: 60%;
+  background: rgba(11, 74, 111, 0.16);
+  clip-path: polygon(10% 0, 100% 12%, 88% 100%, 0 82%);
 }
 
-.hero-inner {
+.hero-grid {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: clamp(20px, 3vw, 48px);
   align-items: center;
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero-copy {
+  position: relative;
+  text-align: left;
+}
+
+/* The hero headline is one step down from .display-xl so the card holds at the
+   smaller laptop heights; the closing CTA keeps the larger scale. The vh term
+   shrinks it on short laptop screens instead of cropping the copy. */
+.hero .display-xl {
+  font-size: clamp(1.7rem, min(4.2vw, 5.6vh), 3.5rem);
+}
+
+.hero-device-col {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Below two columns: text first, then the phone peeks up from the bottom of the
+   screen. The phone column is bounded and clips, so the hero stays one screen. */
+@media (max-width: 899px) {
+  .hero-device-col {
+    height: clamp(96px, 16dvh, 200px);
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  }
+
+  .hero-device-col {
+    justify-content: flex-end;
+  }
 }
 
 .hero-lede {
-  margin-top: 18px;
+  margin-top: clamp(10px, 1.5vh, 18px);
   max-width: 56ch;
-  font-size: clamp(0.95rem, 1.15vw, 1.125rem);
-  line-height: 1.65;
-  color: rgba(11, 74, 111, 0.72);
+  font-size: clamp(0.95rem, min(1.15vw, 2.1vh), 1.125rem);
+  line-height: 1.6;
+  color: rgba(11, 74, 111, 0.78);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: clamp(14px, 2.2vh, 26px);
 }
 
-/* Illustration plus its two caption blocks. */
-.hero-stage {
-  position: relative;
+/* Quick text links under the pill actions, so no hero path is a dead end. */
+.hero-quicklinks {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  margin-top: clamp(36px, 5vw, 64px);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: clamp(10px, 1.6vh, 18px);
 }
 
-/* The illustration leads on small screens, with the captions under it. */
-.hero-stage > .hero-frame {
-  order: -1;
-}
-
-.hero-frame {
-  position: relative;
-  z-index: 1;
-  margin-inline: auto;
-  width: min(760px, 100%);
-  border-radius: 28px;
-  background: linear-gradient(180deg, #ffffff 0%, rgba(234, 244, 251, 0.7) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(11, 74, 111, 0.09),
-    0 40px 80px -32px rgba(11, 74, 111, 0.28);
-  padding: clamp(10px, 1.4vw, 18px);
-}
-
-.hero-caption {
-  display: flex;
-  gap: 12px;
-  text-align: left;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(6px);
-  box-shadow: inset 0 0 0 1px rgba(11, 74, 111, 0.09);
-  padding: 14px;
-}
-
-.hero-caption-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.45;
-  color: #0b4a6f;
-}
-
-.hero-caption-text {
-  margin-top: 4px;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: rgba(11, 74, 111, 0.62);
-}
-
-.hero-avatar {
+.hero-quicklink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  border: 2px solid #ffffff;
-  font-size: 10px;
-  font-weight: 700;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #0b4a6f;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.hero-quicklink svg {
+  transition: transform 150ms ease;
+}
+
+.hero-quicklink:hover {
+  color: #ff6b5a;
+}
+
+.hero-quicklink:hover svg {
+  transform: translateX(2px);
 }
 
 .hero-reassurance {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px 26px;
-  margin-top: clamp(28px, 3vw, 40px);
+  margin-top: clamp(12px, 1.8vh, 26px);
 }
 
-@media (min-width: 1100px) {
-  .hero-stage {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 24px;
+/* Override the Tailwind tint on the label so 12px text clears 4.5:1; the icon
+   keeps its lighter tint and stays decorative. */
+.hero-reassurance li {
+  color: rgba(11, 74, 111, 0.85);
+}
+
+/* ---------------------------------------------------------------------------
+   The device — a tall phone frame holding the live record. The wrapper reserves
+   the phone's full size so the entrance never shifts layout; the frame sits a
+   little low and rises on hover, and its screen scrolls on its own.
+--------------------------------------------------------------------------- */
+.hero-device {
+  position: relative;
+  width: clamp(260px, 22vw, 340px);
+  max-width: 100%;
+  height: clamp(520px, 74dvh, 760px);
+  margin-inline: auto;
+}
+
+.hero-device-frame {
+  --hero-phone-rest: 8%;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2.5rem;
+  border: 8px solid #0b4a6f;
+  background: #ffffff;
+  box-shadow:
+    0 30px 70px -30px rgba(11, 74, 111, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  transform: translateY(var(--hero-phone-rest));
+  transition: transform 500ms var(--ease);
+}
+
+@media (hover: hover) and (min-width: 900px) {
+  .hero-device:hover .hero-device-frame {
+    transform: translateY(3%);
+  }
+}
+
+.hero-device-notch {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 3;
+  height: 24px;
+  width: 96px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: #0b4a6f;
+}
+
+.hero-device-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 42px 14px 30px;
+  /* 12px floor for every line inside the phone. */
+  font-size: 12px;
+  line-height: 1.35;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hero-device-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-device-home {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  z-index: 3;
+  height: 4px;
+  width: 96px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: rgba(11, 74, 111, 0.25);
+}
+
+/* The live dot: a coral core with a pinging halo. */
+.hero-phone-live-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0b4a6f;
+}
+
+.hero-phone-live-dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #ff6b5a;
+}
+
+.hero-device-live {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: rgba(255, 107, 90, 0.5);
+}
+
+.hero-phone-sample {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 107, 90, 0.5);
+  background: rgba(255, 107, 90, 0.12);
+  color: #0b4a6f;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Each block fades up in sequence after the phone lands. */
+.hero-phone-block {
+  margin-top: 14px;
+}
+
+.hero-phone-block:first-child {
+  margin-top: 0;
+}
+
+.hero-phone-heading {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(11, 74, 111, 0.75);
+}
+
+.hero-phone-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-phone-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  border-radius: 14px;
+  background: rgba(234, 244, 251, 0.6);
+  padding: 9px 10px 10px;
+}
+
+.hero-phone-metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  color: #0b4a6f;
+}
+
+.hero-phone-metric-value {
+  margin-top: 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #0b4a6f;
+}
+
+.hero-phone-metric-label {
+  margin-top: 3px;
+  color: rgba(11, 74, 111, 0.8);
+  line-height: 1.25;
+}
+
+.hero-phone-chip {
+  margin-top: 7px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(11, 74, 111, 0.07);
+  color: #0b4a6f;
+  font-weight: 600;
+}
+
+.hero-phone-statusbar {
+  display: flex;
+  height: 10px;
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(11, 74, 111, 0.15);
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.hero-phone-statusseg {
+  height: 100%;
+}
+
+.hero-phone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.hero-phone-legenditem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #0b4a6f;
+}
+
+.hero-phone-dot {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 9999px;
+  border: 1px solid rgba(11, 74, 111, 0.25);
+}
+
+.hero-phone-legendcount {
+  color: rgba(11, 74, 111, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-phone-rows,
+.hero-phone-events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hero-phone-row {
+  position: relative;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.hero-phone-row-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 150ms var(--ease);
+}
+
+a.hero-phone-row-inner:hover {
+  background: rgba(234, 244, 251, 0.7);
+}
+
+.hero-phone-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9999px;
+  background: rgba(11, 74, 111, 0.06);
+  color: #0b4a6f;
+}
+
+.hero-phone-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.hero-phone-row-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: #0b4a6f;
+}
+
+.hero-phone-row-meta {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgba(11, 74, 111, 0.75);
+}
+
+/* New activity: a coral ring that breathes over the row, transform + opacity only. */
+.hero-phone-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ff6b5a;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-phone-row.is-active::after {
+  animation: hero-row-pulse 1300ms ease-out;
+}
+
+.hero-phone-map {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  border-radius: 14px;
+  background: #eaf4fb;
+}
+
+.hero-phone-mapsvg {
+  display: block;
+  width: 100%;
+  height: 86px;
+}
+
+.hero-phone-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid rgba(11, 74, 111, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease);
+}
+
+a.hero-phone-event:hover {
+  background: rgba(234, 244, 251, 0.7);
+}
+
+.hero-phone-event-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.hero-phone-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid rgba(11, 74, 111, 0.1);
+}
+
+.hero-phone-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: #0b4a6f;
+  text-decoration: none;
+}
+
+.hero-phone-footer-link svg {
+  transition: transform 150ms var(--ease);
+}
+
+.hero-phone-footer-link:hover svg {
+  transform: translateX(2px);
+}
+
+/* Loading skeleton shares the phone's box so there is no layout shift. */
+.hero-phone-skeleton-bar {
+  display: block;
+  width: 7rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+}
+
+.hero-phone-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.hero-phone-skeleton-card {
+  display: block;
+  height: 5.25rem;
+  border-radius: 14px;
+}
+
+.hero-phone-skeleton-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.hero-phone-skeleton-row {
+  display: block;
+  height: 4rem;
+  border-radius: 12px;
+}
+
+/* Motion — phone entrance, staggered blocks, glow drift, live dot and ring.
+   Everything lives under no-preference and touches transform/opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-device-frame {
+    animation: hero-phone-in 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
-  .hero-stage > .hero-frame {
-    order: 0;
+  .hero-phone-block {
+    animation: hero-block-in 520ms var(--ease) backwards;
   }
 
-  .hero-frame {
-    flex: none;
+  .hero-device-scroll > .hero-phone-block:nth-child(1) {
+    animation-delay: 320ms;
   }
 
-  .hero-caption {
-    width: 210px;
-    flex: none;
+  .hero-device-scroll > .hero-phone-block:nth-child(2) {
+    animation-delay: 390ms;
   }
 
-  /* The right block sits lower, like a caption under the product. */
-  .hero-stage > .hero-caption:last-child {
-    margin-bottom: 22px;
+  .hero-device-scroll > .hero-phone-block:nth-child(3) {
+    animation-delay: 460ms;
+  }
+
+  .hero-device-scroll > .hero-phone-block:nth-child(4) {
+    animation-delay: 530ms;
+  }
+
+  .hero-device-scroll > .hero-phone-block:nth-child(5) {
+    animation-delay: 600ms;
+  }
+
+  .hero-device-scroll > .hero-phone-block:nth-child(6) {
+    animation-delay: 670ms;
+  }
+
+  .hero-device-scroll > .hero-phone-block:nth-child(7) {
+    animation-delay: 740ms;
+  }
+
+  .hero-device-live {
+    animation: mock-ping 2200ms ease-out infinite;
+  }
+
+  .hero-panel::before {
+    animation: hero-glow-a 18s ease-in-out infinite alternate;
+  }
+
+  .hero-panel::after {
+    animation: hero-glow-b 22s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hero-phone-in {
+  from {
+    opacity: 0;
+    transform: translateY(46%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--hero-phone-rest));
+  }
+}
+
+@keyframes hero-block-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-row-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes hero-glow-a {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-14px, 18px, 0);
+  }
+}
+
+@keyframes hero-glow-b {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(16px, -12px, 0);
   }
 }
 
@@ -310,8 +842,8 @@ html {
   position: relative;
   margin-top: clamp(28px, 3vw, 44px);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--mask-opaque) 5%, var(--mask-opaque) 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--mask-opaque) 5%, var(--mask-opaque) 95%, transparent);
 }
 
 .marquee-track {

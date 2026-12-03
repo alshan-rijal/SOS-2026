@@ -1,19 +1,23 @@
 import Logo from '@/components/Logo'
 import AuthAside from './AuthAside'
 
+// Two panels: the branded visual takes the left from lg up and the form fills
+// the right on a narrow column. On mobile the form comes first and the visual
+// stacks under it, so the primary task is always reached first. The logo sits
+// above the form so a signed-out visitor always knows the product.
 export default function AuthLayout({ children }) {
   return (
-    <div className="min-h-screen bg-surface p-4 sm:p-6 lg:flex lg:items-center lg:justify-center lg:p-8">
-      <div className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-ink/12 bg-white shadow-sm lg:flex">
-        <AuthAside />
-
-        <div className="w-full p-6 sm:p-8 lg:w-3/5 lg:p-12">
-          <div className="mb-8 lg:hidden">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-surface lg:flex-row">
+      <section className="order-1 flex flex-1 flex-col items-center justify-center px-6 py-12 sm:px-10 lg:order-2 lg:max-w-xl lg:px-16">
+        <div className="w-full max-w-sm">
+          <div className="mb-8">
             <Logo />
           </div>
           {children}
         </div>
-      </div>
+      </section>
+
+      <AuthAside />
     </div>
   )
 }

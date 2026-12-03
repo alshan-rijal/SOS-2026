@@ -193,6 +193,12 @@ export default function AdminLoginForm() {
               ) : null}
             </div>
 
+            {/* Not security: this is a browser-only convenience. The real limit
+                is Supabase's server-side sign-in rate limit. */}
+            <p className="mt-3 text-xs leading-relaxed text-ink/55">
+              {t('The attempt limit here is a browser convenience only. Supabase rate-limits sign-ins on the server — do not treat this as security.')}
+            </p>
+
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
               <label className="block">
                 <span className="mb-1.5 block text-sm font-semibold text-ink">{t('Admin ID (email)')}</span>
@@ -221,7 +227,7 @@ export default function AdminLoginForm() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <label htmlFor="admin-password" className="text-sm font-semibold text-ink">{t('Password')}</label>
-                  <Link href="/forgot-password" className="text-xs font-semibold text-ink hover:underline">
+                  <Link href="/forgot-password" className="link-underline text-xs font-semibold text-ink">
                     {t('Forgot password')}
                   </Link>
                 </div>

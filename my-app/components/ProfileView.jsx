@@ -41,6 +41,7 @@ import {
   listMyEvents,
   withdraw,
 } from '@/lib/events'
+import { usePermissions } from '@/lib/permissions'
 import { SeverityBadge, StatusBadge, EventStatusBadge, EventPhaseBadge } from '@/components/Badges'
 import EventTypeIcon, { eventTypeMeta } from '@/components/EventTypeIcon'
 import Avatar from '@/components/Avatar'
@@ -178,6 +179,7 @@ export default function ProfileView() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [user, setUser] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -501,7 +503,7 @@ export default function ProfileView() {
                     className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-accent"
                     aria-hidden="true"
                   />
-                  <Link href={entry.href} className="text-sm font-medium text-ink hover:underline">
+                  <Link href={entry.href} className="link-underline text-sm font-medium text-ink">
                     {entry.kind === 'report'
                       ? t('Reported “{title}”', { title: entry.title })
                       : t('{status} — “{title}”', { status: t(entry.status), title: entry.title })}
@@ -555,10 +557,10 @@ export default function ProfileView() {
                     : t('Try a different status filter.')
                 }
                 action={
-                  reports.length === 0 ? (
+                  reports.length === 0 && !isAdmin ? (
                     <Link
                       href="/reports/new"
-                      className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
+                      className="btn btn-cta px-4"
                     >
                       <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
                       {t('Report an issue')}
@@ -617,13 +619,15 @@ export default function ProfileView() {
         <section className="card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-ink">{t('My events')}</h2>
-            <Link
-              href="/events/new"
-              className="btn btn-cta px-3.5"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-              {t('Organise an event')}
-            </Link>
+            {!isAdmin ? (
+              <Link
+                href="/events/new"
+                className="btn btn-cta px-3.5"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                {t('Organise an event')}
+              </Link>
+            ) : null}
           </div>
 
           {eventError ? (
@@ -640,13 +644,15 @@ export default function ProfileView() {
                 title={t('No events yet')}
                 description={t('Organise a clean-up, a plantation or a donation drive. Applications are reviewed before they go public.')}
                 action={
-                  <Link
-                    href="/events/new"
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-                    {t('Organise an event')}
-                  </Link>
+                  isAdmin ? null : (
+                    <Link
+                      href="/events/new"
+                      className="btn btn-cta px-4"
+                    >
+                      <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                      {t('Organise an event')}
+                    </Link>
+                  )
                 }
               />
             </div>

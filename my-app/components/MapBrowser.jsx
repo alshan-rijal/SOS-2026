@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, CalendarDays, MapPin, RefreshCw } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
+  ADMIN_BLOCKED_MESSAGE,
   ITAHARI_CENTER,
   ZONE_MIN_REPORTS,
   ZONE_RADIUS_M,
@@ -26,6 +27,7 @@ import {
   leaveEvent,
   listEvents,
 } from '@/lib/events'
+import { usePermissions } from '@/lib/permissions'
 import ReportCard, { ReportCardSkeleton } from '@/components/ReportCard'
 import EventCard, { EventCardSkeleton } from '@/components/EventCard'
 import MapViewToggle, { normalizeMapView } from '@/components/MapViewToggle'
@@ -49,6 +51,7 @@ export default function MapBrowser() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [reports, setReports] = useState([])
   const [events, setEvents] = useState([])
@@ -73,6 +76,20 @@ export default function MapBrowser() {
     return ZONE_RADIUS_OPTIONS.includes(fromUrl) ? fromUrl : ZONE_RADIUS_M
   })
   const [zoneFilter, setZoneFilter] = useState(null)
+  // Layers, base map and the "my reports" filter all live in the URL too.
+  const [layers, setLayers] = useState(() => ({
+    pins: searchParams.get('pins') !== '0',
+    zones: searchParams.get('zones') !== '0',
+    heat: searchParams.get('heat') === '1',
+    events: searchParams.get('events') !== '0',
+  }))
+  const [baseMap, setBaseMap] = useState(() =>
+    searchParams.get('base') === 'light' ? 'light' : 'streets'
+  )
+  const [myReports, setMyReports] = useState(() => searchParams.get('mine') === '1')
+  const [hoverId, setHoverId] = useState(null)
+  const [bounds, setBounds] = useState(null)
+  const cardRefs = useRef(new Map())
 
   const load = useCallback(
     async (signal) => {
@@ -152,10 +169,20 @@ export default function MapBrowser() {
     params.set('view', view)
     params.set('zone', String(zoneRadius))
     if (eventType) params.set('etype', eventType)
+    if (!layers.pins) params.set('pins', '0')
+    if (!layers.zones) params.set('zones', '0')
+    if (layers.heat) params.set('heat', '1')
+    if (!layers.events) params.set('events', '0')
+    if (baseMap !== 'streets') params.set('base', baseMap)
+    if (myReports) params.set('mine', '1')
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
-  }, [view, eventType, zoneRadius, pathname, router])
+  }, [view, eventType, zoneRadius, layers, baseMap, myReports, pathname, router])
 
   async function handleVerify(report) {
+    if (isAdmin) {
+      setError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (userId && report.userId === userId) return
     if (!userId) {
       router.push('/login')
@@ -197,6 +224,10 @@ export default function MapBrowser() {
   }
 
   async function handleJoin(event) {
+    if (isAdmin) {
+      setEventError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (!userId) {
       router.push('/login')
       return
@@ -247,7 +278,12 @@ export default function MapBrowser() {
     document.getElementById('located-reports')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const located = reports.filter(hasCoords)
+  // The list follows the map: only pins inside the current view are listed.
+  const located = useMemo(() => {
+    const withCoords = reports.filter(hasCoords)
+    if (!bounds) return withCoords
+    return withCoords.filter((report) => bounds.contains([report.latitude, report.longitude]))
+  }, [reports, bounds])
   // Recompute instantly from the reports already fetched — no refetch.
   const zones = useMemo(
     () => findProblemZones(reports, zoneRadius, ZONE_MIN_REPORTS, lang),
@@ -256,6 +292,14 @@ export default function MapBrowser() {
   const listed = zoneFilter
     ? located.filter((report) => zoneFilter.memberIds.includes(report.id))
     : located
+
+  // Clicking a pin scrolls its list card into view; hovering a card highlights it.
+  function selectPin(id) {
+    setSelectedId(id)
+    requestAnimationFrame(() => {
+      cardRefs.current.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }
 
   const showProblems = view !== 'events'
   const showEvents = view !== 'problems'
@@ -311,6 +355,60 @@ export default function MapBrowser() {
         onType={selectEventType}
       />
 
+      {/* Layer, base-map and "my reports" switches, remembered in the URL. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { key: 'pins', label: 'Pins' },
+          { key: 'zones', label: 'Zones' },
+          { key: 'heat', label: 'Heat' },
+          { key: 'events', label: 'Events' },
+        ].map((layer) => (
+          <button
+            key={layer.key}
+            type="button"
+            aria-pressed={layers[layer.key]}
+            onClick={() =>
+              setLayers((current) => ({ ...current, [layer.key]: !current[layer.key] }))
+            }
+            className={`chip rounded-full border px-3 py-1.5 text-xs font-semibold ${
+              layers[layer.key] ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'
+            }`}
+          >
+            {t(layer.label)}
+          </button>
+        ))}
+        <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-ink/10">
+          {[
+            { key: 'streets', label: 'Streets' },
+            { key: 'light', label: 'Light' },
+          ].map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              aria-pressed={baseMap === option.key}
+              onClick={() => setBaseMap(option.key)}
+              className={`chip rounded-md px-3 py-1.5 text-xs font-semibold ${
+                baseMap === option.key ? 'bg-ink text-white' : 'text-ink/70 hover:bg-surface'
+              }`}
+            >
+              {t(option.label)}
+            </button>
+          ))}
+        </div>
+        {userId && !isAdmin ? (
+          <button
+            type="button"
+            aria-pressed={myReports}
+            onClick={() => setMyReports((value) => !value)}
+            className={`chip rounded-full border px-3 py-1.5 text-xs font-semibold ${
+              myReports ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'
+            }`}
+          >
+            {t('My reports')}
+          </button>
+        ) : null}
+      </div>
+
       {showProblems && !isLoading ? (
         <SignalAlert zones={zones} zoneRadius={zoneRadius} onFocus={setFocus} />
       ) : null}
@@ -346,14 +444,14 @@ export default function MapBrowser() {
         </div>
       ) : null}
 
-      <div className="map-frame">
+      <div className="map-frame-full">
         <ItahariMap
           reports={showProblems ? reports : []}
           zones={showProblems ? zones : []}
           events={showEvents ? events : []}
           selectedId={selectedId}
           selectedZoneId={zoneFilter?.id ?? null}
-          onSelect={setSelectedId}
+          onSelect={selectPin}
           onViewReports={viewZone}
           onJoinEvent={handleJoin}
           onLeaveEvent={handleLeave}
@@ -363,6 +461,15 @@ export default function MapBrowser() {
           onVerify={handleVerify}
           verifyingId={verifyingId}
           currentUserId={userId}
+          canVerify={!isAdmin}
+          canJoin={!isAdmin}
+          layers={layers}
+          baseMap={baseMap}
+          myReportsOnly={myReports}
+          canReport={!isAdmin && showProblems}
+          hoverId={hoverId}
+          onHoverReport={setHoverId}
+          onBoundsChange={setBounds}
           showLegend
           zoneRadius={zoneRadius}
           className="h-full"
@@ -378,7 +485,7 @@ export default function MapBrowser() {
             </h2>
             <Link
               href="/events"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:underline"
+              className="link-underline gap-1.5 text-xs font-semibold text-ink"
             >
               <CalendarDays className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               {t('All events')}
@@ -398,12 +505,14 @@ export default function MapBrowser() {
                 eventError ? t('Events are not set up yet.') : t('No approved events match this filter yet.')
               }
               action={
-                <Link
-                  href="/events/new"
-                  className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-                >
-                  {t('Organise an event')}
-                </Link>
+                isAdmin ? null : (
+                  <Link
+                    href="/events/new"
+                    className="btn btn-cta px-4"
+                  >
+                    {t('Organise an event')}
+                  </Link>
+                )
               }
             />
           ) : (
@@ -415,6 +524,7 @@ export default function MapBrowser() {
                   onJoin={handleJoin}
                   onLeave={handleLeave}
                   joining={joiningId === event.id}
+                  joinDisabledReason={isAdmin ? t("Admins can't join") : null}
                 />
               ))}
             </div>
@@ -456,22 +566,34 @@ export default function MapBrowser() {
               title={t('No located reports yet')}
               description={t('Reports appear here once they have a map pin.')}
               action={
-                <Link
-                  href="/reports/new"
-                  className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-                >
-                  {t('Report an issue')}
-                </Link>
+                isAdmin ? null : (
+                  <Link
+                    href="/reports/new"
+                    className="btn btn-cta px-4"
+                  >
+                    {t('Report an issue')}
+                  </Link>
+                )
               }
             />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {listed.map((report) => (
-                <div key={report.id} className="flex min-w-0 flex-col gap-2">
+                <div
+                  key={report.id}
+                  ref={(node) => {
+                    if (node) cardRefs.current.set(report.id, node)
+                    else cardRefs.current.delete(report.id)
+                  }}
+                  onMouseEnter={() => setHoverId(report.id)}
+                  onMouseLeave={() => setHoverId((current) => (current === report.id ? null : current))}
+                  className="flex min-w-0 flex-col gap-2"
+                >
                   <ReportCard
                     report={report}
                     onVerify={handleVerify}
                     isVerifying={verifyingId === report.id}
+                    verifyDisabledReason={isAdmin ? t("Admins can't verify") : null}
                   />
                   <button
                     type="button"

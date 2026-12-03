@@ -13,6 +13,8 @@ import {
   listEvents,
 } from '@/lib/events'
 import { createClient } from '@/lib/supabase/client'
+import { ADMIN_BLOCKED_MESSAGE } from '@/lib/reports'
+import { usePermissions } from '@/lib/permissions'
 import EventCard, { EventCardSkeleton } from '@/components/EventCard'
 import EmptyState from '@/components/EmptyState'
 import Breadcrumbs from '@/components/Breadcrumbs'
@@ -36,6 +38,7 @@ export default function EventsBrowser() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const { t } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [events, setEvents] = useState([])
   const [userId, setUserId] = useState(null)
@@ -96,6 +99,10 @@ export default function EventsBrowser() {
   }, [type, when, layout, pathname, router])
 
   async function handleJoin(event) {
+    if (isAdmin) {
+      setError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (!userId) {
       router.push('/login')
       return
@@ -135,13 +142,15 @@ export default function EventsBrowser() {
             {t('Community drives happening nearby: donations, clean-ups, plantation and more.')}
           </p>
         </div>
-        <Link
-          href="/events/new"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-          {t('Organise an event')}
-        </Link>
+        {!isAdmin ? (
+          <Link
+            href="/events/new"
+            className="btn btn-cta shrink-0 px-4"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            {t('Organise an event')}
+          </Link>
+        ) : null}
       </div>
 
       {/* Type chips */}
@@ -257,7 +266,7 @@ export default function EventsBrowser() {
       ) : null}
 
       {layout === 'map' ? (
-        <div className="h-[60vh] min-h-[400px]">
+        <div className="map-frame-full">
           <ItahariMap
             reports={[]}
             zones={[]}
@@ -266,6 +275,7 @@ export default function EventsBrowser() {
             onLeaveEvent={handleLeave}
             joiningEventId={joiningId}
             currentUserId={userId}
+            canJoin={!isAdmin}
             className="h-full"
             zoom={12}
           />
@@ -282,13 +292,15 @@ export default function EventsBrowser() {
           title={t('No events match these filters')}
           description={t('Try another type or date, or organise the first event in your ward.')}
           action={
-            <Link
-              href="/events/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-              {t('Organise an event')}
-            </Link>
+            isAdmin ? null : (
+              <Link
+                href="/events/new"
+                className="btn btn-cta px-4"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                {t('Organise an event')}
+              </Link>
+            )
           }
         />
       ) : (
@@ -300,6 +312,7 @@ export default function EventsBrowser() {
               onJoin={handleJoin}
               onLeave={handleLeave}
               joining={joiningId === event.id}
+              joinDisabledReason={isAdmin ? t("Admins can't join") : null}
             />
           ))}
         </div>

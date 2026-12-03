@@ -33,6 +33,18 @@ export const NE_LANDING = {
   'Reports resolved': 'रिपोर्टहरू समाधान भए',
   'Community verifications': 'सामुदायिक प्रमाणीकरण',
   'Active contributors': 'सक्रिय योगदानकर्ता',
+  'Reports fixed': 'रिपोर्टहरू समाधान भए',
+  'Neighbour verifications': 'छिमेकी प्रमाणीकरण',
+  'Status split': 'स्थिति विभाजन',
+  'Recent reports': 'हालैका रिपोर्टहरू',
+  'Latest on the map': 'नक्सामा हालैका रिपोर्टहरू',
+  'View all reports': 'सबै रिपोर्ट हेर्नुहोस्',
+  Live: 'प्रत्यक्ष',
+  Active: 'सक्रिय',
+  Reported: 'रिपोर्ट गरिएको',
+  Verifying: 'प्रमाणीकरणमा',
+  'In progress': 'प्रक्रियामा',
+  "Can't fix": 'समाधान गर्न नसकिने',
   'Recently verified by neighbours': 'छिमेकीहरूद्वारा हालै प्रमाणित',
   'Recently resolved': 'हालै समाधान भएका',
   'See every report': 'सबै रिपोर्ट हेर्नुहोस्',
@@ -78,8 +90,8 @@ export const NE_LANDING = {
   'Alerts when 3 or more reports cluster': '३ वा बढी रिपोर्ट जम्मा हुँदा सूचना',
   'Similar reports within 500 m raise one signal instead of five separate complaints.':
     '५०० मिटरभित्रका समान रिपोर्टहरू पाँच छुट्टाछुट्टै उजुरीको सट्टा एउटै संकेत उठाउँछन्।',
-  'Track status from Pending to Resolved':
-    'स्थिति पेन्डिङबाट समाधानसम्म पछ्याउनुहोस्',
+  'Track status from Reported to Fixed':
+    'स्थिति रिपोर्ट गरिएकोबाट समाधान भएसम्म पछ्याउनुहोस्',
   'Every change is written to the report timeline with a note and a date.':
     'हरेक परिवर्तन टिप्पणी र मितिसहित रिपोर्टको टाइमलाइनमा लेखिन्छ।',
   Photo: 'तस्बिर',
@@ -87,8 +99,8 @@ export const NE_LANDING = {
   'Most reported area': 'सबैभन्दा धेरै रिपोर्ट भएको क्षेत्र',
   '12 neighbours verified': '१२ छिमेकीले प्रमाणित गरे',
   '3 similar reports within 500 m': '५०० मिटरभित्र ३ समान रिपोर्ट',
-  Pending: 'पेन्डिङ',
   'In Progress': 'प्रक्रियामा',
+  Fixed: 'समाधान भयो',
 
   // --- How it works (steps) -------------------------------------------------
   'How it works': 'कसरी काम गर्छ',
@@ -141,11 +153,40 @@ export const NE_LANDING = {
   'Yes. Blood donation drives, plantation, clean-ups, food and clothes donation, health camps and awareness campaigns are listed on the Events page. Browse and read them without an account; an account lets you join, and lets you submit your own event for review. Nothing is published until an admin approves it.':
     'हो। रक्तदान, वृक्षरोपण, सरसफाइ, खाद्यान्न तथा लुगा वितरण, स्वास्थ्य शिविर र सचेतना अभियानहरू कार्यक्रम पृष्ठमा सूचीबद्ध छन्। खाता बिना हेर्न र पढ्न सकिन्छ; खाता भएमा सहभागी हुन र आफ्नै कार्यक्रम समीक्षाका लागि पेश गर्न सकिन्छ। एडमिनले स्वीकृति दिनुअघि केही पनि प्रकाशित हुँदैन।',
   'Can I keep a report private?': 'के म रिपोर्ट गोप्य राख्न सक्छु?',
-  'Yes. A report can be marked confidential when you create it. A confidential report is visible only to you and the admin team, so it stays off the public map, public lists and public counts.':
-    'हो। रिपोर्ट बनाउँदा गोप्य भनी चिन्ह लगाउन सकिन्छ। गोप्य रिपोर्ट तपाईं र एडमिन टोलीलाई मात्र देखिन्छ, त्यसैले यो सार्वजनिक नक्सा, सूची र गणनामा आउँदैन।',
+  'Yes. A report can be marked confidential when you create it. A confidential report is visible only to you and the admin team: it stays off the public map, public lists and public counts. Only a normal report appears for everyone.':
+    'हो। रिपोर्ट बनाउँदा गोप्य भनी चिन्ह लगाउन सकिन्छ। गोप्य रिपोर्ट तपाईं र एडमिन टोलीलाई मात्र देखिन्छ, त्यसैले यो सार्वजनिक नक्सा, सूची र गणनामा आउँदैन। सार्वजनिक रूपमा सामान्य रिपोर्ट मात्र देखिन्छ।',
   'Does the site work in Nepali?': 'के यो साइट नेपालीमा चल्छ?',
   'Yes. Use the language switch in the header to read the whole site in Nepali or English. Dates and numbers follow your choice, and reports can carry a title and description in both languages.':
     'हो। हेडरको भाषा बटनबाट पूरै साइट नेपाली वा अंग्रेजीमा पढ्न सकिन्छ। मिति र संख्या तपाईंको छनोट अनुसार देखिन्छन्, र रिपोर्टमा दुवै भाषाको शीर्षक र विवरण राख्न सकिन्छ।',
+
+  // --- Hero split headline and live device ----------------------------------
+  'Report a local problem.': 'स्थानीय समस्या रिपोर्ट गर्नुहोस्।',
+  "Follow it until it's fixed.": 'समाधान नभएसम्म पछ्याउनुहोस्।',
+  'Recent activity': 'हालैको गतिविधि',
+
+  // --- FAQ categories and new questions -------------------------------------
+  Reporting: 'रिपोर्टिङ',
+  Verification: 'प्रमाणीकरण',
+  Privacy: 'गोपनीयता',
+  'Status and tracking': 'स्थिति र पछ्याइ',
+  Language: 'भाषा',
+  'How do I report a problem?': 'म कसरी समस्या रिपोर्ट गर्न सक्छु?',
+  'Open the report form, add a photo, choose a category and a severity, then drop a pin on the map. It takes about two minutes, and the report is public from the moment you submit it.':
+    'रिपोर्ट फारम खोल्नुहोस्, तस्बिर थप्नुहोस्, श्रेणी र गम्भीरता छान्नुहोस्, अनि नक्सामा पिन राख्नुहोस्। करिब दुई मिनेट लाग्छ, र पेश गरेकै क्षणदेखि रिपोर्ट सार्वजनिक हुन्छ।',
+  'How does neighbour verification work?': 'छिमेकीको प्रमाणीकरण कसरी काम गर्छ?',
+  'People nearby confirm a report is real with one tap. Each account can verify a report only once, and the database enforces that, so the count reflects distinct neighbours rather than repeat clicks.':
+    'नजिकका मानिसहरूले एउटा ट्यापमा रिपोर्ट साँच्चै हो भनी पुष्टि गर्छन्। प्रत्येक खाताले एउटा रिपोर्ट एक पटक मात्र प्रमाणित गर्न सक्छ, र डाटाबेसले यो लागू गर्छ, त्यसैले संख्याले दोहोरो क्लिक होइन, फरक छिमेकीहरू जनाउँछ।',
+  'Are confidential reports really hidden?': 'के गोप्य रिपोर्टहरू साँच्चै लुकाइन्छन्?',
+  'Yes. A confidential report is filtered out at the database level, not just hidden in the interface, so it never appears on the public map, public lists or public counts. Only you and the admin team can open it.':
+    'हो। गोप्य रिपोर्ट डाटाबेस स्तरमै फिल्टर गरिन्छ, इन्टरफेसमा मात्र लुकाइँदैन, त्यसैले यो सार्वजनिक नक्सा, सूची वा गणनामा कहिल्यै देखिँदैन। यो तपाईं र एडमिन टोलीले मात्र खोल्न सक्नुहुन्छ।',
+  'What do the statuses mean?': 'स्थितिहरूको अर्थ के हो?',
+  'Every report moves through Reported, Under verification, In progress, Fixed or Cannot be fixed. Each change is stamped with a date, and a report that cannot be fixed always carries a written reason, so the timeline shows exactly where things stand.':
+    'हरेक रिपोर्ट रिपोर्ट गरिएको, प्रमाणीकरणमा, प्रक्रियामा, समाधान भएको वा समाधान गर्न नसकिने स्थितिबाट अघि बढ्छ। हरेक परिवर्तनमा मिति अंकित हुन्छ, र समाधान गर्न नसकिने रिपोर्टमा सधैं लिखित कारण हुन्छ, त्यसैले टाइमलाइनले वास्तविक अवस्था देखाउँछ।',
+  'How does event admin approval work?': 'कार्यक्रमको एडमिन स्वीकृति कसरी काम गर्छ?',
+  'An organiser submits an event and it stays private until an admin reviews it. The admin can approve it, ask for changes or reject it, and the organiser sees the decision under My events. Nothing is listed publicly before approval.':
+    'आयोजकले कार्यक्रम पेश गर्छ र एडमिनले समीक्षा गर्नुअघि यो निजी रहन्छ। एडमिनले स्वीकृति दिन, परिवर्तन माग्न वा अस्वीकार गर्न सक्छन्, र आयोजकले निर्णय मेरा कार्यक्रममा देख्छन्। स्वीकृति अघि केही पनि सार्वजनिक सूचीमा आउँदैन।',
+  'Yes. Blood donation drives, plantation, clean-ups, food and clothes donation, health camps and awareness campaigns are listed on the Events page. Browse and read them without an account; an account lets you join, and lets you submit your own event for review.':
+    'हो। रक्तदान, वृक्षरोपण, सरसफाइ, खाद्यान्न तथा लुगा वितरण, स्वास्थ्य शिविर र सचेतना अभियानहरू कार्यक्रम पृष्ठमा सूचीबद्ध छन्। खाता बिना हेर्न र पढ्न सकिन्छ; खाता भएमा सहभागी हुन र आफ्नै कार्यक्रम समीक्षाका लागि पेश गर्न सकिन्छ।',
 
   // --- New feature cards ----------------------------------------------------
   'Report privately when it matters':
@@ -215,7 +256,7 @@ export const NE_LANDING = {
   // --- Site footer ----------------------------------------------------------
   Explore: 'अन्वेषण',
   Help: 'सहयोग',
-  'A shared public record of local infrastructure problems, verified by neighbours and tracked from pending to resolved.':
-    'स्थानीय पूर्वाधार समस्याहरूको साझा सार्वजनिक अभिलेख, छिमेकीहरूद्वारा प्रमाणित र पेन्डिङदेखि समाधानसम्म पछ्याइएको।',
+  'A shared public record of local infrastructure problems, verified by neighbours and tracked from reported to fixed.':
+    'स्थानीय पूर्वाधार समस्याहरूको साझा सार्वजनिक अभिलेख, छिमेकीहरूद्वारा प्रमाणित र रिपोर्ट गरिएकोबाट समाधान भएसम्म पछ्याइएको।',
   '© 2026 Sajha Pahal. All rights reserved.': '© २०२६ साझा पहल। सर्वाधिकार सुरक्षित।',
 }

@@ -136,7 +136,7 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
       role="menu"
       aria-label={t('Account')}
       onKeyDown={handleKeyDown}
-      className="account-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[280px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white p-2 shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[72px] max-[899px]:w-auto max-[899px]:max-w-none"
+      className="account-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[280px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white p-2 shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
     >
       <div className="flex items-center gap-3 px-2 py-2.5">
         <Avatar src={avatarUrl} name={displayName || email} size={48} />
@@ -215,7 +215,7 @@ function BellMenu({ id, open, notifications, onClose, onMarkAllRead }) {
   return (
     <div
       id={id}
-      className="bell-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[72px] max-[899px]:w-auto max-[899px]:max-w-none"
+      className="bell-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
     >
       <div className="flex items-center justify-between gap-2 border-b border-ink/10 px-3.5 py-2.5">
         <p className="text-sm font-bold text-ink">{t('Notifications')}</p>
@@ -234,7 +234,7 @@ function BellMenu({ id, open, notifications, onClose, onMarkAllRead }) {
       {notifications.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-ink/60">{t("You're all caught up")}</p>
       ) : (
-        <ul className="max-h-[min(60vh,360px)] overflow-y-auto py-1">
+        <ul className="max-h-[min(60dvh,360px)] overflow-y-auto py-1">
           {notifications.map((item) => (
             <li key={item.id}>
               <Link
@@ -282,9 +282,11 @@ export default function AppHeader({ fluid = false }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const [stats, setStats] = useState({ reports: null, verified: null, joined: null })
 
+  // 56px bar on phones, 64px from 900px; nothing here wraps.
   const barContainer = fluid
-    ? 'landing-container flex h-16 items-center gap-2'
-    : 'mx-auto flex h-16 w-full max-w-[1760px] items-center gap-2 px-[clamp(16px,3vw,48px)]'
+    ? 'landing-container flex h-14 items-center gap-2 min-[900px]:h-16'
+    : 'mx-auto flex h-14 w-full max-w-[1760px] items-center gap-2 px-[clamp(16px,3vw,48px)] min-[900px]:h-16'
+  const barSafe = 'safe-x'
 
   // --- session + profile ---------------------------------------------------
   useEffect(() => {
@@ -559,8 +561,8 @@ export default function AppHeader({ fluid = false }) {
   )
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/12 bg-white">
-      <div className={barContainer}>
+    <header className="safe-top sticky top-0 z-50 border-b border-ink/12 bg-white">
+      <div className={`${barContainer} ${barSafe}`}>
         <Logo textClassName="max-[399px]:hidden" />
 
         <nav className="ml-auto hidden items-center gap-1 min-[900px]:flex" aria-label={t('Main')}>
@@ -585,7 +587,8 @@ export default function AppHeader({ fluid = false }) {
                 />
               </span>
 
-              <span className="order-1 min-[900px]:order-2">{reportButton}</span>
+              {/* Admins file nothing; hide every report entry point. */}
+              {!isAdmin ? <span className="order-1 min-[900px]:order-2">{reportButton}</span> : null}
 
               <span className="relative order-3" data-menu-root="account">
                 {avatarButton}

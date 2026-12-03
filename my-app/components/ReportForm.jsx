@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import {
   AlertCircle,
   Check,
@@ -12,11 +12,12 @@ import {
   Info,
   Lock,
   LogIn,
-  MapPin,
   X,
 } from 'lucide-react'
+import { REPORT_ICON_URL } from '@/lib/mapIcons'
 import { createClient } from '@/lib/supabase/client'
 import {
+  ADMIN_BLOCKED_MESSAGE,
   CATEGORIES,
   ITAHARI_CENTER,
   SEVERITY_CONFIG,
@@ -28,6 +29,7 @@ import {
   uploadConfidentialReportImage,
   uploadReportImage,
 } from '@/lib/reports'
+import { usePermissions } from '@/lib/permissions'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { Field, inputClass, inputIdle, inputInvalid } from '@/components/Field'
 import { useLanguage } from '@/components/LanguageContext'
@@ -41,6 +43,7 @@ export default function ReportForm() {
   const router = useRouter()
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [user, setUser] = useState(undefined) // undefined = loading, null = signed out
   const [reporterName, setReporterName] = useState('')
@@ -50,7 +53,15 @@ export default function ReportForm() {
   const [severity, setSeverity] = useState('medium')
   const [description, setDescription] = useState('')
   const [locationName, setLocationName] = useState('')
-  const [coords, setCoords] = useState(null)
+  const searchParams = useSearchParams()
+  // "Report an issue here" on the map passes the clicked point in the URL.
+  const [coords, setCoords] = useState(() => {
+    const lat = Number(searchParams.get('lat'))
+    const lng = Number(searchParams.get('lng'))
+    return Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0
+      ? { lat, lng }
+      : null
+  })
   const [file, setFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [isConfidential, setIsConfidential] = useState(false)
@@ -163,6 +174,11 @@ export default function ReportForm() {
 
   async function handleSubmit(event) {
     event.preventDefault()
+    // Enforce the same rule the database enforces, before any request.
+    if (isAdmin) {
+      setFormError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     setFormError('')
     if (!validate() || !user) return
 
@@ -176,7 +192,7 @@ export default function ReportForm() {
         // path, never a public URL.
         imageUrl = isConfidential
           ? await uploadConfidentialReportImage(supabase, file, user.id, reportId)
-          : await uploadReportImage(supabase, file, reportId)
+          : await uploadReportImage(supabase, file, user.id, reportId)
       }
 
       await createReport(supabase, {
@@ -236,13 +252,13 @@ export default function ReportForm() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90"
+              className="btn btn-cta px-4"
             >
               {t('Sign in')}
             </Link>
             <Link
               href="/register"
-              className="rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+              className="btn btn-outline px-4"
             >
               {t('Create account')}
             </Link>
@@ -403,7 +419,7 @@ export default function ReportForm() {
                     type="button"
                     onClick={useCurrentLocation}
                     disabled={isLocating}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-ink/15 px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-ink/5 disabled:opacity-50"
+                    className="btn btn-outline gap-1.5 px-2.5 text-xs"
                   >
                     <Crosshair className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                     {isLocating ? t('Locating…') : t('Use my location')}
@@ -419,11 +435,13 @@ export default function ReportForm() {
                   showPopups={false}
                   showZones={false}
                   fitToReports={false}
+                  embedded
                 />
               </div>
 
               <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/50">
-                <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
+                <img src={REPORT_ICON_URL} alt="" aria-hidden="true" className="h-4 w-4 shrink-0 object-contain" />
                 {coords
                   ? t('Pin at {coords} — click the map to move it.', {
                       coords: `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
@@ -528,14 +546,14 @@ export default function ReportForm() {
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link
             href="/reports"
-            className="inline-flex items-center justify-center rounded-lg border border-ink/15 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-ink/5"
+            className="btn btn-outline justify-center px-4"
           >
             {t('Cancel')}
           </Link>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-cta justify-center px-5"
           >
             <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
             {isSubmitting ? t('Submitting…') : t('Submit report')}

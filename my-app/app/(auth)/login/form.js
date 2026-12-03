@@ -78,20 +78,30 @@ export default function LoginForm() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Sign in')}</h1>
-      <p className="mt-1.5 text-sm text-ink/60">
-        {t('Use your account to report problems and verify reports near you.')}
-      </p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t('Welcome back')}</h1>
+        <p className="mt-1 text-sm text-ink/60">
+          {t('Use your account to report problems and verify reports near you.')}
+        </p>
+      </div>
 
       {serverError ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
+        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
           {t(serverError)}
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+      <OAuthButtons onError={setServerError} />
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-ink/10" />
+        <span className="shrink-0 text-xs text-ink/45">{t('or continue with email')}</span>
+        <span className="h-px flex-1 bg-ink/10" />
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <TextField
           id="email"
           label={t('Email address')}
@@ -113,7 +123,7 @@ export default function LoginForm() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-ink transition-colors hover:underline"
+              className="link-underline text-xs font-semibold text-ink"
             >
               {t('Forgot password?')}
             </Link>
@@ -131,7 +141,7 @@ export default function LoginForm() {
               placeholder={t('Your password')}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              className={`w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-ink transition-colors placeholder:text-ink/40 focus:outline-none focus:ring-2 ${
+              className={`field w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-ink transition-colors placeholder:text-ink/40 focus:outline-none focus:ring-2 ${
                 errors.password
                   ? 'border-accent focus:border-accent focus:ring-accent/30'
                   : 'border-ink/15 focus:border-accent focus:ring-accent/30'
@@ -164,22 +174,20 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-cta w-full px-4"
         >
           {isLoading ? t('Signing in…') : t('Sign in')}
         </button>
       </form>
 
-      <OAuthButtons onError={setServerError} />
-
-      <p className="mt-6 text-center text-sm text-ink/60">
+      <p className="text-center text-sm text-ink/60">
         {t("Don't have an account?")}{' '}
-        <Link href="/register" className="font-semibold text-ink hover:underline">
+        <Link href="/register" className="link-underline font-semibold text-ink">
           {t('Create one')}
         </Link>
       </p>
 
-      <p className="mt-3 text-center text-sm">
+      <p className="text-center text-xs">
         <Link href="/" className="text-ink/50 transition-colors hover:text-ink">
           {t('Back to home')}
         </Link>

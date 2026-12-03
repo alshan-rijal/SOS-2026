@@ -33,7 +33,7 @@ export const NE_AUTH = {
   'File a report with a photo, category and map pin.':
     'तस्बिर, श्रेणी र नक्सा पिन सहित रिपोर्ट दर्ता गर्नुहोस्।',
   'See every open problem on one live map.': 'सबै खुला समस्याहरू एउटै प्रत्यक्ष नक्सामा हेर्नुहोस्।',
-  'Follow each report from pending to resolved.':
+  'Follow each report from reported to fixed.':
     'प्रत्येक रिपोर्टलाई विचाराधीनदेखि समाधानसम्म पछ्याउनुहोस्।',
 
   // Auth forms — shared labels, hints and errors
@@ -104,8 +104,14 @@ export const NE_AUTH = {
   'Updating…': 'अपडेट गर्दै…',
   'Update password': 'पासवर्ड अपडेट गर्नुहोस्',
 
+  // Auth headings (auth-05 composition)
+  'Welcome back': 'पुनः स्वागत छ',
+  'Create your account': 'आफ्नो खाता खोल्नुहोस्',
+  'or continue with email': 'वा इमेलबाट जारी राख्नुहोस्',
+
   // OAuth buttons
   or: 'वा',
+  'Continue with Google': 'Google बाट जारी राख्नुहोस्',
   'Connecting…': 'जोड्दै…',
 
   // Breadcrumbs

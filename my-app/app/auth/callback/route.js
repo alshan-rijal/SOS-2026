@@ -4,7 +4,10 @@ import { createClient } from '@/lib/supabase/server'
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/dashboard'
+  // Only a same-site path is honoured; anything else (a protocol-relative //host
+  // or an absolute URL) falls back to the dashboard.
+  const requested = searchParams.get('next') ?? '/dashboard'
+  const next = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/dashboard'
 
   if (code) {
     const supabase = await createClient()

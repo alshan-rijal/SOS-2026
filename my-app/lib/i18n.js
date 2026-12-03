@@ -282,6 +282,40 @@ const NE_CORE = {
   '{n} events at this spot': 'यही स्थानमा {n} कार्यक्रम',
   'Location on the map': 'नक्सामा स्थान',
 
+  // Admin separation — admins are staff, not citizens
+  "Admin accounts can't do that. Use a personal account.":
+    'एडमिन खाताले यो गर्न सक्दैन। व्यक्तिगत खाता प्रयोग गर्नुहोस्।',
+  "Admin accounts can't file reports. Use a personal account to report as a citizen.":
+    'एडमिन खाताले रिपोर्ट दर्ता गर्न सक्दैन। नागरिकका रूपमा रिपोर्ट गर्न व्यक्तिगत खाता प्रयोग गर्नुहोस्।',
+  "Admin accounts can't organise events. Use a personal account to organise as a citizen.":
+    'एडमिन खाताले कार्यक्रम आयोजना गर्न सक्दैन। नागरिकका रूपमा आयोजना गर्न व्यक्तिगत खाता प्रयोग गर्नुहोस्।',
+  "Admins can't verify": 'एडमिनले प्रमाणित गर्न सक्दैन',
+  "Admins can't join": 'एडमिन सहभागी हुन सक्दैन',
+  'Go to admin panel': 'एडमिन प्यानलमा जानुहोस्',
+  'Sign out': 'साइन आउट',
+
+  // Map controls and layers
+  'Locate me': 'मेरो स्थान पत्ता लगाउनुहोस्',
+  'Fit all': 'सबै देखाउनुहोस्',
+  Fullscreen: 'पूर्ण स्क्रिन',
+  Pins: 'पिनहरू',
+  Zones: 'क्षेत्रहरू',
+  Heat: 'घनत्व',
+  Streets: 'सडक',
+  Light: 'हल्का',
+  'My reports': 'मेरा रिपोर्टहरू',
+  'Use two fingers to move the map': 'नक्सा सार्न दुई औंला प्रयोग गर्नुहोस्',
+  'Report a problem here?': 'यहाँ समस्या रिपोर्ट गर्ने?',
+  'The new report will start on the point you clicked.':
+    'नयाँ रिपोर्ट तपाईंले क्लिक गर्नुभएको बिन्दुबाट सुरु हुन्छ।',
+  'Report an issue here': 'यहाँ समस्या रिपोर्ट गर्नुहोस्',
+  'Location is not available on this device.': 'यो यन्त्रमा स्थान उपलब्ध छैन।',
+  'Finding your location…': 'तपाईंको स्थान खोज्दै…',
+  'We could not get your location. Check the browser permission and try again.':
+    'तपाईंको स्थान पाउन सकिएन। ब्राउजर अनुमति जाँच्नुहोस् र फेरि प्रयास गर्नुहोस्।',
+  'The attempt limit here is a browser convenience only. Supabase rate-limits sign-ins on the server — do not treat this as security.':
+    'यहाँको प्रयास सीमा ब्राउजरको सुविधा मात्र हो। साइन-इन प्रयास सर्भरमा Supabase ले सीमित गर्छ — यसलाई सुरक्षा नठान्नुहोस्।',
+
   // Event form — progress and hints
   'Step {n} of 5': 'चरण {n} / ५',
   '{n}/80 characters minimum': '{n}/८० अक्षर न्यूनतम',

@@ -28,6 +28,10 @@ export const metadata = {
 };
 
 export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Draw under the notch and keep content clear of it via env() safe areas.
+  viewportFit: "cover",
   themeColor: "#0b4a6f",
 };
 

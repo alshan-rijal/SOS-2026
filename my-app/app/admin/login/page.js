@@ -5,7 +5,7 @@ export const metadata = { title: 'Admin sign in', robots: { index: false, follow
 
 export default function AdminLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface p-4">
+    <div className="flex min-h-dvh items-center justify-center bg-surface p-4">
       <Suspense fallback={<div className="h-72 w-full max-w-[420px] animate-pulse rounded-[14px] bg-white" />}>
         <AdminLoginForm />
       </Suspense>

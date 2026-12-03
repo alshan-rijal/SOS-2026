@@ -208,8 +208,8 @@ export default function AdminReports({ confidentialOnly = false }) {
     (!confidentialOnly && filters.confidential !== 'all') || filters.from || filters.to
 
   const crumbs = confidentialOnly
-    ? [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Confidential' }]
-    : [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Reports' }]
+    ? [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Confidential Reports' }]
+    : [{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Reports Management' }]
 
   return (
     <div className="space-y-5">
@@ -394,7 +394,7 @@ export default function AdminReports({ confidentialOnly = false }) {
                     <td className="py-3 pr-3 text-xs font-semibold text-ink/75">{row.verifications}</td>
                     <td className="py-3 pr-3 text-xs text-ink/70">{row.reporterName}</td>
                     <td className="py-3 pr-3 text-right">
-                      <Link href={`/admin/reports/${row.id}`} className="text-xs font-semibold text-ink hover:underline">
+                      <Link href={`/admin/reports/${row.id}`} className="link-underline text-xs font-semibold text-ink">
                         {t('Update status')}
                       </Link>
                     </td>

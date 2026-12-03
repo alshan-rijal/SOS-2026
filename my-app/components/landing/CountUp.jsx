@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { formatNumber } from '@/lib/format'
 
 /**
  * The live numbers from Supabase, counted up once when they scroll into view.
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
  * and after hydration; the count only starts when motion is allowed and the
  * number is actually visible.
  */
-export default function CountUp({ value, duration = 900 }) {
+export default function CountUp({ value, duration = 900, lang = 'en' }) {
   const ref = useRef(null)
   const [display, setDisplay] = useState(value)
 
@@ -48,5 +49,5 @@ export default function CountUp({ value, duration = 900 }) {
     }
   }, [value, duration])
 
-  return <span className="tabular-nums">{display.toLocaleString('en-US')}</span>
+  return <span className="tabular-nums">{formatNumber(display, lang)}</span>
 }

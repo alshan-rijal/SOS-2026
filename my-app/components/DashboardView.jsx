@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { AlertCircle, CalendarDays, CircleCheck, Clock, FileText, LoaderCircle, Map, Plus, RotateCw, ShieldCheck, TrendingUp } from 'lucide-react'
+import { AlertCircle, CalendarDays, CircleCheck, Clock, FileText, LoaderCircle, Map, Plus, RotateCw, ShieldCheck, ShieldX, TrendingUp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
+  ADMIN_BLOCKED_MESSAGE,
   ZONE_MIN_REPORTS,
   ZONE_RADIUS_M,
   categoryLabel,
@@ -21,6 +22,7 @@ import {
   zoneBounds,
 } from '@/lib/reports'
 import { eventsErrorMessage, listEvents } from '@/lib/events'
+import { usePermissions } from '@/lib/permissions'
 import ReportCard, { ReportCardSkeleton } from '@/components/ReportCard'
 import EventCard, { EventCardSkeleton } from '@/components/EventCard'
 import MapViewToggle, { normalizeMapView } from '@/components/MapViewToggle'
@@ -60,6 +62,13 @@ const STAT_CARDS = [
     icon: CircleCheck,
     tone: 'bg-white text-ink ring-2 ring-ink',
   },
+  {
+    key: 'cannotFix',
+    label: "Can't be fixed",
+    href: '/reports?status=cannot_fix',
+    icon: ShieldX,
+    tone: 'bg-accent text-white',
+  },
 ]
 
 export default function DashboardPage() {
@@ -68,6 +77,7 @@ export default function DashboardPage() {
   const searchParams = useSearchParams()
   const supabase = createClient()
   const { t, lang } = useLanguage()
+  const { isAdmin } = usePermissions()
 
   const [stats, setStats] = useState(null)
   const [reports, setReports] = useState([])
@@ -154,6 +164,10 @@ export default function DashboardPage() {
   }, [view, eventType, pathname, router])
 
   async function handleVerify(report) {
+    if (isAdmin) {
+      setError(t(ADMIN_BLOCKED_MESSAGE))
+      return
+    }
     if (userId && report.userId === userId) return
     if (!userId) {
       router.push('/login')
@@ -214,13 +228,15 @@ export default function DashboardPage() {
             {t('Reported problems across your area, with the current status of each.')}
           </p>
         </div>
-        <Link
-          href="/reports/new"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-          {t('Report an issue')}
-        </Link>
+        {!isAdmin ? (
+          <Link
+            href="/reports/new"
+            className="btn btn-cta shrink-0 px-4"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            {t('Report an issue')}
+          </Link>
+        ) : null}
       </div>
 
       {error ? (
@@ -245,19 +261,26 @@ export default function DashboardPage() {
         <SignalAlert zones={zones} zoneRadius={ZONE_RADIUS_M} onFocus={setFocus} />
       ) : null}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {/* auto-fit so six cards wrap evenly with no lone card on a second row */}
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))]">
         {STAT_CARDS.map(({ key, label, href, icon: Icon, tone }) => (
           <Link
             key={key}
             href={href}
-            className="card flex flex-col gap-3 p-5 transition-shadow duration-150 hover:shadow-[0_12px_32px_rgba(11,74,111,0.12)]"
+            className="card card-hover flex flex-col gap-3 p-5"
           >
             <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
               <Icon className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             </span>
             <span>
               <span className="block text-2xl font-bold tracking-tight text-ink">
-                {isLoading ? <span className="inline-block h-6 w-10 animate-pulse rounded bg-ink/8" /> : stats?.[key] ?? 0}
+                {isLoading ? (
+                  <span className="inline-block h-6 w-10 animate-pulse rounded bg-ink/8" />
+                ) : stats?.[key] == null ? (
+                  '—'
+                ) : (
+                  stats[key]
+                )}
               </span>
               <span className="mt-0.5 block text-xs font-medium text-ink/60">{t(label)}</span>
             </span>
@@ -273,7 +296,7 @@ export default function DashboardPage() {
             </h2>
             <Link
               href="/reports"
-              className="text-xs font-semibold text-ink transition-colors duration-150 hover:underline"
+              className="link-underline text-xs font-semibold text-ink"
             >
               {t('View all')}
             </Link>
@@ -291,13 +314,15 @@ export default function DashboardPage() {
               title={t('No reports yet')}
               description={t('Nothing has been reported in your area. Be the first to flag a problem.')}
               action={
-                <Link
-                  href="/reports/new"
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent/90"
-                >
-                  <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-                  {t('Report an issue')}
-                </Link>
+                isAdmin ? null : (
+                  <Link
+                    href="/reports/new"
+                    className="btn btn-cta px-4"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                    {t('Report an issue')}
+                  </Link>
+                )
               }
             />
           ) : (
@@ -308,6 +333,7 @@ export default function DashboardPage() {
                   report={report}
                   onVerify={handleVerify}
                   isVerifying={verifyingId === report.id}
+                  verifyDisabledReason={isAdmin ? t("Admins can't verify") : null}
                 />
               ))}
             </div>
@@ -320,7 +346,7 @@ export default function DashboardPage() {
               <h2 className="text-sm font-bold text-ink">{t('Report locations')}</h2>
               <Link
                 href="/map"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:underline"
+                className="link-underline gap-1.5 text-xs font-semibold text-ink"
               >
                 <Map className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 {t('Full map')}
@@ -348,6 +374,8 @@ export default function DashboardPage() {
                 onVerify={handleVerify}
                 verifyingId={verifyingId}
                 currentUserId={userId}
+                canVerify={!isAdmin}
+                embedded
               />
             </div>
           </section>
@@ -360,7 +388,7 @@ export default function DashboardPage() {
               </h2>
               <Link
                 href="/events"
-                className="text-xs font-semibold text-ink transition-colors duration-150 hover:underline"
+                className="link-underline text-xs font-semibold text-ink"
               >
                 {t('View all')}
               </Link>
