@@ -44,7 +44,7 @@ export default function LandingFaq({ categories, actions = [] }) {
                 aria-selected={isActive}
                 onClick={() => selectCategory(id)}
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
-                  isActive ? 'bg-ink text-white shadow-sm' : 'text-ink/60 hover:bg-white hover:text-ink'
+                  isActive ? 'bg-ink text-white shadow-sm' : 'text-muted hover:bg-white hover:text-ink'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function LandingFaq({ categories, actions = [] }) {
 
       <div className="mx-auto mt-8 w-full max-w-2xl">
         {items.length === 0 ? (
-          <p className="py-10 text-center text-sm text-ink/55">No questions here yet.</p>
+          <p className="py-10 text-center text-sm text-muted">No questions here yet.</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {items.map((item, index) => {
@@ -68,7 +68,7 @@ export default function LandingFaq({ categories, actions = [] }) {
                 <li
                   key={item.question}
                   className={`overflow-hidden rounded-xl border transition-all duration-300 ${
-                    isOpen ? 'border-ink/15 bg-white shadow-sm' : 'border-ink/10 bg-white/60 hover:bg-ink/5'
+                    isOpen ? 'border-border bg-white shadow-sm' : 'border-border bg-white/60 hover:bg-ink/5'
                   }`}
                 >
                   <h3>
@@ -82,14 +82,14 @@ export default function LandingFaq({ categories, actions = [] }) {
                     >
                       <span
                         className={`text-sm font-medium leading-snug transition-colors duration-200 md:text-base ${
-                          isOpen ? 'text-ink' : 'text-ink/70 group-hover:text-ink'
+                          isOpen ? 'text-ink' : 'text-text group-hover:text-ink'
                         }`}
                       >
                         {item.question}
                       </span>
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
-                          isOpen ? 'bg-accent text-white' : 'bg-ink/10 text-ink/60 group-hover:bg-ink/15'
+                          isOpen ? 'bg-accent text-on-accent' : 'bg-ink/10 text-muted group-hover:bg-ink/15'
                         }`}
                       >
                         {isOpen ? (
@@ -107,7 +107,7 @@ export default function LandingFaq({ categories, actions = [] }) {
                     hidden={!isOpen}
                     className="faq-panel px-5 pb-4"
                   >
-                    <p className="rounded-xl bg-surface p-4 text-sm leading-relaxed text-ink/75">
+                    <p className="rounded-xl bg-surface p-4 text-sm leading-relaxed text-text">
                       {item.answer}
                     </p>
                   </div>

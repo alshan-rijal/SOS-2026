@@ -53,11 +53,11 @@ const CATEGORY_ICONS = {
 // reserved for the outcome nobody wants, the lightest surface for the one they do.
 const STATUS_ORDER = ['reported', 'under_verification', 'in_progress', 'fixed', 'cannot_fix']
 const STATUS_TONE = {
-  reported: '#0b4a6f',
-  under_verification: 'rgba(11, 74, 111, 0.55)',
-  in_progress: 'rgba(11, 74, 111, 0.25)',
-  fixed: '#eaf4fb',
-  cannot_fix: '#ff6b5a',
+  reported: '#B97A00',
+  under_verification: '#9A6600',
+  in_progress: '#2563B0',
+  fixed: '#2E7D4F',
+  cannot_fix: '#C0392B',
 }
 const STATUS_SHORT = {
   reported: 'Reported',
@@ -113,17 +113,17 @@ function PhoneMap({ pins, zone }) {
 
   return (
     <svg viewBox={`0 0 ${view.w} ${view.h}`} aria-hidden="true" className="hero-phone-mapsvg">
-      <rect width={view.w} height={view.h} fill="#eaf4fb" />
+      <rect width={view.w} height={view.h} fill="#EAF1FA" />
       <path d={`M-4 ${view.h * 0.72} L${view.w + 4} ${view.h * 0.34}`} fill="none" stroke="#ffffff" strokeWidth="6" />
       <path d={`M${view.w * 0.3} -4 L${view.w * 0.42} ${view.h + 4}`} fill="none" stroke="#ffffff" strokeWidth="4" />
-      <path d={`M-4 ${view.h * 0.2} L${view.w + 4} ${view.h * 0.86}`} fill="none" stroke="rgba(11,74,111,0.1)" strokeWidth="2" />
+      <path d={`M-4 ${view.h * 0.2} L${view.w + 4} ${view.h * 0.86}`} fill="none" stroke="rgba(28,78,143,0.1)" strokeWidth="2" />
       {zone ? (
         <circle
           cx={toX(zone.center.lng)}
           cy={toY(zone.center.lat)}
           r={Math.min(view.h, Math.max(6, zone.drawRadius * unitsPerMeter))}
-          fill="rgba(255,107,90,0.24)"
-          stroke="#ff6b5a"
+          fill="rgba(192,57,43,0.24)"
+          stroke="#C0392B"
           strokeWidth="1"
         />
       ) : null}

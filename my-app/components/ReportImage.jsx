@@ -80,7 +80,7 @@ export default function ReportImage({ src, alt, confidential = false }) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="group relative block w-full overflow-hidden rounded-xl bg-ink/5 ring-1 ring-ink/10"
+        className="group relative block w-full overflow-hidden rounded-xl bg-ink/5 ring-1 ring-border"
         aria-label={t('Enlarge photo')}
       >
         {status === 'loading' ? (
@@ -88,7 +88,7 @@ export default function ReportImage({ src, alt, confidential = false }) {
         ) : null}
 
         {status === 'error' ? (
-          <span className="flex h-56 flex-col items-center justify-center gap-2 text-ink/50">
+          <span className="flex h-56 flex-col items-center justify-center gap-2 text-muted">
             <ImageOff className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
             <span className="text-xs font-medium">{t('Photo could not be loaded.')}</span>
           </span>

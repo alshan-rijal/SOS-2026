@@ -269,7 +269,7 @@ export default function AdminReportReview({ reportId }) {
 
   if (!report) {
     return (
-      <div className="card p-8 text-center">
+      <div className="card p-[clamp(16px,2vw,24px)] text-center">
         <p className="text-sm font-semibold text-ink">{t('Report not found.')}</p>
         <Link href="/admin/reports" className="link-underline mt-3 text-sm font-semibold text-ink">
           {t('Reports')}
@@ -312,19 +312,19 @@ export default function AdminReportReview({ reportId }) {
                   <Lock className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" /> {t('Confidential')}
                 </span>
               ) : null}
-              <span className="ml-auto font-mono text-xs text-ink/50">{shortId(report.id)}</span>
+              <span className="ml-auto font-mono text-xs text-muted">{shortId(report.id)}</span>
             </div>
 
             <h1 className="mt-3 text-[clamp(20px,2.2vw,28px)] font-bold leading-tight tracking-tight text-ink">{report.title}</h1>
-            <p className="mt-1 text-sm text-ink/60">
+            <p className="mt-1 text-sm text-muted">
               {categoryLabel(report.category, lang)} · {severityLabel(report.severity, lang)} · {report.locationName || '—'}
             </p>
-            <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-ink/80">{report.description}</p>
-            <p className="mt-3 text-xs text-ink/50">{t('Reported')}: {formatDateTime(report.createdAt, lang)}</p>
+            <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-text">{report.description}</p>
+            <p className="mt-3 text-xs text-muted">{t('Reported')}: {formatDateTime(report.createdAt, lang)}</p>
             {report.officialNote ? (
-              <div className="mt-4 rounded-xl border border-ink/12 bg-surface p-3.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink/55">{t('Public note')}</p>
-                <p className="mt-1 text-sm text-ink/80">{report.officialNote}</p>
+              <div className="mt-4 rounded-xl border border-border bg-surface p-3.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t('Public note')}</p>
+                <p className="mt-1 text-sm text-text">{report.officialNote}</p>
               </div>
             ) : null}
           </section>
@@ -334,7 +334,7 @@ export default function AdminReportReview({ reportId }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={imageUrl} alt="" className="max-h-[28rem] w-full object-cover" />
               {report.isConfidential ? (
-                <p className="flex items-center gap-1.5 border-t border-ink/10 p-3 text-xs text-ink/60">
+                <p className="flex items-center gap-1.5 border-t border-border p-3 text-xs text-muted">
                   <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {t('Confidential reports are visible only to you and the reporter.')}
                 </p>
               ) : null}
@@ -347,19 +347,19 @@ export default function AdminReportReview({ reportId }) {
               {Number.isFinite(report.latitude) && Number.isFinite(report.longitude) ? (
                 <ItahariMap reports={[report]} showZones={false} showPopups={false} zoom={15} fitToReports className="h-full" />
               ) : (
-                <div className="flex h-full items-center justify-center rounded-xl bg-surface text-sm text-ink/50">{t('No reports with a map location yet.')}</div>
+                <div className="flex h-full items-center justify-center rounded-xl bg-surface text-sm text-muted">{t('No reports with a map location yet.')}</div>
               )}
             </div>
           </section>
 
           <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="text-sm font-bold text-ink">{t('Reporter contact')}</h2>
-            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-ink/75">
-              <span><span className="text-ink/50">{t('Reporter')}: </span>{report.reporterName}</span>
-              <span><span className="text-ink/50">{t('Verifications')}: </span>{report.verifications}</span>
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-text">
+              <span><span className="text-muted">{t('Reporter')}: </span>{report.reporterName}</span>
+              <span><span className="text-muted">{t('Verifications')}: </span>{report.verifications}</span>
             </div>
             {verifiers.length ? (
-              <ul className="mt-3 space-y-1 text-xs text-ink/60">
+              <ul className="mt-3 space-y-1 text-xs text-muted">
                 {verifiers.map((person) => (
                   <li key={person.id}>{person.full_name || '—'} · {t('Verified')}</li>
                 ))}
@@ -395,10 +395,10 @@ export default function AdminReportReview({ reportId }) {
                 </button>
               ) : null}
 
-              <label className="mt-1 flex flex-col gap-1 text-xs font-semibold text-ink/60">
+              <label className="mt-1 flex flex-col gap-1 text-xs font-semibold text-muted">
                 {t('Status')}
                 <select value="" onChange={(e) => e.target.value && openStatusModal(e.target.value)} disabled={busy || workflowReady !== true}
-                  className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
+                  className="h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
                   <option value="">{t('Choose a reason')}</option>
                   {ALL_STATUSES.filter((s) => s !== report.status).map((s) => (
                     <option key={s} value={s}>{statusLabel(s, lang)}{rank(s) < rank(report.status) ? ` (${t('Overdue')})` : ''}</option>
@@ -411,9 +411,9 @@ export default function AdminReportReview({ reportId }) {
           <section className="card p-[clamp(16px,2vw,24px)]">
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-ink">{t('Confidential report')}</h2>
-              {report.isConfidential ? <Lock className="h-4 w-4 text-ink/60" aria-hidden="true" /> : <Unlock className="h-4 w-4 text-ink/60" aria-hidden="true" />}
+              {report.isConfidential ? <Lock className="h-4 w-4 text-muted" aria-hidden="true" /> : <Unlock className="h-4 w-4 text-muted" aria-hidden="true" />}
             </div>
-            <p className="mt-1.5 text-xs text-ink/60">{t('Confidential reports are visible only to you and the reporter.')}</p>
+            <p className="mt-1.5 text-xs text-muted">{t('Confidential reports are visible only to you and the reporter.')}</p>
             <button type="button" onClick={toggleConfidential} disabled={busy}
               className="btn btn-outline mt-3 gap-2 px-3.5">
               {report.isConfidential ? t('Make public') : t('Make confidential')}
@@ -423,16 +423,16 @@ export default function AdminReportReview({ reportId }) {
           <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="text-sm font-bold text-ink">{t('Status history')}</h2>
             {history.length === 0 ? (
-              <p className="mt-2 text-sm text-ink/50">{t('No history yet.')}</p>
+              <p className="mt-2 text-sm text-muted">{t('No history yet.')}</p>
             ) : (
               <ol className="mt-3 space-y-3">
                 {history.map((row) => (
-                  <li key={row.id} className="border-l-2 border-ink/15 pl-3">
+                  <li key={row.id} className="border-l-2 border-border pl-3">
                     <p className="text-sm font-semibold text-ink">{statusLabel(row.toStatus, lang)}</p>
-                    <p className="text-xs text-ink/50" title={formatDateTime(row.createdAt, lang)}>{formatDateTime(row.createdAt, lang)}</p>
-                    {row.changedByName ? <p className="text-xs text-ink/60">{t('By {name}', { name: row.changedByName })}</p> : null}
-                    {row.reason ? <p className="mt-1 text-xs text-accent">{row.reason}</p> : null}
-                    {row.note ? <p className="mt-1 text-xs text-ink/70">{row.note}</p> : null}
+                    <p className="text-xs text-muted" title={formatDateTime(row.createdAt, lang)}>{formatDateTime(row.createdAt, lang)}</p>
+                    {row.changedByName ? <p className="text-xs text-muted">{t('By {name}', { name: row.changedByName })}</p> : null}
+                    {row.reason ? <p className="mt-1 text-xs text-primary">{row.reason}</p> : null}
+                    {row.note ? <p className="mt-1 text-xs text-text">{row.note}</p> : null}
                   </li>
                 ))}
               </ol>
@@ -441,7 +441,7 @@ export default function AdminReportReview({ reportId }) {
 
           <section className="card p-[clamp(16px,2vw,24px)]">
             <button type="button" onClick={() => setDeleteModal(true)} disabled={busy}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-accent/40 px-3.5 text-sm font-semibold text-accent hover:bg-accent/10 disabled:opacity-50">
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-danger/50 px-3.5 text-sm font-semibold text-danger hover:bg-danger/10 disabled:opacity-50">
               <Trash2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               {t('Delete report')}
             </button>
@@ -471,7 +471,7 @@ export default function AdminReportReview({ reportId }) {
             <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
               {t('Choose a reason')}
               <select value={reasonPreset} onChange={(e) => setReasonPreset(e.target.value)}
-                className="h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm font-normal text-ink focus:border-accent focus:outline-none">
+                className="h-10 rounded-xl border border-border bg-white px-3 text-sm font-normal text-ink focus:border-accent focus:outline-none">
                 <option value="">{t('Choose a reason')}</option>
                 {CANNOT_FIX_REASONS.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
               </select>
@@ -480,16 +480,16 @@ export default function AdminReportReview({ reportId }) {
               {t("Reason this can't be fixed")}
               <textarea value={reasonText} onChange={(e) => setReasonText(e.target.value)} rows={3}
                 aria-describedby="reason-hint"
-                className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
-              <span id="reason-hint" className="text-xs font-normal text-ink/50">{t('At least 10 characters.')}</span>
+                className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
+              <span id="reason-hint" className="text-xs font-normal text-muted">{t('At least 10 characters.')}</span>
             </label>
           </div>
         ) : rank(statusModal) < rank(report.status) ? (
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             {t('Reason')}
             <textarea value={reasonText} onChange={(e) => setReasonText(e.target.value)} rows={3}
-              className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
-            <span className="text-xs font-normal text-ink/50">{t('At least 10 characters.')}</span>
+              className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
+            <span className="text-xs font-normal text-muted">{t('At least 10 characters.')}</span>
           </label>
         ) : null}
 
@@ -497,14 +497,14 @@ export default function AdminReportReview({ reportId }) {
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             {t('Public note')}
             <textarea value={publicNote} onChange={(e) => setPublicNote(e.target.value)} rows={2}
-              className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
-            <span className="text-xs font-normal text-ink/50">{t('Optional. Shown on the public report page.')}</span>
+              className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
+            <span className="text-xs font-normal text-muted">{t('Optional. Shown on the public report page.')}</span>
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
             {t('Internal note (admins only)')}
             <textarea value={internalNote} onChange={(e) => setInternalNote(e.target.value)} rows={2}
-              className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
-            <span className="text-xs font-normal text-ink/50">{t('Optional. Only other admins see this.')}</span>
+              className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
+            <span className="text-xs font-normal text-muted">{t('Optional. Only other admins see this.')}</span>
           </label>
         </div>
       </Modal>
@@ -522,26 +522,26 @@ export default function AdminReportReview({ reportId }) {
           </>
         }
       >
-        <p className="text-sm text-ink/75">{t('This cannot be undone.')}</p>
+        <p className="text-sm text-text">{t('This cannot be undone.')}</p>
         <label className="mt-3 flex flex-col gap-1 text-sm font-semibold text-ink">
           {t('Reason for deleting')}
           <textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} rows={2}
-            className="rounded-xl border border-ink/15 bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
+            className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
         </label>
       </Modal>
 
       {/* Undo toast */}
       {toast ? (
-        <div className="safe-bottom fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-ink/12 bg-white px-4 py-3 shadow-[0_16px_40px_rgba(11,74,111,0.18)]" role="status">
+        <div className="safe-bottom fixed bottom-4 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 shadow-[0_16px_40px_rgba(28,78,143,0.18)]" role="status">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             <ShieldCheck className="h-4 w-4 text-ink" aria-hidden="true" /> {toast.message}
           </span>
           {toast.prevStatus ? (
-            <button type="button" onClick={undoStatus} className="inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline">
+            <button type="button" onClick={undoStatus} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
               <Undo2 className="h-4 w-4" aria-hidden="true" /> {t('Undo')}
             </button>
           ) : null}
-          <button type="button" onClick={() => setToast(null)} aria-label={t('Close')} className="text-ink/50 hover:text-ink">
+          <button type="button" onClick={() => setToast(null)} aria-label={t('Close')} className="text-muted hover:text-ink">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

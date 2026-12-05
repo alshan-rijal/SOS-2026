@@ -12,9 +12,9 @@ import {
   Info,
   Lock,
   LogIn,
+  MapPin,
   X,
 } from 'lucide-react'
-import { REPORT_ICON_URL } from '@/lib/mapIcons'
 import { createClient } from '@/lib/supabase/client'
 import {
   ADMIN_BLOCKED_MESSAGE,
@@ -241,12 +241,12 @@ export default function ReportForm() {
             { label: t('Report an issue') },
           ]}
         />
-        <div className="card p-6 text-center">
-          <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/5 text-ink/60">
+        <div className="card p-[clamp(16px,2vw,24px)] text-center">
+          <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/5 text-muted">
             <LogIn className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
           </span>
           <h1 className="text-lg font-semibold text-ink">{t('Sign in to report an issue')}</h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink/60">
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
             {t('Anyone can read reports. An account keeps reports tied to a real reporter and lets you verify problems in your area.')}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -280,20 +280,20 @@ export default function ReportForm() {
 
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Report an issue')}</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           {t('Describe the problem and mark where it is. Reports are published immediately and can be verified by neighbours.')}
         </p>
       </div>
 
       {formError ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(formError)}
         </div>
       ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <h2 className="mb-4 text-sm font-bold text-ink">{t('Details')}</h2>
           <div className="space-y-4">
             <Field id="title" label={t('Report title')} required error={errors.title}>
@@ -374,7 +374,7 @@ export default function ReportForm() {
           </div>
         </section>
 
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <h2 className="mb-4 text-sm font-bold text-ink">{t('Location')}</h2>
           <div className="space-y-4">
             <Field
@@ -402,14 +402,14 @@ export default function ReportForm() {
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-ink">
                   {t('Pinpoint on the map')}
-                  <span className="ml-1.5 text-xs font-normal text-ink/45">{t('optional')}</span>
+                  <span className="ml-1.5 text-xs font-normal text-muted">{t('optional')}</span>
                 </span>
                 <div className="flex items-center gap-2">
                   {coords ? (
                     <button
                       type="button"
                       onClick={() => setCoords(null)}
-                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-ink/60 transition-colors hover:bg-ink/5"
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-ink/5"
                     >
                       <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                       {t('Clear pin')}
@@ -439,9 +439,8 @@ export default function ReportForm() {
                 />
               </div>
 
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/50">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
-                <img src={REPORT_ICON_URL} alt="" aria-hidden="true" className="h-4 w-4 shrink-0 object-contain" />
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
+                <MapPin className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
                 {coords
                   ? t('Pin at {coords} — click the map to move it.', {
                       coords: `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
@@ -452,15 +451,15 @@ export default function ReportForm() {
           </div>
         </section>
 
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <h2 className="mb-1 text-sm font-bold text-ink">{t('Photo')}</h2>
-          <p className="mb-4 text-xs text-ink/50">
+          <p className="mb-4 text-xs text-muted">
             {t('One photo, up to 5 MB. JPG, PNG or WebP.')} {/* shortcut: one photo per
             report (reports.image_url); add a report_images table for galleries. */}
           </p>
 
           {previewUrl ? (
-            <div className="relative overflow-hidden rounded-xl ring-1 ring-ink/10">
+            <div className="relative overflow-hidden rounded-xl ring-1 ring-border">
               {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
               <img src={previewUrl} alt={t('Selected report photo')} className="max-h-72 w-full object-cover" />
               <button
@@ -478,11 +477,11 @@ export default function ReportForm() {
           ) : (
             <label
               htmlFor="photo"
-              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-6 py-10 text-center transition-colors hover:border-accent hover:bg-accent/5"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-6 py-10 text-center transition-colors hover:border-primary hover:bg-soft"
             >
-              <ImagePlus className="h-6 w-6 text-ink/40" strokeWidth={1.8} aria-hidden="true" />
+              <ImagePlus className="h-6 w-6 text-muted" strokeWidth={1.8} aria-hidden="true" />
               <span className="text-sm font-medium text-ink">{t('Choose a photo')}</span>
-              <span className="text-xs text-ink/50">{t('A clear photo helps others confirm the problem.')}</span>
+              <span className="text-xs text-muted">{t('A clear photo helps others confirm the problem.')}</span>
               <input
                 ref={fileInputRef}
                 id="photo"
@@ -495,46 +494,46 @@ export default function ReportForm() {
           )}
         </section>
 
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <label className="flex cursor-pointer items-start gap-3">
             <input
               type="checkbox"
               checked={isConfidential}
               onChange={(event) => setIsConfidential(event.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[#ff6b5a]"
+              className="mt-0.5 h-4 w-4 accent-[var(--color-accent)]"
             />
             <span className="min-w-0">
               <span className="flex items-center gap-2 text-sm font-bold text-ink">
                 <Lock className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                 {t('Confidential report')}
               </span>
-              <span className="mt-1 block text-xs text-ink/60">
+              <span className="mt-1 block text-xs text-muted">
                 {t('Only you and the authorities can see this. It will not appear on the public map, lists or counts.')}
               </span>
             </span>
           </label>
         </section>
 
-        <div className="card p-6">
+        <div className="card p-[clamp(16px,2vw,24px)]">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink">
-            <Info className="h-4 w-4 text-ink/40" strokeWidth={2} aria-hidden="true" />
+            <Info className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" />
             {t('Before you submit')}
           </h2>
           <dl className="grid gap-2 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs text-ink/50">{t('Category')}</dt>
+              <dt className="text-xs text-muted">{t('Category')}</dt>
               <dd className="font-medium text-ink">{summary.category}</dd>
             </div>
             <div>
-              <dt className="text-xs text-ink/50">{t('Severity')}</dt>
+              <dt className="text-xs text-muted">{t('Severity')}</dt>
               <dd className="font-medium text-ink">{summary.severity}</dd>
             </div>
             <div>
-              <dt className="text-xs text-ink/50">{t('Location')}</dt>
+              <dt className="text-xs text-muted">{t('Location')}</dt>
               <dd className="truncate font-medium text-ink">{summary.location}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-xs text-ink/50">
+          <p className="mt-3 text-xs text-muted">
             {isConfidential
               ? t('This report is confidential. It stays off the public map and counts.')
               : t('New reports start as {status} and appear on the map right away.', {

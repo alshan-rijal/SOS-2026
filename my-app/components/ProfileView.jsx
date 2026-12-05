@@ -33,6 +33,7 @@ import {
   upsertProfile,
 } from '@/lib/reports'
 import {
+  EVENTS_BACKEND,
   cancel,
   eventPhase,
   eventsErrorMessage,
@@ -65,7 +66,7 @@ function StatTile({ label, value }) {
   return (
     <div className="rounded-xl bg-surface px-3 py-2.5 text-center">
       <span className="block text-lg font-bold text-ink">{value}</span>
-      <span className="mt-0.5 block text-[11px] font-medium text-ink/60">{label}</span>
+      <span className="mt-0.5 block text-[11px] font-medium text-muted">{label}</span>
     </div>
   )
 }
@@ -74,12 +75,17 @@ function MyEventCard({ event, onAction, busy }) {
   const { t, lang } = useLanguage()
   const meta = eventTypeMeta(event.type)
   const phase = eventPhase(event)
-  const canEdit = ['draft', 'changes_requested', 'rejected'].includes(event.status)
-  const canWithdraw = event.status === 'pending_review'
-  const canCancel = event.status === 'approved'
+  // Supabase users may edit while pending, but cannot change status themselves,
+  // so withdraw/cancel are local-only. A rejected event is resubmitted by editing.
+  const isSupabase = EVENTS_BACKEND === 'supabase'
+  const canEdit = isSupabase
+    ? event.status === 'pending'
+    : ['draft', 'changes_requested', 'rejected'].includes(event.status)
+  const canWithdraw = !isSupabase && event.status === 'pending'
+  const canCancel = !isSupabase && event.status === 'approved'
 
   return (
-    <li className="rounded-xl border border-ink/12 p-3.5">
+    <li className="rounded-xl border border-border p-3.5">
       <div className="flex items-start gap-3">
         <meta.Icon className="h-9 w-9 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -90,7 +96,7 @@ function MyEventCard({ event, onAction, busy }) {
           >
             {event.title}
           </Link>
-          <p className="mt-0.5 text-xs text-ink/60">
+          <p className="mt-0.5 text-xs text-muted">
             {t(meta.label)} · {formatEventDate(event.eventDate, lang)} · {formatEventTimeRange(event)}
           </p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -99,23 +105,23 @@ function MyEventCard({ event, onAction, busy }) {
           </div>
 
           {event.reviewNotes ? (
-            <p className="mt-2 rounded-lg bg-surface px-2.5 py-1.5 text-xs text-ink/75">
+            <p className="mt-2 rounded-lg bg-surface px-2.5 py-1.5 text-xs text-text">
               <span className="font-semibold text-ink">{t('Admin note:')} </span>
               {event.reviewNotes}
             </p>
           ) : null}
           {event.rejectionReason ? (
-            <p className="mt-2 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 text-xs text-ink/75">
+            <p className="mt-2 rounded-lg border border-pending/50 bg-pending/10 px-2.5 py-1.5 text-xs text-text">
               <span className="font-semibold text-ink">{t('Reason:')} </span>
               {event.rejectionReason}
             </p>
           ) : null}
 
           {event.history?.length ? (
-            <ol className="mt-2 space-y-1 border-l border-ink/10 pl-3">
+            <ol className="mt-2 space-y-1 border-l border-border pl-3">
               {event.history.slice(-3).map((entry) => (
-                <li key={entry.id} className="text-[11px] text-ink/55">
-                  <span className="font-medium text-ink/70">
+                <li key={entry.id} className="text-[11px] text-muted">
+                  <span className="font-medium text-text">
                     {t(STATUS_LABELS[entry.toStatus] ?? entry.toStatus)}
                   </span>{' '}
                   · {timeAgo(entry.createdAt, lang)}
@@ -153,7 +159,7 @@ function MyEventCard({ event, onAction, busy }) {
               type="button"
               disabled={busy}
               onClick={() => onAction('cancel', event)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-accent/40 px-3 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-accent/10 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-soft disabled:opacity-50"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               {t('Cancel event')}
@@ -167,7 +173,7 @@ function MyEventCard({ event, onAction, busy }) {
 
 const STATUS_LABELS = {
   draft: 'Saved as draft',
-  pending_review: 'Submitted for review',
+  pending: 'Submitted for review',
   changes_requested: 'Changes requested',
   approved: 'Approved',
   rejected: 'Rejected',
@@ -395,15 +401,15 @@ export default function ProfileView() {
     return (
       <div className="space-y-6">
         <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Profile') }]} />
-        <div className="card h-48 animate-pulse p-6" />
-        <div className="card h-72 animate-pulse p-6" />
+        <div className="card h-48 animate-pulse p-[clamp(16px,2vw,24px)]" />
+        <div className="card h-72 animate-pulse p-[clamp(16px,2vw,24px)]" />
       </div>
     )
   }
 
   if (!user) {
     return loadError ? (
-      <div className="rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm font-medium text-ink">
+      <div className="rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm font-medium text-ink">
         {loadError}
       </div>
     ) : null
@@ -421,9 +427,11 @@ export default function ProfileView() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Profile') }]} />
+      <div className="space-y-2">
+        <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Profile') }]} />
 
-      <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t('Profile')}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t('Profile')}</h1>
+      </div>
 
       <div role="tablist" aria-label={t('Profile sections')} className="flex flex-wrap gap-1.5">
         {TABS.map((entry) => (
@@ -434,7 +442,7 @@ export default function ProfileView() {
             aria-selected={tab === entry.key}
             onClick={() => selectTab(entry.key)}
             className={`inline-flex h-10 items-center rounded-lg px-3.5 text-sm font-semibold transition-colors duration-150 ${
-              tab === entry.key ? 'bg-surface text-ink' : 'text-ink/60 hover:bg-ink/5 hover:text-ink'
+              tab === entry.key ? 'bg-surface text-ink' : 'text-muted hover:bg-ink/5 hover:text-ink'
             }`}
           >
             {t(entry.label)}
@@ -443,13 +451,13 @@ export default function ProfileView() {
       </div>
 
       {/* Header card — shown on every tab so the identity is always visible. */}
-      <section className="card p-6">
+      <section className="card p-[clamp(16px,2vw,24px)]">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative shrink-0 self-start">
             <Avatar src={avatarUrl} name={fullName || user.email} size={72} />
             <label
               htmlFor="avatar"
-              className="absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-ink/15 bg-white text-ink shadow-sm transition-colors duration-150 hover:bg-ink/5"
+              className="absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-border bg-white text-ink shadow-sm transition-colors duration-150 hover:bg-ink/5"
               title={t('Change photo')}
             >
               <Camera className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -469,14 +477,14 @@ export default function ProfileView() {
             <h2 className="truncate text-lg font-bold text-ink" title={displayName}>
               {displayName}
             </h2>
-            <p className="truncate text-sm text-ink/60" title={user.email}>
+            <p className="truncate text-sm text-muted" title={user.email}>
               {user.email}
             </p>
-            <p className="mt-0.5 text-xs text-ink/50">
+            <p className="mt-0.5 text-xs text-muted">
               {t('Member since {date}', { date: formatDate(user.created_at, lang) })}
               {ward ? ` · ${ward}` : ''}
             </p>
-            {isUploading ? <p className="mt-1 text-xs font-medium text-ink/60">{t('Uploading photo…')}</p> : null}
+            {isUploading ? <p className="mt-1 text-xs font-medium text-muted">{t('Uploading photo…')}</p> : null}
           </div>
         </div>
 
@@ -489,14 +497,14 @@ export default function ProfileView() {
       </section>
 
       {tab === 'overview' ? (
-        <section id="activity" className="card scroll-mt-4 p-6">
+        <section id="activity" className="card scroll-mt-4 p-[clamp(16px,2vw,24px)]">
           <h2 className="text-base font-bold text-ink">{t('Activity')}</h2>
           {activity.length === 0 ? (
-            <p className="mt-3 text-sm text-ink/60">
+            <p className="mt-3 text-sm text-muted">
               {t('Nothing here yet. Report a problem or organise an event and it will show up.')}
             </p>
           ) : (
-            <ol className="mt-4 space-y-3 border-l border-ink/10 pl-4">
+            <ol className="mt-4 space-y-3 border-l border-border pl-4">
               {activity.map((entry) => (
                 <li key={entry.id} className="relative">
                   <span
@@ -508,7 +516,7 @@ export default function ProfileView() {
                       ? t('Reported “{title}”', { title: entry.title })
                       : t('{status} — “{title}”', { status: t(entry.status), title: entry.title })}
                   </Link>
-                  <p className="text-xs text-ink/50">{timeAgo(entry.date, lang)}</p>
+                  <p className="text-xs text-muted">{timeAgo(entry.date, lang)}</p>
                 </li>
               ))}
             </ol>
@@ -517,7 +525,7 @@ export default function ProfileView() {
       ) : null}
 
       {tab === 'reports' ? (
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-ink">{t('My reports')}</h2>
             <div className="flex items-center gap-2">
@@ -528,7 +536,7 @@ export default function ProfileView() {
                 id="report-filter"
                 value={filter}
                 onChange={(event) => setFilter(event.target.value)}
-                className="rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm text-ink transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                className="rounded-lg border border-border bg-white px-3 py-2 text-sm text-ink transition-colors duration-150 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
               >
                 {STATUS_FILTERS.map((key) => (
                   <option key={key} value={key}>
@@ -536,13 +544,15 @@ export default function ProfileView() {
                   </option>
                 ))}
               </select>
-              <Link
-                href="/reports/new"
-                className="btn btn-cta px-3.5"
-              >
-                <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-                {t('New')}
-              </Link>
+              {!isAdmin ? (
+                <Link
+                  href="/reports/new"
+                  className="btn btn-cta px-3.5"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  {t('New')}
+                </Link>
+              ) : null}
             </div>
           </div>
 
@@ -575,17 +585,17 @@ export default function ProfileView() {
                 <li key={report.id}>
                   <Link
                     href={`/reports/${report.id}`}
-                    className="flex items-center gap-3 rounded-xl border border-ink/12 p-3 transition-colors duration-150 hover:bg-ink/5"
+                    className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors duration-150 hover:bg-ink/5"
                   >
                     {report.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element -- remote Supabase Storage URL */
                       <img
                         src={report.imageUrl}
                         alt=""
-                        className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-ink/10"
+                        className="h-14 w-14 shrink-0 rounded-lg object-cover ring-1 ring-border"
                       />
                     ) : (
-                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-ink/40">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-muted">
                         <FileText className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                       </span>
                     )}
@@ -594,17 +604,17 @@ export default function ProfileView() {
                       <span className="block truncate text-sm font-semibold text-ink" title={report.title}>
                         {report.title}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-ink/60">
+                      <span className="mt-0.5 block truncate text-xs text-muted">
                         {categoryLabel(report.category, lang)} · {formatDate(report.createdAt, lang)}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <SeverityBadge severity={report.severity} />
                         <StatusBadge status={report.status} />
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink/55">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
                           <ThumbsUp className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
                           {report.verifications}
                         </span>
-                        <span className="text-[11px] text-ink/45">{timeAgo(report.createdAt, lang)}</span>
+                        <span className="text-[11px] text-muted">{timeAgo(report.createdAt, lang)}</span>
                       </span>
                     </span>
                   </Link>
@@ -616,7 +626,7 @@ export default function ProfileView() {
       ) : null}
 
       {tab === 'events' ? (
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-ink">{t('My events')}</h2>
             {!isAdmin ? (
@@ -631,8 +641,8 @@ export default function ProfileView() {
           </div>
 
           {eventError ? (
-            <p className="mt-4 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm font-medium text-ink">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <p className="mt-4 flex items-start gap-2 rounded-lg border border-pending/50 bg-pending/10 p-3 text-sm font-medium text-ink">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
               {eventError}
             </p>
           ) : null}
@@ -672,21 +682,21 @@ export default function ProfileView() {
       ) : null}
 
       {tab === 'details' ? (
-        <section className="card p-6">
+        <section className="card p-[clamp(16px,2vw,24px)]">
           <h2 className="text-base font-bold text-ink">{t('Edit details')}</h2>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-muted">
             {t('Your name is shown on every report and event you submit.')}
           </p>
 
           {saveState === 'saved' ? (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-ink/20 bg-ink/5 p-3 text-sm font-medium text-ink">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-ink/5 p-3 text-sm font-medium text-ink">
               <CircleCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               {t('Profile saved.')}
             </div>
           ) : null}
           {saveState === 'error' && saveError ? (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm font-medium text-ink">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-pending/50 bg-pending/10 p-3 text-sm font-medium text-ink">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
               {saveError}
             </div>
           ) : null}
@@ -772,21 +782,21 @@ export default function ProfileView() {
       ) : null}
 
       {tab === 'security' ? (
-        <section className="card max-w-2xl p-6">
+        <section className="card max-w-2xl p-[clamp(16px,2vw,24px)]">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-            <KeyRound className="h-4 w-4 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+            <KeyRound className="h-4 w-4 text-muted" strokeWidth={2.2} aria-hidden="true" />
             {t('Security')}
           </h2>
 
           {passwordState === 'saved' ? (
-            <div className="mt-4 flex items-center gap-2 rounded-lg border border-ink/20 bg-ink/5 p-3 text-sm font-medium text-ink">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-border bg-ink/5 p-3 text-sm font-medium text-ink">
               <CircleCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
               {t('Password updated.')}
             </div>
           ) : null}
           {passwordError ? (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent/10 p-3 text-sm font-medium text-ink">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-pending/50 bg-pending/10 p-3 text-sm font-medium text-ink">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
               {passwordError}
             </div>
           ) : null}
@@ -831,7 +841,7 @@ export default function ProfileView() {
             type="button"
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-accent/40 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-accent/10 disabled:opacity-60"
+            className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-soft disabled:opacity-60"
           >
             <LogOut className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             {isSigningOut ? t('Signing out…') : t('Log out')}

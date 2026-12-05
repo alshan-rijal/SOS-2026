@@ -133,24 +133,26 @@ export default function EventsBrowser() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Events') }]} />
+      <div className="space-y-2">
+        <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Events') }]} />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t('Events')}</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            {t('Community drives happening nearby: donations, clean-ups, plantation and more.')}
-          </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t('Events')}</h1>
+            <p className="mt-2 text-sm text-muted">
+              {t('Community drives happening nearby: donations, clean-ups, plantation and more.')}
+            </p>
+          </div>
+          {!isAdmin ? (
+            <Link
+              href="/events/new"
+              className="btn btn-cta shrink-0 px-4"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              {t('Organise an event')}
+            </Link>
+          ) : null}
         </div>
-        {!isAdmin ? (
-          <Link
-            href="/events/new"
-            className="btn btn-cta shrink-0 px-4"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-            {t('Organise an event')}
-          </Link>
-        ) : null}
       </div>
 
       {/* Type chips */}
@@ -160,7 +162,7 @@ export default function EventsBrowser() {
           aria-pressed={!type}
           onClick={() => setType('')}
           className={`inline-flex h-10 items-center rounded-full border px-3.5 text-sm font-semibold transition-colors duration-150 ${
-            !type ? 'border-ink bg-surface text-ink' : 'border-ink/15 bg-white text-ink/65 hover:bg-ink/5'
+            !type ? 'border-ink bg-surface text-ink' : 'border-border bg-white text-muted hover:bg-ink/5'
           }`}
         >
           {t('All types')}
@@ -174,7 +176,7 @@ export default function EventsBrowser() {
               aria-pressed={active}
               onClick={() => setType(active ? '' : key)}
               className={`inline-flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors duration-150 ${
-                active ? 'border-accent bg-surface text-ink' : 'border-ink/15 bg-white text-ink/65 hover:bg-ink/5'
+                active ? 'border-primary bg-soft text-ink' : 'border-border bg-white text-muted hover:bg-ink/5'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -186,7 +188,7 @@ export default function EventsBrowser() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-ink/10">
+          <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-border">
             {WHEN_OPTIONS.map((option) => (
               <button
                 key={option.key}
@@ -194,7 +196,7 @@ export default function EventsBrowser() {
                 aria-pressed={when === option.key}
                 onClick={() => setWhen(option.key)}
                 className={`h-9 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-                  when === option.key ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5'
+                  when === option.key ? 'bg-ink text-white' : 'text-text hover:bg-ink/5'
                 }`}
               >
                 {t(option.label)}
@@ -204,7 +206,7 @@ export default function EventsBrowser() {
 
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
               strokeWidth={2.2}
               aria-hidden="true"
             />
@@ -214,18 +216,18 @@ export default function EventsBrowser() {
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t('Search events')}
               aria-label={t('Search events')}
-              className="h-10 w-full rounded-lg border border-ink/15 bg-white pl-9 pr-3 text-base text-ink transition-colors placeholder:text-ink/40 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:w-56"
+              className="h-10 w-full rounded-lg border border-border bg-white pl-9 pr-3 text-base text-ink transition-colors placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 sm:w-56"
             />
           </div>
         </div>
 
-        <div className="inline-flex shrink-0 rounded-lg bg-white p-0.5 ring-1 ring-ink/10" role="group" aria-label={t('Layout')}>
+        <div className="inline-flex shrink-0 rounded-lg bg-white p-0.5 ring-1 ring-border" role="group" aria-label={t('Layout')}>
           <button
             type="button"
             aria-pressed={layout === 'list'}
             onClick={() => setLayout('list')}
             className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-              layout === 'list' ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5'
+              layout === 'list' ? 'bg-ink text-white' : 'text-text hover:bg-ink/5'
             }`}
           >
             <List className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -236,7 +238,7 @@ export default function EventsBrowser() {
             aria-pressed={layout === 'map'}
             onClick={() => setLayout('map')}
             className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-              layout === 'map' ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5'
+              layout === 'map' ? 'bg-ink text-white' : 'text-text hover:bg-ink/5'
             }`}
           >
             <MapIcon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -246,9 +248,9 @@ export default function EventsBrowser() {
       </div>
 
       {error ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-accent/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-pending/50 bg-pending/10 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2.5 text-sm font-medium text-ink">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
             {error}
           </p>
           <button
@@ -257,7 +259,7 @@ export default function EventsBrowser() {
               setIsLoading(true)
               load()
             }}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-accent/10"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-soft"
           >
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
             {t('Try again')}

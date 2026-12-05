@@ -1,5 +1,8 @@
 import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageContext";
+// Leaflet's own stylesheet first, so the app's rules (and its media/Leaflet
+// isolation) always win the cascade.
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -32,7 +35,7 @@ export const viewport = {
   initialScale: 1,
   // Draw under the notch and keep content clear of it via env() safe areas.
   viewportFit: "cover",
-  themeColor: "#0b4a6f",
+  themeColor: "#1C4E8F",
 };
 
 // The stored language lives in a cookie and is read on the client by

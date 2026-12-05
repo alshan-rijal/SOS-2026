@@ -426,7 +426,7 @@ export async function createApplication(data) {
     id,
     organizerId: user.id,
     organizerName: data.organizationName || user.user_metadata?.full_name || user.email || '',
-    status: 'pending_review',
+    status: 'pending',
     sample: false,
     reviewNotes: null,
     rejectionReason: null,
@@ -438,7 +438,7 @@ export async function createApplication(data) {
   }
   store.events.push(event)
   store.participants[id] = []
-  pushHistory(store, id, null, 'pending_review', 'Application submitted.')
+  pushHistory(store, id, null, 'pending', 'Application submitted.')
   writeStore(store)
   return { id }
 }
@@ -456,10 +456,10 @@ export async function updateApplication(id, data) {
   let status = previous.status
   let note = null
   if (previous.status === 'approved' && changed) {
-    status = 'pending_review'
+    status = 'pending'
     note = 'Edited by the organiser; sent back for review.'
   } else if (previous.status === 'rejected' || previous.status === 'changes_requested') {
-    status = 'pending_review'
+    status = 'pending'
     note = 'Resubmitted after review changes.'
   }
 
@@ -470,7 +470,7 @@ export async function updateApplication(id, data) {
 }
 
 export async function withdraw(id) {
-  return setStatus(id, 'cancelled', 'Withdrawn by the organiser.', ['draft', 'pending_review', 'changes_requested'])
+  return setStatus(id, 'cancelled', 'Withdrawn by the organiser.', ['draft', 'pending', 'changes_requested'])
 }
 
 export async function cancel(id) {

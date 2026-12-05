@@ -10,15 +10,15 @@ export default function GlobalError({ error, reset }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-4 py-16 text-center">
       <Logo />
-      <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent">
+      <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-xl bg-danger/10 text-danger">
         <AlertCircle className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
       </span>
       <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink">{t('Something went wrong')}</h1>
-      <p className="mt-2 max-w-md text-sm text-ink/60">
+      <p className="mt-2 max-w-md text-sm text-muted">
         {t('This page could not be loaded. Try again, and if it keeps failing, go back home.')}
       </p>
       {error?.message ? (
-        <p className="mt-3 max-w-md break-words rounded-lg bg-ink/5 px-3 py-2 text-xs text-ink/60">
+        <p className="mt-3 max-w-md break-words rounded-lg bg-ink/5 px-3 py-2 text-xs text-muted">
           {error.message}
         </p>
       ) : null}

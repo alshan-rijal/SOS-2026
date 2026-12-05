@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { AlertCircle, ChevronLeft, ChevronRight, Plus, Search, SearchX, SlidersHorizontal } from 'lucide-react'
+import { AlertCircle, ChevronLeft, ChevronRight, Plus, Search, SearchX } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
   ADMIN_BLOCKED_MESSAGE,
@@ -27,6 +28,11 @@ import EmptyState from '@/components/EmptyState'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { useLanguage } from '@/components/LanguageContext'
 
+const ItahariMap = dynamic(() => import('@/components/ItahariMap'), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse rounded-2xl bg-ink/8" />,
+})
+
 function useDebounced(value, delay = 300) {
   const [debounced, setDebounced] = useState(value)
   useEffect(() => {
@@ -37,7 +43,7 @@ function useDebounced(value, delay = 300) {
 }
 
 const selectClass =
-  'rounded-lg border border-ink/15 bg-white px-3 py-2 text-sm text-ink transition-colors hover:border-ink/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
+  'h-11 rounded-xl border border-border bg-white px-3 text-sm text-ink transition-colors hover:border-ink/25 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
 
 export default function ReportsBrowser() {
   const router = useRouter()
@@ -188,36 +194,33 @@ export default function ReportsBrowser() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Reports') }]} />
+      <div className="space-y-2">
+        <Breadcrumbs items={[{ label: t('Dashboard'), href: '/dashboard' }, { label: t('Reports') }]} />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Reports')}</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            {t('Browse and filter every reported problem. Reports are public.')}
-          </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Reports')}</h1>
+            <p className="mt-2 text-sm text-muted">
+              {t('Browse and filter every reported problem. Reports are public.')}
+            </p>
+          </div>
+          {!isAdmin ? (
+            <Link
+              href="/reports/new"
+              className="btn btn-cta shrink-0 px-4"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              {t('Report an issue')}
+            </Link>
+          ) : null}
         </div>
-        {!isAdmin ? (
-          <Link
-            href="/reports/new"
-            className="btn btn-cta shrink-0 px-4"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-            {t('Report an issue')}
-          </Link>
-        ) : null}
       </div>
 
-      <div className="card p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink/50">
-          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
-          {t('Filters')}
-        </div>
-
-        <div className="mt-3 grid gap-3 lg:grid-cols-12">
-          <div className="relative lg:col-span-4">
+      <div className="card p-[clamp(16px,2vw,24px)]">
+        <div className="grid gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+          <div className="relative sm:col-span-2 min-[1100px]:col-span-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
               strokeWidth={2}
               aria-hidden="true"
             />
@@ -234,81 +237,79 @@ export default function ReportsBrowser() {
             />
           </div>
 
-          <div className="lg:col-span-7 lg:col-start-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <label className="sr-only" htmlFor="filter-category">
-                {t('Category')}
-              </label>
-              <select
-                id="filter-category"
-                value={category}
-                onChange={(event) => changeFilter(setCategory, event.target.value)}
-                className={`${selectClass} w-full`}
-              >
-                <option value="All">{t('All categories')}</option>
-                {CATEGORIES.map((item) => (
-                  <option key={item} value={item}>
-                    {categoryLabel(item, lang)}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-category">
+              {t('Category')}
+            </label>
+            <select
+              id="filter-category"
+              value={category}
+              onChange={(event) => changeFilter(setCategory, event.target.value)}
+              className={`${selectClass} w-full`}
+            >
+              <option value="All">{t('All categories')}</option>
+              {CATEGORIES.map((item) => (
+                <option key={item} value={item}>
+                  {categoryLabel(item, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <div>
-              <label className="sr-only" htmlFor="filter-status">
-                {t('Status')}
-              </label>
-              <select
-                id="filter-status"
-                value={status}
-                onChange={(event) => changeFilter(setStatus, event.target.value)}
-                className={`${selectClass} w-full`}
-              >
-                <option value="all">{t('All statuses')}</option>
-                {Object.keys(STATUS_CONFIG).map((key) => (
-                  <option key={key} value={key}>
-                    {statusLabel(key, lang)}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-status">
+              {t('Status')}
+            </label>
+            <select
+              id="filter-status"
+              value={status}
+              onChange={(event) => changeFilter(setStatus, event.target.value)}
+              className={`${selectClass} w-full`}
+            >
+              <option value="all">{t('All statuses')}</option>
+              {Object.keys(STATUS_CONFIG).map((key) => (
+                <option key={key} value={key}>
+                  {statusLabel(key, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <div>
-              <label className="sr-only" htmlFor="filter-severity">
-                {t('Severity')}
-              </label>
-              <select
-                id="filter-severity"
-                value={severity}
-                onChange={(event) => changeFilter(setSeverity, event.target.value)}
-                className={`${selectClass} w-full`}
-              >
-                <option value="all">{t('All severities')}</option>
-                {SEVERITY_ORDER.map((key) => (
-                  <option key={key} value={key}>
-                    {severityLabel(key, lang)}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-severity">
+              {t('Severity')}
+            </label>
+            <select
+              id="filter-severity"
+              value={severity}
+              onChange={(event) => changeFilter(setSeverity, event.target.value)}
+              className={`${selectClass} w-full`}
+            >
+              <option value="all">{t('All severities')}</option>
+              {SEVERITY_ORDER.map((key) => (
+                <option key={key} value={key}>
+                  {severityLabel(key, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            <div>
-              <label className="sr-only" htmlFor="filter-sort">
-                {t('Sort')}
-              </label>
-              <select
-                id="filter-sort"
-                value={sort}
-                onChange={(event) => changeFilter(setSort, event.target.value)}
-                className={`${selectClass} w-full`}
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {t(option.label)}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-sort">
+              {t('Sort')}
+            </label>
+            <select
+              id="filter-sort"
+              value={sort}
+              onChange={(event) => changeFilter(setSort, event.target.value)}
+              className={`${selectClass} w-full`}
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {t(option.label)}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -324,8 +325,8 @@ export default function ReportsBrowser() {
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(error)}
         </div>
       ) : null}
@@ -366,58 +367,75 @@ export default function ReportsBrowser() {
           }
         />
       ) : (
-        <>
-          <div className="flex items-center justify-between text-xs text-ink/55">
-            <span>
+        <div className="grid items-start gap-6 min-[1100px]:grid-cols-12">
+          <div className="space-y-4 min-[1100px]:col-span-7">
+            <p className="text-xs text-muted">
               {t(
                 total === 1
                   ? 'Showing {from}–{to} of {n} report'
                   : 'Showing {from}–{to} of {n} reports',
                 { from: rangeStart, to: rangeEnd, n: total }
               )}
-            </span>
+            </p>
+
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))]">
+              {reports.map((report) => (
+                <ReportCard
+                  key={report.id}
+                  report={report}
+                  onVerify={handleVerify}
+                  isVerifying={verifyingId === report.id}
+                  verifyDisabledReason={isAdmin ? t("Admins can't verify") : null}
+                />
+              ))}
+            </div>
+
+            {totalPages > 1 ? (
+              <nav className="flex items-center justify-center gap-2 pt-2" aria-label={t('Pagination')}>
+                <button
+                  type="button"
+                  onClick={() => goToPage(Math.max(1, page - 1))}
+                  disabled={page <= 1}
+                  className="btn btn-outline gap-1.5 px-3"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  {t('Previous')}
+                </button>
+
+                <span className="px-2 text-sm text-muted">
+                  {t('Page {page} of {total}', { page, total: totalPages })}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => goToPage(Math.min(totalPages, page + 1))}
+                  disabled={page >= totalPages}
+                  className="btn btn-outline gap-1.5 px-3"
+                >
+                  {t('Next')}
+                  <ChevronRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </nav>
+            ) : null}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {reports.map((report) => (
-              <ReportCard
-                key={report.id}
-                report={report}
-                onVerify={handleVerify}
-                isVerifying={verifyingId === report.id}
-                verifyDisabledReason={isAdmin ? t("Admins can't verify") : null}
-              />
-            ))}
+          {/* The filtered reports on a sticky mini map (40%), so a short list
+              never leaves a large empty area. */}
+          <div className="min-[1100px]:col-span-5">
+            <div className="card min-[1100px]:sticky min-[1100px]:top-20 p-[clamp(16px,2vw,24px)]">
+              <div className="map-frame-mini">
+                <ItahariMap
+                  reports={reports}
+                  zones={[]}
+                  showZones={false}
+                  zoom={13}
+                  fitToReports
+                  className="h-full"
+                />
+              </div>
+            </div>
           </div>
-
-          {totalPages > 1 ? (
-            <nav className="flex items-center justify-center gap-2 pt-2" aria-label={t('Pagination')}>
-              <button
-                type="button"
-                onClick={() => goToPage(Math.max(1, page - 1))}
-                disabled={page <= 1}
-                className="btn btn-outline gap-1.5 px-3"
-              >
-                <ChevronLeft className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                {t('Previous')}
-              </button>
-
-              <span className="px-2 text-sm text-ink/60">
-                {t('Page {page} of {total}', { page, total: totalPages })}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => goToPage(Math.min(totalPages, page + 1))}
-                disabled={page >= totalPages}
-                className="btn btn-outline gap-1.5 px-3"
-              >
-                {t('Next')}
-                <ChevronRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            </nav>
-          ) : null}
-        </>
+        </div>
       )}
     </div>
   )

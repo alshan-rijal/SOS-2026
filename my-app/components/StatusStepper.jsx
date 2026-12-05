@@ -45,7 +45,7 @@ export default function StatusStepper({ status, history = [], reason = '', chang
                       ? 'bg-ink text-white'
                       : isCurrent
                         ? 'stepper-current bg-white text-ink ring-2 ring-accent'
-                        : 'border border-ink/15 bg-white text-ink/35'
+                        : 'border border-border bg-white text-muted'
                   }`}
                   aria-hidden="true"
                 >
@@ -58,7 +58,7 @@ export default function StatusStepper({ status, history = [], reason = '', chang
                   {statusLabel(step, lang)}
                 </span>
                 <span
-                  className="mt-0.5 block text-xs text-ink/50"
+                  className="mt-0.5 block text-xs text-muted"
                   title={reached ? fullTimestamp(reached, lang) : undefined}
                 >
                   {reached ? formatDateTime(reached, lang) : t('Not reached yet')}
@@ -70,11 +70,11 @@ export default function StatusStepper({ status, history = [], reason = '', chang
       </ol>
 
       {current === 'cannot_fix' && reason ? (
-        <div className="mt-4 rounded-xl border border-accent/40 bg-accent/10 p-4">
+        <div className="mt-4 rounded-xl border border-pending/50 bg-pending/10 p-4">
           <h3 className="text-sm font-bold text-ink">{t("Why this can't be fixed")}</h3>
-          <p className="mt-1.5 text-sm text-ink/80">{reason}</p>
+          <p className="mt-1.5 text-sm text-text">{reason}</p>
           {changedByName || reachedAt.cannot_fix ? (
-            <p className="mt-1.5 text-xs text-ink/50">
+            <p className="mt-1.5 text-xs text-muted">
               {[changedByName, reachedAt.cannot_fix ? formatDateTime(reachedAt.cannot_fix, lang) : '']
                 .filter(Boolean)
                 .join(' · ')}

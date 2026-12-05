@@ -1,14 +1,13 @@
 // The single place the UI touches event data. It picks a driver from
-// NEXT_PUBLIC_EVENTS_BACKEND ("local" by default, "supabase" once the SQL files
-// in supabase/migrations have been run) and re-exports the same API either way.
-//
-// Local data lives only in this browser (localStorage, keys prefixed "sajha:").
+// NEXT_PUBLIC_EVENTS_BACKEND ("supabase" by default, "local" opt-in for an
+// offline demo). Local data lives only in this browser (localStorage, keys
+// prefixed "sajha:"); supabase needs supabase/migrations/*_events*.sql applied.
 
 import * as local from './events/local'
 import * as supabase from './events/supabase'
 import { logSupabaseError } from './reports.js'
 
-export const EVENTS_BACKEND = process.env.NEXT_PUBLIC_EVENTS_BACKEND === 'supabase' ? 'supabase' : 'local'
+export const EVENTS_BACKEND = process.env.NEXT_PUBLIC_EVENTS_BACKEND === 'local' ? 'local' : 'supabase'
 
 const driver = EVENTS_BACKEND === 'supabase' ? supabase : local
 
@@ -71,20 +70,21 @@ export function formatEventTimeRange(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Status vocabulary — palette only (#eaf4fb, #0b4a6f, #ff6b5a, #ffffff).
+// Event review status — one outline chip per state on the Clean Civic palette:
+// pending review is pending, approved is success, rejected is danger.
 // ---------------------------------------------------------------------------
 
 export const EVENT_STATUS = {
-  draft: { label: 'Draft', badge: 'bg-white text-ink border-ink/25' },
-  pending_review: { label: 'Pending review', badge: 'bg-surface text-ink border-ink/20' },
-  changes_requested: { label: 'Changes requested', badge: 'bg-white text-ink border-accent' },
-  approved: { label: 'Approved', badge: 'bg-ink text-white border-ink' },
-  rejected: { label: 'Rejected', badge: 'bg-white text-ink border-ink' },
-  cancelled: { label: 'Cancelled', badge: 'bg-white text-ink border-ink' },
+  draft: { label: 'Draft', badge: 'bg-white text-muted border-border' },
+  pending: { label: 'Pending review', badge: 'bg-white text-pending-text border-pending/50' },
+  changes_requested: { label: 'Changes requested', badge: 'bg-white text-pending-text border-pending' },
+  approved: { label: 'Approved', badge: 'bg-white text-success border-success/50' },
+  rejected: { label: 'Rejected', badge: 'bg-white text-danger border-danger/50' },
+  cancelled: { label: 'Cancelled', badge: 'bg-white text-muted border-border' },
 }
 
 export function eventStatusMeta(status) {
-  return EVENT_STATUS[status] ?? EVENT_STATUS.pending_review
+  return EVENT_STATUS[status] ?? EVENT_STATUS.pending
 }
 
 // ---------------------------------------------------------------------------

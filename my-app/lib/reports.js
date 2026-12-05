@@ -66,72 +66,73 @@ export function statusLabel(status, lang = 'en') {
   return STATUS_LABELS_NE[key] ?? STATUS_LABELS_NE[status] ?? fallback
 }
 
-// Every badge uses only the four palette colours: ink #0b4a6f, accent #ff6b5a,
-// surface #eaf4fb and white. `weight` drives the zone score; `pin` sizes and
-// fills the teardrop markers on the map.
+// Severity chips: high and critical are filled danger with white text; medium
+// and low are outline chips. `weight` drives the zone score; `pin` sizes the map
+// markers (w/h large, sw/sh on maps under 400px tall or under 600px wide) and
+// its `fill`/`border` colour the severity dots in popups and the landing mock.
 export const SEVERITY_CONFIG = {
   critical: {
     label: 'Critical',
     weight: 4,
-    badge: 'bg-accent text-white border-accent',
-    dot: 'bg-white/70',
-    pin: { size: 38, fill: '#ff6b5a', border: '#0b4a6f', pulse: true },
+    badge: 'bg-danger text-white border-danger',
+    dot: 'bg-white/80',
+    pin: { w: 32, h: 42, sw: 30, sh: 40, fill: '#C0392B', border: '#C0392B', pulse: true },
   },
   high: {
     label: 'High',
     weight: 3,
-    badge: 'bg-accent text-white border-accent',
-    dot: 'bg-white/70',
-    pin: { size: 33, fill: '#ff6b5a', border: '#ffffff', pulse: true },
+    badge: 'bg-danger text-white border-danger',
+    dot: 'bg-white/80',
+    pin: { w: 28, h: 36, sw: 26, sh: 34, fill: '#C0392B', border: '#C0392B', pulse: true },
   },
   medium: {
     label: 'Medium',
     weight: 2,
-    badge: 'bg-ink text-white border-ink',
-    dot: 'bg-white/70',
-    pin: { size: 28, fill: '#0b4a6f', border: '#ffffff', pulse: false },
+    badge: 'bg-white text-primary border-primary/50',
+    dot: 'bg-white/80',
+    pin: { w: 24, h: 32, sw: 22, sh: 28, fill: '#1C4E8F', border: '#1C4E8F', pulse: false },
   },
   low: {
     label: 'Low',
     weight: 1,
-    badge: 'bg-surface text-ink border-ink',
-    dot: 'bg-ink',
-    pin: { size: 23, fill: '#eaf4fb', border: '#0b4a6f', pulse: false },
+    badge: 'bg-white text-muted border-border',
+    dot: 'bg-muted',
+    pin: { w: 20, h: 26, sw: 18, sh: 24, fill: '#EAF1FA', border: '#1C4E8F', pulse: false },
   },
 }
 
-// Palette only, and distinct by fill *and* icon so colour is never the only
-// signal. Icons are chosen in components/Badges.jsx and StatusBadge.
+// One outline chip per status, and distinct by icon as well as colour so colour
+// is never the only signal. Icons are chosen in Badges.jsx and StatusBadge.
 export const STATUS_CONFIG = {
   reported: {
     label: 'Reported',
-    badge: 'bg-surface text-ink border-ink/20',
-    dot: 'bg-ink',
+    badge: 'bg-white text-pending-text border-pending/50',
+    dot: 'bg-pending',
     order: 1,
   },
   under_verification: {
     label: 'Under verification',
-    badge: 'bg-white text-ink border-ink',
-    dot: 'bg-ink',
+    badge: 'bg-white text-pending-text border-pending/50',
+    dot: 'bg-pending',
     order: 2,
   },
   in_progress: {
     label: 'Being resolved',
-    badge: 'bg-ink text-white border-ink',
-    dot: 'bg-white',
+    badge: 'bg-white text-info border-info/50',
+    dot: 'bg-info',
     order: 3,
   },
   fixed: {
     label: 'Fixed',
-    badge: 'bg-white text-ink border-ink border-2 font-bold',
-    dot: 'bg-ink',
+    badge: 'bg-white text-success border-success/50',
+    dot: 'bg-success',
     order: 4,
     terminal: true,
   },
   cannot_fix: {
     label: "Can't be fixed",
-    badge: 'bg-accent text-white border-accent',
-    dot: 'bg-white',
+    badge: 'bg-white text-danger border-danger/50',
+    dot: 'bg-danger',
     order: 4,
     terminal: true,
   },
@@ -173,9 +174,9 @@ export const ZONE_MIN_REPORTS = 2
 // Capped at 1 km: a wider join radius merges unrelated streets into one blob.
 export const ZONE_RADIUS_OPTIONS = [500, 1000]
 
-// Zone circle colours. A zone holding any high/critical report is coral, every
-// other zone is navy; the map, its legend and its pill labels share these.
-export const ZONE_TIER_COLOR = { high: '#ff6b5a', moderate: '#0b4a6f' }
+// Zone circle colours. A zone holding any high/critical report is danger, every
+// other zone is primary; the map, its legend and its pill labels share these.
+export const ZONE_TIER_COLOR = { high: '#C0392B', moderate: '#1C4E8F' }
 
 // Same-category "reports near this one" distance on the report detail page.
 export const SIGNAL_RADIUS_METERS = 500

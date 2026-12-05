@@ -26,14 +26,14 @@ export default function Breadcrumbs({ items = [] }) {
             <li key={`${item.label ?? 'gap'}-${index}`} className="flex min-w-0 items-center gap-1.5">
               {index > 0 ? (
                 <ChevronRight
-                  className="h-3.5 w-3.5 shrink-0 text-ink/35"
+                  className="h-3.5 w-3.5 shrink-0 text-muted"
                   strokeWidth={2.4}
                   aria-hidden="true"
                 />
               ) : null}
 
               {item.ellipsis ? (
-                <span className="shrink-0 text-ink/40" aria-hidden="true">
+                <span className="shrink-0 text-muted" aria-hidden="true">
                   …
                 </span>
               ) : isLast ? (
@@ -47,7 +47,7 @@ export default function Breadcrumbs({ items = [] }) {
               ) : (
                 <Link
                   href={item.href}
-                  className="max-w-[10rem] truncate text-ink/60 transition-colors hover:text-ink"
+                  className="max-w-[10rem] truncate text-muted transition-colors hover:text-ink"
                   title={item.label}
                 >
                   {t(item.label)}

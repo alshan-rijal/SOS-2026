@@ -1,45 +1,22 @@
-// Supabase-backed event store. NOT YET TESTED AGAINST A LIVE DATABASE — the
-// tables come from supabase/migrations/20261128_00*.sql; run those first.
+// Supabase-backed event store. The tables come from
+// supabase/migrations/<timestamp>_08_events.sql; run that first.
 //
-// Column names here must match the SQL files exactly. Every function returns
-// the same shape as lib/events/local.js so the UI never knows which is in use.
+// Column names here must match the SQL exactly. Every function returns the same
+// shape as lib/events/local.js so the UI never knows which backend is in use.
+// The event form's private answers and document paths live on the events row
+// (jsonb / text[]), so there is no separate applications table to join.
 
 import { createClient } from '@/lib/supabase/client'
 
 export const backendName = 'supabase'
 
-// The scalar columns every reader may see. The two embedded tables
-// (event_applications, event_status_history) are members-only under RLS, so
-// requesting them for an anonymous reader makes PostgREST reject the whole
-// query with 401. Public reads use EVENT_COLUMNS; only the organiser path adds
-// the private embeds (see getEvent / listMyEvents).
+// The scalar columns every reader may see. Kept in one string so a rename only
+// happens in one place.
 const EVENT_COLUMNS =
-  'id,organizer_id,type,title,description,event_date,start_time,end_time,address,ward,' +
-  'latitude,longitude,radius_m,max_participants,what_to_bring,cover_url,organization_name,' +
-  'contact_name,contact_phone,contact_email,status,review_notes,rejection_reason,' +
-  'reviewed_by,reviewed_at,submitted_at,created_at,updated_at,' +
-  'title_ne,description_ne,address_ne'
-
-const EVENT_SELECT =
-  `${EVENT_COLUMNS},` +
-  'event_applications(answers,document_paths),' +
-  'event_status_history(id,from_status,to_status,note,created_at)'
-
-/** The organiser-only embeds, fetched separately so public reads never 401. */
-async function ownerPrivateBits(eventId) {
-  const [applications, history] = await Promise.all([
-    client().from('event_applications').select('answers,document_paths').eq('event_id', eventId).maybeSingle(),
-    client()
-      .from('event_status_history')
-      .select('id,from_status,to_status,note,created_at')
-      .eq('event_id', eventId)
-      .order('created_at', { ascending: true }),
-  ])
-  return {
-    event_applications: applications.error || !applications.data ? [] : [applications.data],
-    event_status_history: history.error ? [] : history.data ?? [],
-  }
-}
+  'id,user_id,type,title,title_ne,description,description_ne,event_date,start_time,end_time,' +
+  'address,address_ne,ward,latitude,longitude,radius_m,max_participants,what_to_bring,cover_url,' +
+  'organization_name,contact_name,contact_phone,contact_email,answers,document_paths,' +
+  'status,status_reason,reviewed_by,reviewed_at,submitted_at,created_at,updated_at'
 
 function client() {
   return createClient()
@@ -61,7 +38,7 @@ function hhmm(value) {
 function normalize(row, userId, goingCount = 0, joined = false) {
   return {
     id: row.id,
-    organizerId: row.organizer_id,
+    organizerId: row.user_id,
     organizerName: row.organization_name || '',
     type: row.type,
     title: row.title,
@@ -87,28 +64,19 @@ function normalize(row, userId, goingCount = 0, joined = false) {
     contactPhone: row.contact_phone ?? '',
     contactEmail: row.contact_email ?? '',
     status: row.status,
-    reviewNotes: row.review_notes ?? null,
-    rejectionReason: row.rejection_reason ?? null,
+    reviewNotes: null,
+    rejectionReason: row.status_reason ?? null,
     reviewedBy: row.reviewed_by ?? null,
     reviewedAt: row.reviewed_at ?? null,
     submittedAt: row.submitted_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    answers: row.event_applications?.[0]?.answers ?? row.event_applications?.answers ?? {},
-    documentPaths:
-      row.event_applications?.[0]?.document_paths ?? row.event_applications?.document_paths ?? [],
-    history: (row.event_status_history ?? [])
-      .map((entry) => ({
-        id: entry.id,
-        fromStatus: entry.from_status,
-        toStatus: entry.to_status,
-        note: entry.note,
-        createdAt: entry.created_at,
-      }))
-      .sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? '')),
+    answers: row.answers ?? {},
+    documentPaths: Array.isArray(row.document_paths) ? row.document_paths : [],
+    history: [],
     goingCount,
     joined,
-    isOrganiser: Boolean(userId && String(row.organizer_id) === String(userId)),
+    isOrganiser: Boolean(userId && String(row.user_id) === String(userId)),
     sample: false,
   }
 }
@@ -192,16 +160,13 @@ export async function getEvent(id) {
     if (error) return { event: null, error, notFound: false, viewerId: userId }
     if (!data) return { event: null, error: null, notFound: true, viewerId: userId }
 
-    const isOrganiser = Boolean(userId && String(data.organizer_id) === String(userId))
+    const isOrganiser = Boolean(userId && String(data.user_id) === String(userId))
     const reviewMode = !isOrganiser && data.status !== 'approved'
     const isAdmin = reviewMode ? await isAdminUser(userId) : false
     if (reviewMode && !isAdmin) return { event: null, error: null, notFound: true, viewerId: userId }
 
-    const [{ counts, joined }, privateBits] = await Promise.all([
-      participationFor([id], userId),
-      isOrganiser || isAdmin ? ownerPrivateBits(id) : Promise.resolve({}),
-    ])
-    const event = normalize({ ...data, ...privateBits }, userId, counts.get(id) ?? 0, joined.has(id))
+    const { counts, joined } = await participationFor([id], userId)
+    const event = normalize(data, userId, counts.get(id) ?? 0, joined.has(id))
     return { event: { ...event, isAdmin }, error: null, notFound: false, viewerId: userId }
   } catch (err) {
     return { event: null, error: err, notFound: false, viewerId: null }
@@ -213,8 +178,8 @@ export async function listMyEvents() {
   if (!userId) return []
   const { data, error } = await client()
     .from('events')
-    .select(EVENT_SELECT)
-    .eq('organizer_id', userId)
+    .select(EVENT_COLUMNS)
+    .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
 
@@ -232,7 +197,8 @@ export async function listParticipants(id) {
     .select('user_id,created_at,profiles(full_name,avatar_url)')
     .eq('event_id', id)
     .order('created_at', { ascending: true })
-  if (error) throw error
+  // A missing table or a policy gap should show an empty list, never break the page.
+  if (error) return []
   return (data ?? []).map((row) => ({
     userId: row.user_id,
     name: row.profiles?.full_name || 'A neighbour',
@@ -269,13 +235,13 @@ function toRow(data) {
   const row = {}
   if ('type' in data) row.type = data.type
   if ('title' in data) row.title = data.title
+  if ('title_ne' in data) row.title_ne = data.title_ne || null
   if ('description' in data) row.description = data.description ?? ''
+  if ('description_ne' in data) row.description_ne = data.description_ne || null
   if ('eventDate' in data) row.event_date = data.eventDate
   if ('startTime' in data) row.start_time = data.startTime
   if ('endTime' in data) row.end_time = data.endTime
   if ('address' in data) row.address = data.address ?? ''
-  if ('title_ne' in data) row.title_ne = data.title_ne || null
-  if ('description_ne' in data) row.description_ne = data.description_ne || null
   if ('address_ne' in data) row.address_ne = data.address_ne || null
   if ('ward' in data) row.ward = data.ward ?? ''
   if ('latitude' in data) row.latitude = data.latitude
@@ -288,6 +254,8 @@ function toRow(data) {
   if ('contactName' in data) row.contact_name = data.contactName ?? ''
   if ('contactPhone' in data) row.contact_phone = data.contactPhone ?? ''
   if ('contactEmail' in data) row.contact_email = data.contactEmail ?? ''
+  if ('answers' in data) row.answers = data.answers ?? {}
+  if ('documentPaths' in data) row.document_paths = data.documentPaths ?? []
   return row
 }
 
@@ -296,11 +264,14 @@ export async function createApplication(data) {
   const userId = await currentUserId()
   if (!userId) throw new Error('Sign in to submit an event.')
 
+  // shortcut: the form's answers and document paths are stored on the events row
+  // (jsonb / text[]), so there is no separate applications table. Upgrade path:
+  // reintroduce an event_applications table if documents ever need their own RLS.
   const id = crypto.randomUUID()
   const row = {
     id,
-    organizer_id: userId,
-    status: 'pending_review',
+    user_id: userId,
+    status: 'pending',
     submitted_at: new Date().toISOString(),
     ...toRow(data),
   }
@@ -310,25 +281,12 @@ export async function createApplication(data) {
   if (error) throw error
   if (!created) throw new Error('The event could not be saved.')
 
-  const { data: application, error: appError } = await supabase
-    .from('event_applications')
-    .insert({
-      event_id: id,
-      answers: data.answers ?? {},
-      document_paths: data.documentPaths ?? [],
-    })
-    .select('event_id')
-    .single()
-  if (appError) throw appError
-  if (!application) throw new Error('The event application could not be saved.')
-
   return { id }
 }
 
 export async function updateApplication(id, data) {
-  const supabase = client()
   // .select().single() so an update that changed nothing (RLS) is an error.
-  const { data: updated, error } = await supabase
+  const { data: updated, error } = await client()
     .from('events')
     .update(toRow(data))
     .eq('id', id)
@@ -336,14 +294,6 @@ export async function updateApplication(id, data) {
     .single()
   if (error) throw error
   if (!updated) throw new Error('The event could not be updated.')
-
-  if ('answers' in data || 'documentPaths' in data) {
-    const patch = { event_id: id }
-    if ('answers' in data) patch.answers = data.answers ?? {}
-    if ('documentPaths' in data) patch.document_paths = data.documentPaths ?? []
-    const { error: appError } = await supabase.from('event_applications').upsert(patch)
-    if (appError) throw appError
-  }
   return { id }
 }
 
@@ -359,10 +309,28 @@ export async function cancel(id) {
   return { id }
 }
 
-// Reviews in Supabase mode are done with supabase/admin/manual_review.sql; this
-// exists only so the local dev control has a matching function to call.
-export async function reviewEvent() {
-  throw new Error('Reviews are done in Supabase with supabase/admin/manual_review.sql.')
+/**
+ * Approve or reject an event. Admins only (enforced by RLS); the reviewed_by and
+ * reviewed_at stamps are written here so the row carries its own audit trail.
+ * `decision` is 'approve' or 'reject'; `note` becomes status_reason.
+ */
+export async function reviewEvent(id, decision, note) {
+  const userId = await currentUserId()
+  const status = decision === 'approve' ? 'approved' : 'rejected'
+  const { data, error } = await client()
+    .from('events')
+    .update({
+      status,
+      status_reason: note && note.trim() ? note.trim() : null,
+      reviewed_by: userId,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select('id,status')
+    .single()
+  if (error) throw error
+  if (!data) throw new Error('The event could not be updated.')
+  return { id, status }
 }
 
 export async function joinEvent(id) {

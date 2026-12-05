@@ -8,7 +8,7 @@ import { timeAgo } from '@/lib/reports'
 
 // Teardrop map pin, drawn inline so no image file is needed. Mirrors the real
 // pin shape used by the map (severity drives size and fill).
-export function MiniPin({ className = '', size = 22, fill = '#ff6b5a', border = '#ffffff', pulse = false }) {
+export function MiniPin({ className = '', size = 22, fill = '#C0392B', border = '#ffffff', pulse = false }) {
   return (
     <span className={`absolute ${className}`} style={{ width: size, height: Math.round(size * 1.32) }}>
       {pulse ? (
@@ -33,19 +33,19 @@ export function FeatureMock({ kind, t = (text) => text }) {
     return (
       <div className="mock-screen flex h-[8.5rem] flex-col gap-2 p-3">
         <span className="h-2.5 w-24 rounded-full bg-ink/20" aria-hidden="true" />
-        <span className="h-7 w-full rounded-lg bg-white ring-1 ring-ink/12" aria-hidden="true" />
+        <span className="h-7 w-full rounded-lg bg-white ring-1 ring-border" aria-hidden="true" />
         <div className="flex gap-2">
-          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-white px-2 text-[10px] font-semibold text-ink/70 ring-1 ring-ink/12">
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-white px-2 text-[10px] font-semibold text-text ring-1 ring-border">
             <Camera className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
             {t('Photo')}
           </span>
-          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-white px-2 text-[10px] font-semibold text-ink/70 ring-1 ring-ink/12">
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-md bg-white px-2 text-[10px] font-semibold text-text ring-1 ring-border">
             <MapPin className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
             {t('Pin')}
           </span>
         </div>
         <div className="mt-auto flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-5 flex-1 rounded-full bg-white ring-1 ring-ink/12" />
+          <span className="h-5 flex-1 rounded-full bg-white ring-1 ring-border" />
           <span className="h-5 flex-1 rounded-full bg-ink" />
           <span className="h-5 flex-1 rounded-full bg-accent ring-2 ring-accent/25" />
         </div>
@@ -57,13 +57,13 @@ export function FeatureMock({ kind, t = (text) => text }) {
     return (
       <div className="mock-screen h-[8.5rem]">
         <svg viewBox="0 0 200 132" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-          <rect width="200" height="132" fill="#eaf4fb" />
+          <rect width="200" height="132" fill="#EAF1FA" />
           <path d="M-8 104 L96 48 L208 66" fill="none" stroke="#ffffff" strokeWidth="11" />
           <path d="M52 -8 L84 140" fill="none" stroke="#ffffff" strokeWidth="7" />
-          <path d="M-8 26 L208 112" fill="none" stroke="rgba(11,74,111,0.10)" strokeWidth="3" />
+          <path d="M-8 26 L208 112" fill="none" stroke="rgba(28,78,143,0.10)" strokeWidth="3" />
         </svg>
-        <MiniPin className="left-[26%] top-[32%]" size={20} fill="#eaf4fb" border="#0b4a6f" />
-        <MiniPin className="left-[50%] top-[16%]" size={24} fill="#0b4a6f" />
+        <MiniPin className="left-[26%] top-[32%]" size={20} fill="#EAF1FA" border="#1C4E8F" />
+        <MiniPin className="left-[50%] top-[16%]" size={24} fill="#1C4E8F" />
         <MiniPin className="left-[70%] top-[40%]" size={28} pulse />
       </div>
     )
@@ -75,12 +75,12 @@ export function FeatureMock({ kind, t = (text) => text }) {
         <svg viewBox="0 0 200 132" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
           <path d="M-8 22 L208 92" fill="none" stroke="#ffffff" strokeWidth="12" />
           <path d="M64 -8 L96 140" fill="none" stroke="#ffffff" strokeWidth="8" />
-          <circle cx="126" cy="62" r="38" fill="#ff6b5a" fillOpacity="0.28" />
-          <circle cx="126" cy="62" r="38" fill="none" stroke="#ff6b5a" strokeWidth="2" className="hotspot-ring" />
+          <circle cx="126" cy="62" r="38" fill="#C0392B" fillOpacity="0.2" />
+          <circle cx="126" cy="62" r="38" fill="none" stroke="#C0392B" strokeWidth="2" className="hotspot-ring" />
         </svg>
-        <MiniPin className="left-[44%] top-[24%]" size={18} fill="#0b4a6f" />
+        <MiniPin className="left-[44%] top-[24%]" size={18} fill="#1C4E8F" />
         <MiniPin className="left-[56%] top-[36%]" size={22} pulse />
-        <span className="absolute bottom-3 left-3 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm">
+        <span className="absolute bottom-3 left-3 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-on-accent shadow-sm">
           {t('Most reported area')}
         </span>
       </div>
@@ -114,7 +114,7 @@ export function FeatureMock({ kind, t = (text) => text }) {
     return (
       <div className="mock-screen flex h-[8.5rem] flex-col justify-center gap-3 p-3">
         <div className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 ring-1 ring-accent/40">
-          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
             <BellRing className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             <span className="mock-ping absolute inset-0 rounded-full bg-accent/40" aria-hidden="true" />
           </span>
@@ -123,9 +123,9 @@ export function FeatureMock({ kind, t = (text) => text }) {
           </span>
         </div>
         <div className="relative h-10" aria-hidden="true">
-          <MiniPin className="left-[16%] top-[22%]" size={16} fill="#0b4a6f" />
+          <MiniPin className="left-[16%] top-[22%]" size={16} fill="#1C4E8F" />
           <MiniPin className="left-[42%] top-[8%]" size={20} />
-          <MiniPin className="left-[66%] top-[28%]" size={16} fill="#0b4a6f" />
+          <MiniPin className="left-[66%] top-[28%]" size={16} fill="#1C4E8F" />
         </div>
       </div>
     )
@@ -137,7 +137,7 @@ export function FeatureMock({ kind, t = (text) => text }) {
         <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink/5 text-ink" aria-hidden="true">
           <Lock className="h-5 w-5" strokeWidth={2.1} />
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-ink ring-1 ring-ink/12">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-ink ring-1 ring-border">
           <EyeOff className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
           {t('Only you and admins')}
         </span>
@@ -152,7 +152,7 @@ export function FeatureMock({ kind, t = (text) => text }) {
           { icon: CalendarDays, label: t('Blood donation drive') },
           { icon: CalendarDays, label: t('Neighbourhood clean-up') },
         ].map(({ icon: Icon, label }) => (
-          <span key={label} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-[11px] font-semibold text-ink ring-1 ring-ink/12">
+          <span key={label} className="flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 text-[11px] font-semibold text-ink ring-1 ring-border">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface text-ink">
               <Icon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             </span>
@@ -166,12 +166,12 @@ export function FeatureMock({ kind, t = (text) => text }) {
   if (kind === 'language') {
     return (
       <div className="mock-screen flex h-[8.5rem] flex-col items-center justify-center gap-4 p-3">
-        <span className="flex items-center gap-1.5 text-ink/45" aria-hidden="true">
+        <span className="flex items-center gap-1.5 text-muted" aria-hidden="true">
           <Languages className="h-4 w-4" strokeWidth={2.2} />
         </span>
-        <span className="inline-flex rounded-full bg-white p-1 ring-1 ring-ink/12">
+        <span className="inline-flex rounded-full bg-white p-1 ring-1 ring-border">
           <span className="rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-white">{t('English')}</span>
-          <span className="rounded-full px-3 py-1 text-[11px] font-semibold text-ink/60">{t('Nepali')}</span>
+          <span className="rounded-full px-3 py-1 text-[11px] font-semibold text-muted">{t('Nepali')}</span>
         </span>
       </div>
     )
@@ -179,7 +179,7 @@ export function FeatureMock({ kind, t = (text) => text }) {
 
   return (
     <div className="mock-screen flex h-[8.5rem] flex-col justify-center p-3">
-      <ol className="relative space-y-2.5 border-l border-ink/15 pl-4">
+      <ol className="relative space-y-2.5 border-l border-border pl-4">
         {[
           { label: 'Reported', done: false },
           { label: 'Being resolved', done: false },
@@ -193,7 +193,7 @@ export function FeatureMock({ kind, t = (text) => text }) {
               aria-hidden="true"
             />
             <span
-              className={`text-[11px] font-semibold ${step.done ? 'text-ink' : 'text-ink/45'}`}
+              className={`text-[11px] font-semibold ${step.done ? 'text-ink' : 'text-muted'}`}
             >
               {t(step.label)}
             </span>
@@ -221,7 +221,7 @@ export function RecentCard({ report, kind, t = (text) => text, lang = 'en' }) {
             className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.03]"
           />
         ) : (
-          <span className="flex h-full w-full items-center justify-center text-ink/25">
+          <span className="flex h-full w-full items-center justify-center text-muted">
             <Camera className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
           </span>
         )}
@@ -229,7 +229,7 @@ export function RecentCard({ report, kind, t = (text) => text, lang = 'en' }) {
           {isVerified ? (
             <ThumbsUp className="h-3 w-3 text-ink" strokeWidth={2.4} aria-hidden="true" />
           ) : (
-            <CircleCheck className="h-3 w-3 text-accent" strokeWidth={2.4} aria-hidden="true" />
+            <CircleCheck className="h-3 w-3 text-primary" strokeWidth={2.4} aria-hidden="true" />
           )}
           {isVerified ? t('Verified') : t('Resolved')}
         </span>
@@ -239,11 +239,11 @@ export function RecentCard({ report, kind, t = (text) => text, lang = 'en' }) {
         <span className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
           {report.title}
         </span>
-        <span className="flex items-center gap-1.5 text-xs text-ink/55">
+        <span className="flex items-center gap-1.5 text-xs text-muted">
           <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span className="truncate">{report.location_name || t('No location given')}</span>
         </span>
-        <span className="mt-auto pt-2 text-xs font-medium text-ink/45">
+        <span className="mt-auto pt-2 text-xs font-medium text-muted">
           {isVerified ? t('Verified') : t('Resolved')} {timeAgo(report.updated_at, lang)}
         </span>
       </span>

@@ -22,7 +22,7 @@ export default function EventCard({ event, onJoin, onLeave, joining = false, joi
   const title = localize(event, 'title')
 
   return (
-    <article className="card card-hover flex min-w-0 flex-col gap-3 p-4">
+    <article className="card card-hover flex min-w-0 flex-col gap-3 p-[clamp(16px,2vw,24px)]">
       <div className="flex items-start gap-3">
         <EventTypeIcon type={event.type} className="h-10 w-10 shrink-0" />
         <div className="min-w-0 flex-1">
@@ -37,24 +37,24 @@ export default function EventCard({ event, onJoin, onLeave, joining = false, joi
           >
             {title}
           </Link>
-          <p className="mt-0.5 truncate text-xs text-ink/60">{t(meta.label)}</p>
+          <p className="mt-0.5 truncate text-xs text-muted">{t(meta.label)}</p>
         </div>
       </div>
 
-      <dl className="space-y-1.5 text-xs text-ink/65">
+      <dl className="space-y-1.5 text-xs text-muted">
         <div className="flex items-start gap-2">
-          <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+          <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
           <span className="min-w-0">{formatEventDate(event.eventDate, lang)} · {formatEventTimeRange(event)}</span>
         </div>
         <div className="flex items-start gap-2">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
           <span className="min-w-0 truncate" title={localize(event, 'address')}>
             {localize(event, 'address') || t('Location on the map')}
             {event.ward ? ` · ${event.ward}` : ''}
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+          <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
           <span className="min-w-0">
             {t('{n} going', { n: event.goingCount })}
             {event.maxParticipants ? ` · ${event.maxParticipants} max` : ''}
@@ -68,14 +68,14 @@ export default function EventCard({ event, onJoin, onLeave, joining = false, joi
         </Link>
 
         {event.isOrganiser ? (
-          <span className="text-xs font-semibold text-ink/55">{t('You are organising')}</span>
+          <span className="text-xs font-semibold text-muted">{t('You are organising')}</span>
         ) : joinDisabledReason ? (
           // Admins (or signed-out) cannot join: neutral label, tooltip, no handler.
-          <button type="button" disabled title={joinDisabledReason} className="btn btn-ghost px-3 text-xs text-ink/50">
+          <button type="button" disabled title={joinDisabledReason} className="btn btn-ghost px-3 text-xs text-muted">
             {joinDisabledReason}
           </button>
         ) : phase === 'ended' ? (
-          <span className="text-xs font-semibold text-ink/55">{t('Ended')}</span>
+          <span className="text-xs font-semibold text-muted">{t('Ended')}</span>
         ) : onJoin ? (
           <button
             type="button"

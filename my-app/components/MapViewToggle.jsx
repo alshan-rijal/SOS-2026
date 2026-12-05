@@ -24,7 +24,7 @@ export default function MapViewToggle({ view, onView, type, onType, showTypes = 
   const { t } = useLanguage()
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-ink/10" role="group" aria-label={t('Map layers')}>
+      <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-border" role="group" aria-label={t('Map layers')}>
         {MAP_VIEWS.map((entry) => (
           <button
             key={entry.key}
@@ -32,7 +32,7 @@ export default function MapViewToggle({ view, onView, type, onType, showTypes = 
             aria-pressed={view === entry.key}
             onClick={() => onView(entry.key)}
             className={`h-10 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
-              view === entry.key ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5'
+              view === entry.key ? 'bg-ink text-white' : 'text-text hover:bg-ink/5'
             }`}
           >
             {t(entry.label)}
@@ -47,7 +47,7 @@ export default function MapViewToggle({ view, onView, type, onType, showTypes = 
             aria-pressed={!type}
             onClick={() => onType('')}
             className={`inline-flex h-10 items-center rounded-full border px-3 text-xs font-semibold transition-colors duration-150 ${
-              !type ? 'border-ink bg-surface text-ink' : 'border-ink/15 bg-white text-ink/65 hover:bg-ink/5'
+              !type ? 'border-ink bg-surface text-ink' : 'border-border bg-white text-muted hover:bg-ink/5'
             }`}
           >
             {t('All types')}
@@ -61,7 +61,7 @@ export default function MapViewToggle({ view, onView, type, onType, showTypes = 
                 aria-pressed={active}
                 onClick={() => onType(active ? '' : key)}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors duration-150 ${
-                  active ? 'border-accent bg-surface text-ink' : 'border-ink/15 bg-white text-ink/65 hover:bg-ink/5'
+                  active ? 'border-primary bg-soft text-ink' : 'border-border bg-white text-muted hover:bg-ink/5'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />

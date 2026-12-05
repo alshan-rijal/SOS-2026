@@ -46,11 +46,11 @@ const ACCOUNT_MENU = [
 function navLinkClass(active, variant = 'desktop') {
   if (variant === 'mobile') {
     return `flex h-12 items-center gap-3 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 ${
-      active ? 'bg-surface text-ink' : 'text-ink/75 hover:bg-ink/5'
+      active ? 'bg-surface text-ink' : 'text-text hover:bg-ink/5'
     }`
   }
   return `inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
-    active ? 'bg-surface text-ink' : 'text-ink/60 hover:bg-surface hover:text-ink'
+    active ? 'bg-surface text-ink' : 'text-muted hover:bg-surface hover:text-ink'
   }`
 }
 
@@ -71,7 +71,11 @@ function NavItems({ pathname, variant = 'desktop', onNavigate }) {
         className={navLinkClass(active, variant)}
       >
         <Icon className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-        {t(label)}
+        {variant === 'mobile' ? (
+          t(label)
+        ) : (
+          <span className="max-[1099px]:hidden">{t(label)}</span>
+        )}
       </Link>
     )
   })
@@ -136,7 +140,7 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
       role="menu"
       aria-label={t('Account')}
       onKeyDown={handleKeyDown}
-      className="account-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[280px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white p-2 shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
+      className="account-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[280px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-border bg-white p-2 shadow-[0_16px_40px_rgba(28,78,143,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
     >
       <div className="flex items-center gap-3 px-2 py-2.5">
         <Avatar src={avatarUrl} name={displayName || email} size={48} />
@@ -145,7 +149,7 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
             {name}
           </p>
           {email ? (
-            <p className="truncate text-xs text-ink/60" title={email}>
+            <p className="truncate text-xs text-muted" title={email}>
               {email}
             </p>
           ) : null}
@@ -158,7 +162,7 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
         <StatTile label={t('Events joined')} value={stats.joined} />
       </div>
 
-      <div className="my-1.5 border-t border-ink/10" />
+      <div className="my-1.5 border-t border-border" />
 
       <div className="space-y-0.5">
         {items.map(({ href, label, icon: Icon }, index) => (
@@ -170,15 +174,15 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
               itemRefs.current[index] = node
             }}
             onClick={() => onClose()}
-            className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-ink/80 transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
+            className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-text transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
           >
-            <Icon className="h-4 w-4 shrink-0 text-ink/55" strokeWidth={2} aria-hidden="true" />
+            <Icon className="h-4 w-4 shrink-0 text-muted" strokeWidth={2} aria-hidden="true" />
             {t(label)}
           </Link>
         ))}
       </div>
 
-      <div className="my-1.5 border-t border-ink/10" />
+      <div className="my-1.5 border-t border-border" />
 
       <button
         type="button"
@@ -187,7 +191,7 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
           itemRefs.current[items.length] = node
         }}
         onClick={handleLogout}
-        className="flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-sm font-semibold text-accent transition-colors duration-150 hover:bg-accent/10"
+        className="flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-soft"
       >
         <LogOut className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
         {t('Log out')}
@@ -204,7 +208,7 @@ function StatTile({ label, value }) {
       <span className="block text-base font-bold leading-none text-ink">
         {value ?? '—'}
       </span>
-      <span className="mt-1 block text-[10px] font-medium leading-tight text-ink/60">{label}</span>
+      <span className="mt-1 block text-[10px] font-medium leading-tight text-muted">{label}</span>
     </div>
   )
 }
@@ -215,9 +219,9 @@ function BellMenu({ id, open, notifications, onClose, onMarkAllRead }) {
   return (
     <div
       id={id}
-      className="bell-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-ink/12 bg-white shadow-[0_16px_40px_rgba(11,74,111,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
+      className="bell-popup absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] max-w-[calc(100vw-32px)] overflow-hidden rounded-[14px] border border-border bg-white shadow-[0_16px_40px_rgba(28,78,143,0.18)] max-[899px]:fixed max-[899px]:left-4 max-[899px]:right-4 max-[899px]:top-[64px] max-[899px]:w-auto max-[899px]:max-w-none max-[599px]:left-0 max-[599px]:right-0 max-[599px]:rounded-none"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-ink/10 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
         <p className="text-sm font-bold text-ink">{t('Notifications')}</p>
         {notifications.some((item) => !item.readAt) ? (
           <button
@@ -232,7 +236,7 @@ function BellMenu({ id, open, notifications, onClose, onMarkAllRead }) {
       </div>
 
       {notifications.length === 0 ? (
-        <p className="px-4 py-8 text-center text-sm text-ink/60">{t("You're all caught up")}</p>
+        <p className="px-4 py-8 text-center text-sm text-muted">{t("You're all caught up")}</p>
       ) : (
         <ul className="max-h-[min(60dvh,360px)] overflow-y-auto py-1">
           {notifications.map((item) => (
@@ -251,9 +255,9 @@ function BellMenu({ id, open, notifications, onClose, onMarkAllRead }) {
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-ink">{item.title}</span>
                   {item.body ? (
-                    <span className="mt-0.5 line-clamp-2 block text-xs text-ink/65">{item.body}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-xs text-muted">{item.body}</span>
                   ) : null}
-                  <span className="mt-0.5 block text-[11px] text-ink/45">{timeAgo(item.createdAt, lang)}</span>
+                  <span className="mt-0.5 block text-[11px] text-muted">{timeAgo(item.createdAt, lang)}</span>
                 </span>
               </Link>
             </li>
@@ -282,11 +286,11 @@ export default function AppHeader({ fluid = false }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const [stats, setStats] = useState({ reports: null, verified: null, joined: null })
 
-  // 56px bar on phones, 64px from 900px; nothing here wraps.
+  // 56px bar on phones, 64px from 900px; nothing here wraps. The non-landing
+  // header shares the app container so its edges line up with the page body.
   const barContainer = fluid
     ? 'landing-container flex h-14 items-center gap-2 min-[900px]:h-16'
-    : 'mx-auto flex h-14 w-full max-w-[1760px] items-center gap-2 px-[clamp(16px,3vw,48px)] min-[900px]:h-16'
-  const barSafe = 'safe-x'
+    : 'app-container flex h-14 items-center gap-2 min-[900px]:h-16'
 
   // --- session + profile ---------------------------------------------------
   useEffect(() => {
@@ -489,7 +493,7 @@ export default function AppHeader({ fluid = false }) {
       aria-expanded={openMenu === 'account'}
       aria-controls={accountId}
       aria-label={t('Account menu')}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-shadow duration-150 focus-visible:outline-none ${
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-shadow duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         openMenu === 'account' ? 'ring-2 ring-accent' : 'ring-1 ring-ink/15 hover:ring-2 hover:ring-ink/25'
       }`}
     >
@@ -509,11 +513,11 @@ export default function AppHeader({ fluid = false }) {
           ? t('Notifications, {n} unread', { n: unreadCount })
           : t('Notifications')
       }
-      className="btn btn-ghost relative w-10 shrink-0 px-0 text-ink/70"
+      className="btn btn-ghost relative h-10 min-h-0 w-10 shrink-0 px-0 text-text"
     >
       <Bell className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
       {unreadCount > 0 ? (
-        <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white">
+        <span className="absolute right-1 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-on-accent">
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
       ) : null}
@@ -525,9 +529,9 @@ export default function AppHeader({ fluid = false }) {
       href="/admin"
       aria-label={t('Admin panel')}
       title={t('Admin panel')}
-      className="btn btn-cta max-[899px]:w-10 max-[899px]:px-0"
+      className="btn btn-cta h-10 min-h-0 px-4 max-[899px]:w-10 max-[899px]:px-0"
     >
-      <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+      <ShieldCheck className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
       <span className="max-[899px]:sr-only">{t('Admin panel')}</span>
     </Link>
   )
@@ -536,9 +540,9 @@ export default function AppHeader({ fluid = false }) {
     <Link
       href="/reports/new"
       aria-label={t('Report issue')}
-      className="btn btn-cta max-[899px]:w-10 max-[899px]:px-0"
+      className="btn btn-cta h-10 min-h-0 px-4 max-[899px]:w-10 max-[899px]:px-0"
     >
-      <Plus className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+      <Plus className="h-[18px] w-[18px] shrink-0" strokeWidth={2.4} aria-hidden="true" />
       <span className="max-[899px]:sr-only">{t('Report issue')}</span>
     </Link>
   )
@@ -550,7 +554,7 @@ export default function AppHeader({ fluid = false }) {
       aria-expanded={openMenu === 'mobile'}
       aria-controls="mobile-menu"
       aria-label={openMenu === 'mobile' ? t('Close menu') : t('Open menu')}
-      className="btn btn-ghost w-10 shrink-0 px-0 text-ink/70 min-[900px]:hidden order-4"
+      className="btn btn-ghost h-10 min-h-0 w-10 shrink-0 px-0 text-text min-[900px]:hidden order-4"
     >
       {openMenu === 'mobile' ? (
         <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
@@ -561,8 +565,8 @@ export default function AppHeader({ fluid = false }) {
   )
 
   return (
-    <header className="safe-top sticky top-0 z-50 border-b border-ink/12 bg-white">
-      <div className={`${barContainer} ${barSafe}`}>
+    <header className="safe-top sticky top-0 z-50 border-b border-border bg-white">
+      <div className={barContainer}>
         <Logo textClassName="max-[399px]:hidden" />
 
         <nav className="ml-auto hidden items-center gap-1 min-[900px]:flex" aria-label={t('Main')}>
@@ -610,13 +614,13 @@ export default function AppHeader({ fluid = false }) {
             <>
               <Link
                 href="/login"
-                className="btn btn-ghost hidden px-3 min-[900px]:inline-flex"
+                className="btn btn-ghost hidden h-10 min-h-0 px-3 min-[900px]:inline-flex"
               >
                 {t('Log in')}
               </Link>
               <Link
                 href="/register"
-                className="btn btn-cta hidden px-4 min-[900px]:inline-flex"
+                className="btn btn-cta hidden h-10 min-h-0 px-4 min-[900px]:inline-flex"
               >
                 {t('Create account')}
               </Link>
@@ -628,20 +632,20 @@ export default function AppHeader({ fluid = false }) {
       </div>
 
       {isAdmin && showAdminBar ? (
-        <div className="border-t border-ink/10 bg-surface print:hidden">
+        <div className="border-t border-border bg-soft print:hidden">
           <div
             className={
               fluid
-                ? 'landing-container flex h-10 items-center gap-2 text-xs'
-                : 'mx-auto flex h-10 w-full max-w-[1760px] items-center gap-2 px-[clamp(16px,3vw,48px)] text-xs'
+                ? 'landing-container flex h-11 items-center gap-2 text-xs'
+                : 'app-container flex h-11 items-center gap-2 text-xs'
             }
           >
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.2} aria-hidden="true" />
-            <span className="truncate text-ink/70">{t('You are viewing the public site as an admin')}</span>
+            <span className="truncate text-text">{t('You are viewing the public site as an admin')}</span>
             <button
               type="button"
               onClick={backToAdmin}
-              className="btn btn-outline ml-auto h-7 shrink-0 px-2.5"
+              className="btn btn-outline ml-auto h-8 min-h-0 shrink-0 px-2.5"
             >
               {t('Back to admin panel')}
             </button>
@@ -649,7 +653,7 @@ export default function AppHeader({ fluid = false }) {
               type="button"
               onClick={hideAdminBar}
               aria-label={t('Hide')}
-              className="btn btn-ghost h-7 w-7 shrink-0 px-0 text-ink/50"
+              className="btn btn-ghost h-8 w-8 min-h-0 shrink-0 px-0 text-muted"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             </button>
@@ -661,21 +665,21 @@ export default function AppHeader({ fluid = false }) {
         <div
           id="mobile-menu"
           data-menu-root="mobile"
-          className="border-t border-ink/10 bg-white min-[900px]:hidden"
+          className="border-t border-border bg-white min-[900px]:hidden"
         >
-          <nav className="mx-auto w-full max-w-[1760px] px-[clamp(16px,3vw,48px)] py-3" aria-label={t('Mobile')}>
+          <nav className="app-container py-3" aria-label={t('Mobile')}>
             <div className="space-y-0.5">
               <Suspense fallback={<NavItems pathname={null} variant="mobile" onNavigate={closeMenus} />}>
                 <MobileNav onNavigate={closeMenus} />
               </Suspense>
             </div>
 
-            <div className="mt-3 border-t border-ink/10 pt-3">
+            <div className="mt-3 border-t border-border pt-3">
               <LanguageToggle />
             </div>
 
             {!signedIn ? (
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-ink/10 pt-3">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border pt-3">
                 <Link
                   href="/login"
                   onClick={closeMenus}

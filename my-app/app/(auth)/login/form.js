@@ -81,14 +81,14 @@ export default function LoginForm() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t('Welcome back')}</h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           {t('Use your account to report problems and verify reports near you.')}
         </p>
       </div>
 
       {serverError ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-3.5 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(serverError)}
         </div>
       ) : null}
@@ -97,7 +97,7 @@ export default function LoginForm() {
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-ink/10" />
-        <span className="shrink-0 text-xs text-ink/45">{t('or continue with email')}</span>
+        <span className="shrink-0 text-xs text-muted">{t('or continue with email')}</span>
         <span className="h-px flex-1 bg-ink/10" />
       </div>
 
@@ -141,17 +141,17 @@ export default function LoginForm() {
               placeholder={t('Your password')}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              className={`field w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-ink transition-colors placeholder:text-ink/40 focus:outline-none focus:ring-2 ${
+              className={`field w-full rounded-lg border bg-white px-3.5 py-2.5 pr-11 text-sm text-ink transition-colors placeholder:text-muted focus:outline-none focus:ring-2 ${
                 errors.password
-                  ? 'border-accent focus:border-accent focus:ring-accent/30'
-                  : 'border-ink/15 focus:border-accent focus:ring-accent/30'
+                  ? 'border-danger focus:border-danger focus:ring-danger/30'
+                  : 'border-border focus:border-accent focus:ring-accent/30'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               aria-label={showPassword ? t('Hide password') : t('Show password')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink/50 transition-colors hover:bg-ink/5 hover:text-ink"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted transition-colors hover:bg-ink/5 hover:text-ink"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -180,7 +180,7 @@ export default function LoginForm() {
         </button>
       </form>
 
-      <p className="text-center text-sm text-ink/60">
+      <p className="text-center text-sm text-muted">
         {t("Don't have an account?")}{' '}
         <Link href="/register" className="link-underline font-semibold text-ink">
           {t('Create one')}
@@ -188,7 +188,7 @@ export default function LoginForm() {
       </p>
 
       <p className="text-center text-xs">
-        <Link href="/" className="text-ink/50 transition-colors hover:text-ink">
+        <Link href="/" className="text-muted transition-colors hover:text-ink">
           {t('Back to home')}
         </Link>
       </p>

@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Lock, ThumbsUp } from 'lucide-react'
-import { REPORT_ICON_URL } from '@/lib/mapIcons'
+import { ArrowRight, Lock, MapPin, ThumbsUp } from 'lucide-react'
 import { SeverityBadge, StatusBadge } from '@/components/Badges'
 import { categoryLabel, timeAgo } from '@/lib/reports'
 import { useLanguage } from '@/components/LanguageContext'
@@ -8,7 +7,7 @@ import { useLanguage } from '@/components/LanguageContext'
 export default function ReportCard({ report, onVerify, isVerifying = false, verifyDisabledReason = null }) {
   const { t, lang, localize } = useLanguage()
   return (
-    <article className="card card-hover flex min-w-0 flex-col p-5">
+    <article className="card card-hover flex min-w-0 flex-col p-[clamp(16px,2vw,24px)]">
       <div className="mb-2.5 flex flex-wrap items-center gap-2">
         <SeverityBadge severity={report.severity} />
         <StatusBadge status={report.status} />
@@ -18,18 +17,17 @@ export default function ReportCard({ report, onVerify, isVerifying = false, veri
             {t('Confidential')}
           </span>
         ) : null}
-        <span className="ml-auto text-xs text-ink/50">{timeAgo(report.createdAt, lang)}</span>
+        <span className="ml-auto text-xs text-muted">{timeAgo(report.createdAt, lang)}</span>
       </div>
 
       <h3 className="break-words text-base font-semibold leading-snug text-ink">
-        <Link href={`/reports/${report.id}`} className="transition-colors duration-150 hover:text-accent">
+        <Link href={`/reports/${report.id}`} className="transition-colors duration-150 hover:text-primary">
           {report.title}
         </Link>
       </h3>
 
-      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink/55">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
-        <img src={REPORT_ICON_URL} alt="" className="h-4 w-4 shrink-0 object-contain" />
+      <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
+        <MapPin className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
         <span className="truncate">
           {categoryLabel(report.category, lang)}
           {localize(report, 'locationName') ? ` · ${localize(report, 'locationName')}` : ''}
@@ -37,15 +35,15 @@ export default function ReportCard({ report, onVerify, isVerifying = false, veri
       </p>
 
       {report.description ? (
-        <p className="mt-3 line-clamp-2 break-words text-sm leading-relaxed text-ink/70">
+        <p className="mt-3 line-clamp-2 break-words text-sm leading-relaxed text-text">
           {report.description}
         </p>
       ) : null}
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-3">
-        <span className="min-w-0 truncate text-xs text-ink/55">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
+        <span className="min-w-0 truncate text-xs text-muted">
           {t('Reported by {name}', { name: '' })}
-          <span className="font-semibold text-ink/75">{report.reporterName}</span>
+          <span className="font-semibold text-text">{report.reporterName}</span>
         </span>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -55,7 +53,7 @@ export default function ReportCard({ report, onVerify, isVerifying = false, veri
               type="button"
               disabled
               title={verifyDisabledReason}
-              className="btn btn-ghost px-2.5 text-xs text-ink/50"
+              className="btn btn-ghost px-2.5 text-xs text-muted"
             >
               <ThumbsUp className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               {verifyDisabledReason}
@@ -78,7 +76,7 @@ export default function ReportCard({ report, onVerify, isVerifying = false, veri
               {report.verifications}
             </button>
           ) : (
-            <span className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 text-xs font-semibold text-ink/70">
+            <span className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink/5 px-2.5 text-xs font-semibold text-text">
               <ThumbsUp className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
               {report.verifications}
             </span>
@@ -99,7 +97,7 @@ export default function ReportCard({ report, onVerify, isVerifying = false, veri
 
 export function ReportCardSkeleton() {
   return (
-    <div className="card skeleton p-5">
+    <div className="card skeleton p-[clamp(16px,2vw,24px)]">
       <div className="mb-3 flex gap-2">
         <div className="h-6 w-20 rounded-full bg-white/60" />
         <div className="h-6 w-24 rounded-full bg-white/60" />

@@ -11,7 +11,7 @@ export default function Avatar({ src, name, size = 40, className = '' }) {
         src={src}
         alt=""
         style={style}
-        className={`shrink-0 rounded-full object-cover ring-1 ring-ink/10 ${className}`}
+        className={`shrink-0 rounded-full object-cover ring-1 ring-border ${className}`}
       />
     )
   }

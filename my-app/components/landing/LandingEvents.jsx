@@ -43,7 +43,7 @@ export default function LandingEvents() {
           <div>
             <p className="eyebrow">{t('Community events')}</p>
             <h2 className="display mt-5 max-w-3xl">{t('Show up for the neighbourhood.')}</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65 sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
               {t(
                 'Blood drives, clean-ups, plantation and health camps posted by local organisers and reviewed before they go live.'
               )}
@@ -62,12 +62,12 @@ export default function LandingEvents() {
             ))}
           </div>
         ) : events.length === 0 ? (
-          <div className="card mt-10 flex flex-col items-center gap-2 p-8 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-ink/60">
+          <div className="card mt-10 flex flex-col items-center gap-2 p-[clamp(16px,2vw,24px)] text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-muted">
               <CalendarDays className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </span>
             <p className="text-sm font-semibold text-ink">{t('No upcoming events yet.')}</p>
-            <p className="max-w-sm text-sm text-ink/60">
+            <p className="max-w-sm text-sm text-muted">
               {t('Organisers can add one, and it appears here once it is approved.')}
             </p>
             <Link href="/events" className="btn btn-cta mt-2">
@@ -78,20 +78,20 @@ export default function LandingEvents() {
           <ul className="stagger mt-10 grid gap-5 md:grid-cols-3">
             {events.map((event) => (
               <li key={event.id}>
-                <Link href={`/events/${event.id}`} className="card card-hover flex h-full flex-col gap-3 p-5">
+                <Link href={`/events/${event.id}`} className="card card-hover flex h-full flex-col gap-3 p-[clamp(16px,2vw,24px)]">
                   <span className="flex items-center gap-3">
                     <EventTypeIcon type={event.type} className="h-10 w-10 shrink-0" />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-ink" title={localize(event, 'title')}>
                         {localize(event, 'title')}
                       </span>
-                      <span className="block text-xs text-ink/60">{t(eventTypeMeta(event.type).label)}</span>
+                      <span className="block text-xs text-muted">{t(eventTypeMeta(event.type).label)}</span>
                     </span>
                   </span>
-                  <span className="mt-auto text-xs text-ink/65">
+                  <span className="mt-auto text-xs text-muted">
                     {formatEventDate(event.eventDate, lang)} · {formatEventTimeRange(event)}
                   </span>
-                  <span className="truncate text-xs text-ink/55">
+                  <span className="truncate text-xs text-muted">
                     {localize(event, 'address') || t('Location on the map')}
                   </span>
                 </Link>

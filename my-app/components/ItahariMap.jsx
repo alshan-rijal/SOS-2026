@@ -3,10 +3,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+// leaflet.css is imported once in app/layout.js, before globals.css, so its
+// defaults sit below the app's Leaflet overrides in the cascade.
 import { LeafletContext, createLeafletContext } from '@react-leaflet/core'
 import { Circle, Marker, Popup, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet'
-import { Crosshair, Droplet, Expand, MapPin, Maximize, Radar, TrafficCone, Trash2, Waves, Zap } from 'lucide-react'
+import { Crosshair, Droplet, Expand, Info, MapPin, Maximize, Radar, TrafficCone, Trash2, Waves, Zap, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   ITAHARI_CENTER,
   SEVERITY_CONFIG,
@@ -25,31 +26,113 @@ import {
 import { useLanguage } from './LanguageContext'
 import { eventPhase, formatEventDate, formatEventTimeRange } from '../lib/events'
 import { eventTypeMeta, EVENT_TYPES } from './EventTypeIcon'
-import { EVENT_ICON_FALLBACK, EVENT_ICON_URL, REPORT_ICON_URL } from '../lib/mapIcons'
 import { SeverityBadge, StatusBadge } from './Badges'
 
-// Map marker: the custom SVG emblem in a `.sos-pin` wrapper, so the entry drop,
-// bob, pulse and hover highlight all still apply. The image is centred on the
-// coordinate via iconAnchor [size/2, size/2], with a severity-coloured ring so
-// severity is still readable now the pins share one emblem.
-// shortcut: a centre anchor, not a teardrop tip — swap for a tailed icon if the
-// designs ever gain a pointer.
-function markerImage(urlValue, size, index, id, idAttr, pulse = false) {
+// ---------------------------------------------------------------------------
+// Pin + badge markup. Leaflet's divIcon takes an HTML string, and the app's
+// supplied pin artwork (public/map-pins/*.svg, copied from
+// app/business-images/Map-Icons) is loaded by URL so the browser rasterises it
+// crisp at any size. Sizes are fixed pixels — large on big maps, small under
+// 400px tall / 600px wide — and the anchor puts the pin's tip on the
+// coordinate. Motion lives on the inner .sos-pin / .sos-pin-bob spans, never on
+// the Leaflet marker element.
+// ---------------------------------------------------------------------------
+const REPORT_PIN = '/map-pins/pin-report.svg'
+
+// Only one report pin was supplied, so severity reads from the size steps plus a
+// small dot in the pin's head: coral for high/critical, navy for low/medium.
+const HIGH_TIER = new Set(['high', 'critical'])
+
+function pinSize(config, compact) {
+  return compact ? { w: config.pin.sw, h: config.pin.sh } : { w: config.pin.w, h: config.pin.h }
+}
+
+function pinIcon({ w, h, pulse = false, tier = 'moderate' }, index, id = '') {
   const html =
-    `<span class="sos-pin is-enter${pulse ? ' is-pulse' : ''}" ${idAttr}="${id}" ` +
-    `style="--pin-size:${size}px;--pin-h:${size}px;--pin-index:${index}">` +
-    `<span class="sos-pin-bob"><img class="sos-pin-img" src="${urlValue}" alt=""/></span></span>`
+    `<span class="sos-pin is-enter is-${tier}${pulse ? ' is-pulse' : ''}" data-pin-id="${id}" ` +
+    `style="--pin-w:${w}px;--pin-h:${h}px;--pin-index:${index}">` +
+    `<span class="sos-pin-bob">` +
+    `<img class="sos-pin-img" src="${REPORT_PIN}" width="${w}" height="${h}" alt="" draggable="false" />` +
+    `<span class="sos-pin-sev" aria-hidden="true"></span>` +
+    `</span></span>`
   return L.divIcon({
     className: 'sos-pin-wrap',
+    html,
+    iconSize: [w, h],
+    iconAnchor: [w / 2, h],
+    popupAnchor: [0, -h],
+  })
+}
+
+// The same report pin for the picker spot and the picked point.
+function spotPinIcon() {
+  return pinIcon({ w: 26, h: 34, pulse: true, tier: 'high' }, 0)
+}
+
+// Event category artwork supplied under app/business-images/Map-Icons. Types not
+// listed here (health_camp, other) have no supplied icon and fall back to the
+// white lucide badge below.
+const EVENT_PIN_SRC = {
+  blood_donation: '/map-pins/event-blood.svg',
+  tree_plantation: '/map-pins/event-tree.svg',
+  flower_plantation: '/map-pins/event-flower.svg',
+  cleanliness: '/map-pins/event-clean.svg',
+  food_donation: '/map-pins/event-food.svg',
+  clothes_donation: '/map-pins/event-clothes.svg',
+  awareness: '/map-pins/event-awareness.svg',
+}
+
+// Serialise a lucide icon node (see EventTypeIcon) into the fallback badge SVG.
+function iconNodeToSvg(node, size) {
+  const body = node
+    .map(([tag, attrs]) => {
+      const pairs = Object.entries(attrs)
+        .filter(([key]) => key !== 'key')
+        .map(([key, value]) => `${key}="${value}"`)
+        .join(' ')
+      return `<${tag} ${pairs}/>`
+    })
+    .join('')
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" ` +
+    `viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ` +
+    `stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+  )
+}
+
+const EVENT_BADGE_SVG = Object.fromEntries(
+  EVENT_TYPES.map(({ key, node }) => [key, iconNodeToSvg(node, 24)])
+)
+
+// Event marker: the supplied category pin, or a white pill with a coral ring
+// and the type's lucide icon for the categories without artwork.
+function eventPinIcon(type, size, index, id) {
+  const src = EVENT_PIN_SRC[type]
+  if (src) {
+    const w = Math.round(size * 0.86)
+    const html =
+      `<span class="sos-event-pin" data-event-id="${id}" ` +
+      `style="--event-w:${w}px;--event-h:${size}px;--event-index:${index}">` +
+      `<img class="sos-event-pin-img" src="${src}" width="${w}" height="${size}" alt="" draggable="false" /></span>`
+    return L.divIcon({
+      className: 'sos-event-wrap',
+      html,
+      iconSize: [w, size],
+      iconAnchor: [w / 2, size],
+      popupAnchor: [0, -size],
+    })
+  }
+  const html =
+    `<span class="sos-event-badge" data-event-id="${id}" ` +
+    `style="--event-badge:${size}px;--event-badge-index:${index}">` +
+    `${EVENT_BADGE_SVG[type] ?? EVENT_BADGE_SVG.other}</span>`
+  return L.divIcon({
+    className: 'sos-event-wrap',
     html,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -size / 2],
   })
-}
-
-function pinIcon(pin, index, id = '') {
-  return markerImage(pin.url || REPORT_ICON_URL, pin.size, index, id, 'data-pin-id', pin.pulse)
 }
 
 const CATEGORY_ICONS = {
@@ -70,11 +153,6 @@ const ZONE_LABEL_ICON = L.divIcon({
   iconSize: [0, 0],
   iconAnchor: [0, 0],
 })
-
-// Event pin: the event type's custom emblem, centred on the event coordinate.
-function eventPinIcon(type, size, index, id) {
-  return markerImage(EVENT_ICON_URL[type] ?? EVENT_ICON_FALLBACK, size, index, id, 'data-event-id')
-}
 
 // Without a cluster plugin (none is allowed here), events that land on the same
 // spot are merged into one badge with a count instead of stacking invisibly.
@@ -118,10 +196,10 @@ function clusterReports(reports, zoomLevel) {
 }
 
 function clusterIcon(count, coral) {
-  const size = count < 10 ? 40 : count < 100 ? 46 : 52
+  const size = count < 10 ? 32 : count < 100 ? 38 : 44
   const html =
     `<span class="sos-cluster" style="--cluster-size:${size}px;` +
-    `--cluster-bg:${coral ? '#ff6b5a' : '#0b4a6f'}">${count}</span>`
+    `--cluster-bg:${coral ? '#C0392B' : '#1C4E8F'}">${count}</span>`
   return L.divIcon({
     className: 'sos-cluster-wrap',
     html,
@@ -146,7 +224,8 @@ function heatCircles(reports) {
     id: `heat-${members[0].id}`,
     lat: members.reduce((sum, r) => sum + r.latitude, 0) / members.length,
     lng: members.reduce((sum, r) => sum + r.longitude, 0) / members.length,
-    radius: Math.max(250, meters * 0.9),
+    // Never a blob: the density cell draws at a readable city-block radius.
+    radius: Math.min(500, Math.max(180, meters * 0.5)),
     weight: members.length,
   }))
 }
@@ -180,6 +259,23 @@ function useIsCompact() {
   return compact
 }
 
+// Small maps (under 400px tall or under 600px wide) get the compact pin scale, on
+// top of the phone-width check above. Measured from the live container so the
+// dashboard mini map counts even on a wide desktop viewport.
+function useSmallMap(map) {
+  const [small, setSmall] = useState(false)
+  useEffect(() => {
+    const el = map?.getContainer()
+    if (!el) return
+    const check = () => setSmall(el.clientHeight < 400 || el.clientWidth < 600)
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [map])
+  return small
+}
+
 function PickCapture({ onPick }) {
   useMapEvents({
     click(e) {
@@ -201,7 +297,7 @@ function FitToReports({ points, enabled }) {
       map.setView(points[0], 15)
       return
     }
-    map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 16 })
+    map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 })
   }, [map, points, enabled])
   return null
 }
@@ -300,7 +396,7 @@ function SpotMarker({ spot, children }) {
     <Marker
       ref={markerRef}
       position={[spot.lat, spot.lng]}
-      icon={pinIcon({ size: 34, fill: '#ff6b5a', border: '#0b4a6f', pulse: true }, 0)}
+      icon={spotPinIcon()}
     >
       <Popup maxWidth={260} minWidth={200}>{children}</Popup>
     </Marker>
@@ -313,19 +409,19 @@ function ZonePopup({ zone, onViewReports }) {
   return (
     <div className="w-[15rem] max-w-[78vw]">
       <p className="flex items-start gap-2 text-sm font-bold leading-snug text-ink">
-        <Radar className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <Radar className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
         <span className="min-w-0 break-words">{zone.label}</span>
       </p>
-      <p className="mt-1 text-xs text-ink/60">{t('{n} reports in this zone', { n: zone.count })}</p>
+      <p className="mt-1 text-xs text-muted">{t('{n} reports in this zone', { n: zone.count })}</p>
 
       <ul className="mt-2.5 space-y-1">
         {zone.categories.map(({ category, count }) => {
           const Icon = CATEGORY_ICONS[category] ?? MapPin
           return (
-            <li key={category} className="flex items-center gap-2 text-xs text-ink/75">
-              <Icon className="h-3.5 w-3.5 shrink-0 text-ink/55" strokeWidth={2.2} aria-hidden="true" />
+            <li key={category} className="flex items-center gap-2 text-xs text-text">
+              <Icon className="h-3.5 w-3.5 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{categoryLabel(category, lang)}</span>
-              <span className="font-semibold text-ink/55">{count}</span>
+              <span className="font-semibold text-muted">{count}</span>
             </li>
           )
         })}
@@ -335,7 +431,7 @@ function ZonePopup({ zone, onViewReports }) {
         {SEVERITY_ORDER.filter((key) => zone.severities[key] > 0).map((key) => (
           <span
             key={key}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-semibold text-ink/75"
+            className="inline-flex items-center gap-1.5 rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-semibold text-text"
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
@@ -377,11 +473,11 @@ function ZonePopup({ zone, onViewReports }) {
 
 /**
  * One circle per problem-prone zone, colour-coded by severity tier (coral when
- * the zone holds a high/critical report, navy otherwise) with a slow pulse
- * ring, a pill label lifted above the zone's north edge and clamped inside the
- * map, and a popup. Every zone gets its own circle, so several show at once.
- * The member pins stay on top of the circle, their tips on their own
- * coordinates.
+ * the zone holds a high/critical report, navy otherwise) with a pill label
+ * lifted above the zone's north edge and clamped inside the map, and a popup.
+ * Every zone gets its own single circle, so several show at once; the radius is
+ * in metres and never exceeds the zone join radius. The member pins stay on top
+ * of the circle, their tips on their own coordinates.
  */
 function ZoneLayer({ zones, selectedZoneId, onViewReports }) {
   const map = useMap()
@@ -426,27 +522,18 @@ function ZoneLayer({ zones, selectedZoneId, onViewReports }) {
       <Fragment key={zone.id}>
         <Circle
           center={center}
-          radius={zone.drawRadius}
+          radius={Math.min(zone.drawRadius, ZONE_RADIUS_M)}
           pathOptions={{
             color,
-            weight: 2,
+            weight: strong ? 3 : 2,
             fillColor: color,
-            fillOpacity: strong ? 0.28 : 0.18,
+            fillOpacity: 0.18,
           }}
         >
           <Popup maxWidth={280} minWidth={240}>
             <ZonePopup zone={zone} onViewReports={onViewReports} />
           </Popup>
         </Circle>
-        <Circle
-          center={center}
-          radius={zone.drawRadius}
-          interactive={false}
-          /* react-leaflet drops pathOptions.className, so the class goes in as a
-             construction option for the SVG renderer to apply. */
-          className="sos-zone-pulse"
-          pathOptions={{ color, weight: 2, fill: false }}
-        />
         {showLabels ? (
           <Marker
             position={[zone.center.lat + zone.drawRadius / METERS_PER_DEG_LAT, zone.center.lng]}
@@ -489,7 +576,7 @@ function ReportPopup({ report, currentUserId, onVerify, isVerifying, canVerify =
           className="mb-2.5 h-28 w-full rounded-lg object-cover"
         />
       ) : (
-        <div className="mb-2.5 flex h-16 w-full items-center justify-center rounded-lg bg-ink/5 text-xs font-medium text-ink/45">
+        <div className="mb-2.5 flex h-16 w-full items-center justify-center rounded-lg bg-ink/5 text-xs font-medium text-muted">
           {t('No photo attached')}
         </div>
       )}
@@ -500,7 +587,7 @@ function ReportPopup({ report, currentUserId, onVerify, isVerifying, canVerify =
       </div>
 
       <p className="mt-2 break-words text-sm font-bold leading-snug text-ink">{report.title}</p>
-      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink/60">
+      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
         <span className="inline-flex rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-medium text-ink">
           {categoryLabel(report.category, lang)}
         </span>
@@ -508,19 +595,19 @@ function ReportPopup({ report, currentUserId, onVerify, isVerifying, canVerify =
           <span className="truncate">{localize(report, 'locationName')}</span>
         ) : null}
       </p>
-      <p className="mt-1 text-xs text-ink/55">
+      <p className="mt-1 text-xs text-muted">
         {t(report.verifications === 1 ? '{n} verification' : '{n} verifications', {
           n: report.verifications,
         })}{' '}
         · {timeAgo(report.createdAt, lang)}
       </p>
-      <p className="text-xs text-ink/55">{t('Reported by {name}', { name: report.reporterName })}</p>
+      <p className="text-xs text-muted">{t('Reported by {name}', { name: report.reporterName })}</p>
 
       <div className="mt-2.5 flex items-center justify-between gap-2">
         {isOwner ? (
-          <span className="text-xs font-semibold text-ink/55">{t('You reported this')}</span>
+          <span className="text-xs font-semibold text-muted">{t('You reported this')}</span>
         ) : !canVerify ? (
-          <button type="button" disabled title={t("Admins can't verify")} className="text-xs font-semibold text-ink/50" >
+          <button type="button" disabled title={t("Admins can't verify")} className="text-xs font-semibold text-muted" >
             {t("Admins can't verify")}
           </button>
         ) : onVerify ? (
@@ -559,7 +646,7 @@ function EventPopup({ group, currentUserId, joining, onJoin, onLeave, canJoin = 
     <div className="w-[15rem] max-w-[78vw]">
       <div className="flex items-center gap-2">
         <meta.Icon className="h-6 w-6 shrink-0" />
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-ink/50">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
           {t(meta.label)}
         </span>
       </div>
@@ -567,35 +654,35 @@ function EventPopup({ group, currentUserId, joining, onJoin, onLeave, canJoin = 
       <p className="mt-1.5 break-words text-sm font-bold leading-snug text-ink">
         {localize(event, 'title')}
       </p>
-      <p className="mt-1 text-xs text-ink/60">
+      <p className="mt-1 text-xs text-muted">
         {formatEventDate(event.eventDate, lang)} · {formatEventTimeRange(event)}
       </p>
-      <p className="mt-0.5 break-words text-xs text-ink/60">
+      <p className="mt-0.5 break-words text-xs text-muted">
         {localize(event, 'address') || t('Location on the map')}
         {event.ward ? ` · ${event.ward}` : ''}
       </p>
-      <p className="mt-1 text-xs font-semibold text-ink/70">
+      <p className="mt-1 text-xs font-semibold text-text">
         {t('{n} people going', { n: event.goingCount })}
       </p>
       {group.count > 1 ? (
-        <p className="mt-0.5 text-xs text-ink/55">{t('{n} events at this spot', { n: group.count })}</p>
+        <p className="mt-0.5 text-xs text-muted">{t('{n} events at this spot', { n: group.count })}</p>
       ) : null}
 
       <div className="mt-2.5 flex items-center justify-between gap-2">
         {event.isOrganiser ? (
-          <span className="text-xs font-semibold text-ink/55">{t('You are organising')}</span>
+          <span className="text-xs font-semibold text-muted">{t('You are organising')}</span>
         ) : !canJoin ? (
-          <button type="button" disabled title={t("Admins can't join")} className="text-xs font-semibold text-ink/50">
+          <button type="button" disabled title={t("Admins can't join")} className="text-xs font-semibold text-muted">
             {t("Admins can't join")}
           </button>
         ) : phase === 'ended' ? (
-          <span className="text-xs font-semibold text-ink/55">{t('Ended')}</span>
+          <span className="text-xs font-semibold text-muted">{t('Ended')}</span>
         ) : !currentUserId ? (
           <Link href="/login" className="link-underline text-xs font-semibold text-ink">
             {t('Sign in to join')}
           </Link>
         ) : full && !event.joined ? (
-          <span className="text-xs font-semibold text-ink/55">{t('Event full')}</span>
+          <span className="text-xs font-semibold text-muted">{t('Event full')}</span>
         ) : (
           <button
             type="button"
@@ -616,9 +703,9 @@ function EventPopup({ group, currentUserId, joining, onJoin, onLeave, canJoin = 
 }
 
 /**
- * Event pins and their zones. Approved upcoming and today events each get a
- * dashed navy circle at the event's own radius (default 150 m); today's circle
- * breathes gently. Past events keep their pin but lose the circle.
+ * Event pins and their areas. Approved upcoming and today events each get one
+ * dashed navy circle at the event's own radius (50–500 m). Past events keep
+ * their pin but lose the circle.
  *
  * `autoOpenEventId` opens that event's popup as if it had been clicked — used
  * when the category filter picks out a matching event.
@@ -670,31 +757,21 @@ function EventLayer({
     <>
       {active.map((event) => {
         const center = [event.latitude, event.longitude]
-        const radius = event.radiusM || 150
-        const today = eventPhase(event) === 'today'
+        // Event areas stay within 50–500 m so a bad radiusM can never draw a blob.
+        const radius = Math.min(500, Math.max(50, event.radiusM || 150))
         return (
-          <Fragment key={`zone-${event.id}`}>
-            <Circle
-              center={center}
-              radius={radius}
-              pathOptions={{
-                color: '#0b4a6f',
-                weight: 2,
-                dashArray: '6 6',
-                fillColor: '#0b4a6f',
-                fillOpacity: 0.08,
-              }}
-            />
-            {today ? (
-              <Circle
-                center={center}
-                radius={radius}
-                interactive={false}
-                className="event-zone-pulse"
-                pathOptions={{ color: '#0b4a6f', weight: 2, fill: false }}
-              />
-            ) : null}
-          </Fragment>
+          <Circle
+            key={`zone-${event.id}`}
+            center={center}
+            radius={radius}
+            pathOptions={{
+              color: '#1C4E8F',
+              weight: 2,
+              dashArray: '6 6',
+              fillColor: '#1C4E8F',
+              fillOpacity: 0.08,
+            }}
+          />
         )
       })}
 
@@ -738,22 +815,32 @@ function SafeMap({ className, zoom, children, onReady }) {
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
-    const map = new L.Map(host, { scrollWheelZoom: false })
+    const map = new L.Map(host, {
+      scrollWheelZoom: false,
+      // The app draws its own control column (zoom, locate, fit, fullscreen,
+      // attribution) so Leaflet adds none.
+      zoomControl: false,
+      attributionControl: false,
+    })
     map.setView([ITAHARI_CENTER.lat, ITAHARI_CENTER.lng], zoom)
     setContext(createLeafletContext(map))
     onReady?.(map)
 
-    // Leaflet caches its pixel size; tell it when the container changes, and on
-    // an orientation change the container size changes with it.
-    const observer = new ResizeObserver(() => map.invalidateSize())
+    // Leaflet caches its pixel size; tell it on mount, when the container
+    // changes and on an orientation change (the container resizes with it).
+    const refresh = () => map.invalidateSize()
+    const raf = requestAnimationFrame(refresh)
+    const observer = new ResizeObserver(refresh)
     observer.observe(host)
-    const onOrient = () => map.invalidateSize()
-    window.addEventListener('orientationchange', onOrient)
+    window.addEventListener('orientationchange', refresh)
+    window.addEventListener('resize', refresh)
 
     return () => {
       // Drop children first so they never re-attach to the removed map on reactivation.
+      cancelAnimationFrame(raf)
       observer.disconnect()
-      window.removeEventListener('orientationchange', onOrient)
+      window.removeEventListener('orientationchange', refresh)
+      window.removeEventListener('resize', refresh)
       setContext(null)
       map.remove()
       onReady?.(null)
@@ -820,15 +907,20 @@ export default function ItahariMap({
   onBoundsChange = null,
   embedded = false,
 }) {
-  const compact = useIsCompact()
+  const phone = useIsCompact()
   const { t, lang } = useLanguage()
   const [mapInstance, setMapInstance] = useState(null)
   const [zoomLevel, setZoomLevel] = useState(zoom)
   const [reportSpot, setReportSpot] = useState(null)
   const [locateNote, setLocateNote] = useState('')
+  const [attributionOpen, setAttributionOpen] = useState(false)
   const accuracyRef = useRef(null)
   const handleReady = useCallback((map) => setMapInstance(map), [])
   const handleZoom = useCallback((z) => setZoomLevel(z), [])
+  // A phone-width viewport, or a map box narrower than 600px / shorter than
+  // 400px, gets the compact pin and badge scale.
+  const smallMap = useSmallMap(mapInstance)
+  const compact = phone || smallMap
 
   const located = useMemo(() => {
     const withCoords = reports.filter(hasCoords)
@@ -855,7 +947,7 @@ export default function ItahariMap({
   const fitAll = useCallback(() => {
     if (!mapInstance || points.length === 0) return
     if (points.length === 1) mapInstance.setView(points[0], 15)
-    else mapInstance.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 16 })
+    else mapInstance.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: 16 })
   }, [mapInstance, points])
 
   const locate = useCallback(() => {
@@ -873,9 +965,9 @@ export default function ItahariMap({
         accuracyRef.current?.remove()
         accuracyRef.current = L.circle([latitude, longitude], {
           radius: accuracy,
-          color: '#0b4a6f',
+          color: '#1C4E8F',
           weight: 1,
-          fillColor: '#0b4a6f',
+          fillColor: '#1C4E8F',
           fillOpacity: 0.1,
         }).addTo(mapInstance)
       },
@@ -906,10 +998,10 @@ export default function ItahariMap({
     [mapInstance]
   )
 
-  // A metre scale bar, added to the live map instance.
+  // A metre scale bar, bottom-left, added to the live map instance.
   useEffect(() => {
     if (!mapInstance) return
-    const scale = L.control.scale({ imperial: false, position: 'bottomright' })
+    const scale = L.control.scale({ imperial: false, position: 'bottomleft' })
     scale.addTo(mapInstance)
     return () => scale.remove()
   }, [mapInstance])
@@ -918,70 +1010,88 @@ export default function ItahariMap({
   // changes, so selecting a pin never replays the drop-in animation.
   const icons = useMemo(() => {
     const map = new Map()
-    const scale = compact ? 0.82 : 1
     located.forEach((report, index) => {
       const config = SEVERITY_CONFIG[report.severity] ?? SEVERITY_CONFIG.medium
-      map.set(report.id, pinIcon({ ...config.pin, size: Math.round(config.pin.size * scale) }, index, report.id))
+      const { w, h } = pinSize(config, compact)
+      map.set(
+        report.id,
+        pinIcon(
+          {
+            w,
+            h,
+            pulse: config.pin.pulse,
+            tier: HIGH_TIER.has(report.severity) ? 'high' : 'moderate',
+          },
+          index,
+          report.id
+        )
+      )
     })
     return map
   }, [located, compact])
 
   const legend = (
     <>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink/50">
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
         {t('Severity')}
       </p>
       <ul className="space-y-1">
         {Object.entries(SEVERITY_CONFIG).map(([key, config]) => (
-          <li key={key} className="flex items-center gap-2 text-xs text-ink/70">
+          <li key={key} className="flex items-center gap-2 text-xs text-text">
             <span
               className="h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: config.pin.fill }}
+              style={{ backgroundColor: HIGH_TIER.has(key) ? '#C0392B' : '#1C4E8F' }}
               aria-hidden="true"
             />
             {severityLabel(key, lang)}
           </li>
         ))}
       </ul>
-      <p className="mb-1.5 mt-2 border-t border-ink/10 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink/50">
+      <p className="mb-1.5 mt-2 border-t border-border pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
         {t('Zones')}
       </p>
       <ul className="space-y-1">
-        <li className="flex items-center gap-2 text-xs text-ink/70">
+        <li className="flex items-center gap-2 text-xs text-text">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
           {t('High-severity zone ({n}+ reports within {r}, a high or critical one among them)', {
             n: ZONE_MIN_REPORTS,
             r: formatZoneRadius(zoneRadius),
           })}
         </li>
-        <li className="flex items-center gap-2 text-xs text-ink/70">
+        <li className="flex items-center gap-2 text-xs text-text">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-ink" aria-hidden="true" />
           {t('Other zone ({n}+ reports within {r})', {
             n: ZONE_MIN_REPORTS,
             r: formatZoneRadius(zoneRadius),
           })}
         </li>
-        <li className="flex items-center gap-2 text-xs text-ink/70">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
-          <img src={REPORT_ICON_URL} alt="" className="h-4 w-4 shrink-0" />
+        <li className="flex items-center gap-2 text-xs text-text">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local pin artwork */}
+          <img src={REPORT_PIN} width="11" height="15" alt="" className="shrink-0" />
           {t('Single report')}
         </li>
       </ul>
 
       {events.length > 0 ? (
         <>
-          <p className="mb-1.5 mt-2 border-t border-ink/10 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink/50">
+          <p className="mb-1.5 mt-2 border-t border-border pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
             {t('Events')}
           </p>
           <ul className="space-y-1">
-            {EVENT_TYPES.map(({ key, label }) => (
-              <li key={key} className="flex items-center gap-2 text-xs text-ink/70">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG */}
-                <img src={EVENT_ICON_URL[key] ?? EVENT_ICON_FALLBACK} alt="" className="h-4 w-4 shrink-0" />
+            {EVENT_TYPES.map(({ key, label, Icon }) => (
+              <li key={key} className="flex items-center gap-2 text-xs text-text">
+                {EVENT_PIN_SRC[key] ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local pin artwork */}
+                    <img src={EVENT_PIN_SRC[key]} width="14" height="16" alt="" className="shrink-0" />
+                  </>
+                ) : (
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
                 {t(label)}
               </li>
             ))}
-            <li className="flex items-center gap-2 text-xs text-ink/70">
+            <li className="flex items-center gap-2 text-xs text-text">
               <span
                 className="h-3 w-4 shrink-0 rounded-full border-2 border-dashed border-ink"
                 aria-hidden="true"
@@ -996,7 +1106,7 @@ export default function ItahariMap({
 
   return (
     <div
-      className={`relative z-0 w-full overflow-hidden rounded-2xl ring-1 ring-ink/10 ${className}`}
+      className={`relative z-0 w-full overflow-hidden rounded-[14px] ring-1 ring-border ${className}`}
       style={{ height }}
     >
       <SafeMap className="h-full w-full" zoom={zoom} onReady={handleReady}>
@@ -1014,9 +1124,9 @@ export default function ItahariMap({
             radius={cell.radius}
             interactive={false}
             pathOptions={{
-              color: '#ff6b5a',
+              color: '#1C4E8F',
               weight: 0,
-              fillColor: '#ff6b5a',
+              fillColor: '#1C4E8F',
               fillOpacity: Math.min(0.5, 0.12 + cell.weight * 0.06),
             }}
           />
@@ -1088,7 +1198,7 @@ export default function ItahariMap({
         {picked ? (
           <Marker
             position={[picked.lat, picked.lng]}
-            icon={pinIcon({ size: 34, fill: '#ff6b5a', border: '#0b4a6f', pulse: true }, 0)}
+            icon={spotPinIcon()}
           />
         ) : null}
 
@@ -1096,7 +1206,7 @@ export default function ItahariMap({
           <SpotMarker spot={reportSpot}>
             <div>
               <p className="text-sm font-semibold text-ink">{t('Report a problem here?')}</p>
-              <p className="mt-1 text-xs text-ink/60">
+              <p className="mt-1 text-xs text-muted">
                 {t('The new report will start on the point you clicked.')}
               </p>
               <Link
@@ -1119,36 +1229,68 @@ export default function ItahariMap({
         {canReport && !onPick ? <ReportSpotCatcher enabled onSpot={setReportSpot} /> : null}
       </SafeMap>
 
-      {/* Controls: locate, fit all, fullscreen. Palette-styled 44px buttons. */}
+      {/* One palette control column: zoom, locate, fit, fullscreen. On a short
+          map the buttons and gaps shrink so the column never overflows. */}
       {mapInstance ? (
-        <div className="absolute right-3 top-3 z-[402] flex flex-col gap-2">
-          <button type="button" onClick={locate} title={t('Locate me')} aria-label={t('Locate me')} className="sos-map-btn">
+        <div className={`absolute right-3 top-3 z-[402] flex flex-col ${compact ? 'gap-1' : 'gap-2'}`}>
+          <button type="button" onClick={() => mapInstance.zoomIn()} title={t('Zoom in')} aria-label={t('Zoom in')} className={`sos-map-btn${compact ? ' sos-map-btn-sm' : ''}`}>
+            <ZoomIn className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => mapInstance.zoomOut()} title={t('Zoom out')} aria-label={t('Zoom out')} className={`sos-map-btn${compact ? ' sos-map-btn-sm' : ''}`}>
+            <ZoomOut className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={locate} title={t('Locate me')} aria-label={t('Locate me')} className={`sos-map-btn${compact ? ' sos-map-btn-sm' : ''}`}>
             <Crosshair className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
-          <button type="button" onClick={fitAll} title={t('Fit all')} aria-label={t('Fit all')} className="sos-map-btn">
+          <button type="button" onClick={fitAll} title={t('Fit all')} aria-label={t('Fit all')} className={`sos-map-btn${compact ? ' sos-map-btn-sm' : ''}`}>
             <Maximize className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
-          <button type="button" onClick={toggleFullscreen} title={t('Fullscreen')} aria-label={t('Fullscreen')} className="sos-map-btn">
+          <button type="button" onClick={toggleFullscreen} title={t('Fullscreen')} aria-label={t('Fullscreen')} className={`sos-map-btn${compact ? ' sos-map-btn-sm' : ''}`}>
             <Expand className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       ) : null}
 
+      {/* Attribution collapsed to one small info button, bottom-right. */}
+      {mapInstance ? (
+        <button
+          type="button"
+          onClick={() => setAttributionOpen((open) => !open)}
+          aria-pressed={attributionOpen}
+          title={t('Map data')}
+          aria-label={t('Map data')}
+          className={`sos-map-btn absolute bottom-3 right-3 z-[402]${compact ? ' sos-map-btn-sm' : ''}`}
+        >
+          <Info className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      ) : null}
+
+      {attributionOpen ? (
+        <p
+          className="absolute bottom-14 right-3 z-[401] max-w-[min(22rem,calc(100%-1.5rem))] rounded-lg bg-white/95 px-3 py-2 text-[10px] leading-snug text-text shadow ring-1 ring-border"
+          dangerouslySetInnerHTML={{
+            __html: (BASE_MAPS[baseMap] ?? BASE_MAPS.streets).attribution,
+          }}
+        />
+      ) : null}
+
       {locateNote ? (
-        <p className="absolute left-3 top-3 z-[402] max-w-[calc(100%-1.5rem)] rounded-lg bg-white/95 px-3 py-1.5 text-xs font-medium text-ink shadow ring-1 ring-ink/10">
+        <p className="absolute left-3 top-3 z-[402] max-w-[calc(100%-1.5rem)] rounded-lg bg-white/95 px-3 py-1.5 text-xs font-medium text-ink shadow ring-1 ring-border">
           {locateNote}
         </p>
       ) : null}
 
       {embedded && compact ? (
-        <p className="pointer-events-none absolute left-1/2 top-2 z-[402] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-ink/70 shadow ring-1 ring-ink/10">
+        <p className="pointer-events-none absolute left-1/2 top-2 z-[402] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-text shadow ring-1 ring-border">
           {t('Use two fingers to move the map')}
         </p>
       ) : null}
 
-      {located.length === 0 ? (
+      {/* Empty state only when there is genuinely nothing to show (and never over
+          a picker map, where an empty report list is expected). */}
+      {!onPick && located.length === 0 && !events.some(hasCoords) ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/70">
-          <p className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-ink/70 shadow-sm ring-1 ring-ink/10">
+          <p className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-text shadow-sm ring-1 ring-border">
             {t('No reports with a map location yet.')}
           </p>
         </div>
@@ -1158,8 +1300,8 @@ export default function ItahariMap({
         /* One collapsible legend at every size. Leaflet's map pane sits at the
            same z-index as an open panel, so an always-open legend would paint
            over every popup; capped so it can never leave the map either. */
-        <details className="absolute bottom-3 left-3 z-[400] max-w-[min(20rem,calc(100%-1.5rem))] rounded-xl bg-white/95 px-3 py-2 shadow-md ring-1 ring-ink/10">
-          <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-wide text-ink/60">
+        <details className="absolute bottom-10 left-3 z-[400] max-w-[min(20rem,calc(100%-1.5rem))] rounded-xl bg-white/95 px-3 py-2 shadow-md ring-1 ring-border">
+          <summary className="cursor-pointer list-none text-[11px] font-semibold uppercase tracking-wide text-muted">
             {t('Legend')}
           </summary>
           <div className="mt-1.5 max-h-[min(18rem,50dvh)] overflow-y-auto">{legend}</div>

@@ -32,7 +32,7 @@ reports, and follow every problem from *pending* to *resolved* on a live map.
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, e.g. `https://<ref>.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable/anon key |
-   | `NEXT_PUBLIC_EVENTS_BACKEND` | `local` (default) or `supabase` once the events SQL has been applied |
+   | `NEXT_PUBLIC_EVENTS_BACKEND` | `supabase` (default) once the events SQL in `supabase/migrations/*_events*.sql` has been applied; set `local` for an offline demo |
 
    Only ever use the publishable/anon key in this app. The service-role key must
    never be present in the client bundle. `.env*` is git-ignored (only

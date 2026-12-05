@@ -2,9 +2,9 @@ import { AlertCircle } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageContext'
 
 export const inputClass =
-  'field w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-ink/40 focus:outline-none focus:ring-2'
-export const inputIdle = 'border-ink/15 focus:border-accent focus:ring-accent/30'
-export const inputInvalid = 'border-accent focus:border-accent focus:ring-accent/30'
+  'field w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-muted focus:outline-none focus:ring-2'
+export const inputIdle = 'border-border focus:border-accent focus:ring-accent/30'
+export const inputInvalid = 'border-danger focus:border-danger focus:ring-danger/30'
 
 export function inputStateClass(hasError) {
   return hasError ? inputInvalid : inputIdle
@@ -24,22 +24,22 @@ export function Field({ id, label, required = false, optional = false, error, hi
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
         {required ? (
-          <span className="ml-1 text-accent" aria-hidden="true">
+          <span className="ml-1 text-primary" aria-hidden="true">
             *
           </span>
         ) : null}
         {optional ? (
-          <span className="ml-1.5 text-xs font-normal text-ink/45">{t('optional')}</span>
+          <span className="ml-1.5 text-xs font-normal text-muted">{t('optional')}</span>
         ) : null}
       </label>
       {children}
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-xs text-ink/50">
+        <p id={`${id}-hint`} className="mt-1.5 text-xs text-muted">
           {hint}
         </p>
       ) : null}

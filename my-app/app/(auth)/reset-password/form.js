@@ -59,7 +59,7 @@ export default function ResetPasswordForm() {
     return (
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Reset link expired')}</h1>
-        <p className="mt-1.5 text-sm text-ink/60">
+        <p className="mt-1.5 text-sm text-muted">
           {t('This password reset link is no longer valid. Request a new one to continue.')}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -84,8 +84,8 @@ export default function ResetPasswordForm() {
     return (
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Password updated')}</h1>
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-ink/20 bg-ink/5 p-3.5 text-sm text-ink">
-          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-ink/5 p-3.5 text-sm text-ink">
+          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t('Your password has been changed. You can now use it to sign in.')}
         </div>
         <Link
@@ -101,13 +101,13 @@ export default function ResetPasswordForm() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Set a new password')}</h1>
-      <p className="mt-1.5 text-sm text-ink/60">
+      <p className="mt-1.5 text-sm text-muted">
         {t("Choose a new password for your account. You'll stay signed in.")}
       </p>
 
       {serverError ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-3.5 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(serverError)}
         </div>
       ) : null}

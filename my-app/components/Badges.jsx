@@ -22,8 +22,8 @@ export function SeverityBadge({ severity, className = '' }) {
   )
 }
 
-// Event review status. Palette only: surface/ink for pending, coral border for
-// changes requested, filled navy for approved, plain navy border for the rest.
+// Event review status. One outline chip per state; colours come from
+// eventStatusMeta (lib/events.js).
 export function EventStatusBadge({ status, className = '' }) {
   const { t } = useLanguage()
   const cfg = eventStatusMeta(status)
@@ -34,10 +34,10 @@ export function EventStatusBadge({ status, className = '' }) {
 export function EventPhaseBadge({ phase, className = '' }) {
   const { t } = useLanguage()
   const config = {
-    upcoming: { label: 'Upcoming', style: 'bg-surface text-ink border-ink/20' },
-    today: { label: 'Today', style: 'bg-accent text-white border-accent' },
-    ended: { label: 'Ended', style: 'bg-ink/5 text-ink/60 border-ink/15' },
-  }[phase] ?? { label: 'Upcoming', style: 'bg-surface text-ink border-ink/20' }
+    upcoming: { label: 'Upcoming', style: 'bg-white text-info border-info/50' },
+    today: { label: 'Today', style: 'bg-accent text-on-accent border-accent' },
+    ended: { label: 'Ended', style: 'bg-white text-muted border-border' },
+  }[phase] ?? { label: 'Upcoming', style: 'bg-white text-info border-info/50' }
   return <span className={`${BADGE} ${config.style} ${className}`}>{t(config.label)}</span>
 }
 
@@ -46,7 +46,7 @@ export function SampleBadge({ className = '' }) {
   const { t } = useLanguage()
   return (
     <span
-      className={`${BADGE} bg-surface text-ink border-ink/20 ${className}`}
+      className={`${BADGE} bg-white text-muted border-border ${className}`}
       title={t('Example data')}
     >
       {t('Sample')}

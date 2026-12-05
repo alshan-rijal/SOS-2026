@@ -107,7 +107,7 @@ export default function AdminShell({ children }) {
         supabase.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'reported'),
         supabase.from('reports').select('id', { count: 'exact', head: true }).eq('is_confidential', true),
         EVENTS_BACKEND === 'supabase'
-          ? supabase.from('events').select('id', { count: 'exact', head: true }).eq('status', 'pending_review')
+          ? supabase.from('events').select('id', { count: 'exact', head: true }).eq('status', 'pending')
           : Promise.resolve({ count: null }),
       ])
       if (!active) return
@@ -169,7 +169,7 @@ export default function AdminShell({ children }) {
           type="button"
           onClick={() => setDrawerOpen(false)}
           aria-label={t('Close menu')}
-          className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink/60 hover:bg-ink/5 min-[900px]:hidden"
+          className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 min-[900px]:hidden"
         >
           <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </button>
@@ -187,13 +187,13 @@ export default function AdminShell({ children }) {
               aria-current={active ? 'page' : undefined}
               title={t(item.label)}
               className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors duration-150 ${
-                active ? 'bg-surface text-ink' : 'text-ink/70 hover:bg-ink/5 hover:text-ink'
+                active ? 'bg-surface text-ink' : 'text-text hover:bg-ink/5 hover:text-ink'
               }`}
             >
               <Icon className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
               <span className="truncate max-[1100px]:hidden">{t(item.label)}</span>
               {count ? (
-                <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-white max-[1100px]:hidden">
+                <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent max-[1100px]:hidden">
                   {count > 99 ? '99+' : count}
                 </span>
               ) : null}
@@ -202,11 +202,11 @@ export default function AdminShell({ children }) {
         })}
       </nav>
 
-      <div className="space-y-1 border-t border-ink/10 pt-2">
+      <div className="space-y-1 border-t border-border pt-2">
         <Link
           href="/"
           title={t('Back to site')}
-          className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-ink/70 transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
+          className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-text transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
         >
           <ArrowUpRight className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span className="max-[1100px]:hidden">{t('Back to site')}</span>
@@ -223,7 +223,7 @@ export default function AdminShell({ children }) {
       {/* Fixed sidebar: 240px, icons-only at <=1100px, off-canvas drawer <=900px. */}
       <aside
         aria-label={t('Admin panel')}
-        className={`fixed inset-y-0 left-0 z-40 w-[240px] border-r border-ink/12 bg-white transition-transform duration-200 max-[1100px]:w-[110px] max-[900px]:w-[264px] ${
+        className={`fixed inset-y-0 left-0 z-40 w-[240px] border-r border-border bg-white transition-transform duration-200 max-[1100px]:w-[110px] max-[900px]:w-[264px] ${
           drawerOpen ? 'translate-x-0' : 'max-[900px]:-translate-x-full'
         }`}
       >
@@ -239,13 +239,13 @@ export default function AdminShell({ children }) {
       ) : null}
 
       <div className="pl-[240px] max-[1100px]:pl-[110px] max-[900px]:pl-0">
-        <header className="sticky top-0 z-20 border-b border-ink/12 bg-white/95 backdrop-blur">
-          <div className="flex h-16 items-center gap-2 px-[clamp(16px,2vw,24px)]">
+        <header className="sticky top-0 z-20 border-b border-border bg-white/95 backdrop-blur">
+          <div className="app-container flex h-16 items-center gap-2">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('Open menu')}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink/70 hover:bg-ink/5 min-[900px]:hidden"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text hover:bg-ink/5 min-[900px]:hidden"
             >
               <Menu className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
             </button>
@@ -253,14 +253,14 @@ export default function AdminShell({ children }) {
             <h1 className="truncate text-lg font-bold tracking-tight text-ink">{t(title)}</h1>
 
             <form onSubmit={submitSearch} role="search" className="relative ml-auto w-full max-w-[320px] max-[760px]:hidden">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('Search title, place or report id…')}
                 aria-label={t('Search')}
-                className="h-10 w-full rounded-xl border border-ink/15 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-ink/40 focus:border-accent focus:outline-none"
+                className="h-10 w-full rounded-xl border border-border bg-white pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
               />
             </form>
 
@@ -294,26 +294,26 @@ export default function AdminShell({ children }) {
                   <div
                     role="menu"
                     aria-label={t('Account')}
-                    className="absolute right-0 top-[calc(100%+8px)] z-30 w-[260px] overflow-hidden rounded-[14px] border border-ink/12 bg-white p-2 shadow-[0_16px_40px_rgba(11,74,111,0.18)]"
+                    className="absolute right-0 top-[calc(100%+8px)] z-30 w-[260px] overflow-hidden rounded-[14px] border border-border bg-white p-2 shadow-[0_16px_40px_rgba(28,78,143,0.18)]"
                   >
                     <div className="px-2 py-2">
                       <p className="truncate text-sm font-bold text-ink">{profile.name || t('Admin')}</p>
-                      {profile.email ? <p className="truncate text-xs text-ink/60">{profile.email}</p> : null}
+                      {profile.email ? <p className="truncate text-xs text-muted">{profile.email}</p> : null}
                     </div>
-                    <div className="my-1 border-t border-ink/10" />
-                    <Link href="/" role="menuitem" className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-ink/80 hover:bg-ink/5 hover:text-ink">
-                      <ArrowUpRight className="h-4 w-4 text-ink/55" strokeWidth={2} aria-hidden="true" />
+                    <div className="my-1 border-t border-border" />
+                    <Link href="/" role="menuitem" className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-text hover:bg-ink/5 hover:text-ink">
+                      <ArrowUpRight className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" />
                       {t('View public site')}
                     </Link>
-                    <Link href="/profile" role="menuitem" className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-ink/80 hover:bg-ink/5 hover:text-ink">
-                      <User className="h-4 w-4 text-ink/55" strokeWidth={2} aria-hidden="true" />
+                    <Link href="/profile" role="menuitem" className="flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-medium text-text hover:bg-ink/5 hover:text-ink">
+                      <User className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" />
                       {t('Profile')}
                     </Link>
                     <button
                       type="button"
                       role="menuitem"
                       onClick={handleLogout}
-                      className="flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-sm font-semibold text-accent hover:bg-accent/10"
+                      className="flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-sm font-semibold text-primary hover:bg-soft"
                     >
                       <LogOut className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                       {t('Log out')}
@@ -325,9 +325,7 @@ export default function AdminShell({ children }) {
           </div>
         </header>
 
-        <main className="px-[clamp(16px,2vw,24px)] py-6">
-          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
-        </main>
+        <main className="app-container py-6">{children}</main>
       </div>
     </div>
   )

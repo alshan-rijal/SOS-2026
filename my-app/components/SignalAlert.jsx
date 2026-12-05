@@ -31,16 +31,16 @@ export default function SignalAlert({ zones = [], zoneRadius = ZONE_RADIUS_M, on
           key={zone.id}
           type="button"
           onClick={() => onFocus?.({ bounds: zoneBounds(zone) })}
-          className="flex w-full items-start gap-3 rounded-xl border border-accent bg-accent/10 p-3.5 text-left transition-colors duration-150 hover:bg-accent/15"
+          className="flex w-full items-start gap-3 rounded-xl border border-pending bg-pending/10 p-3.5 text-left transition-colors duration-150 hover:bg-pending/20"
         >
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-white">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-pending text-white">
             <Radar className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-ink">
               {t('{n} reports near {label}', { n: zone.count, label: zone.label })}
             </span>
-            <span className="mt-0.5 block truncate text-xs text-ink/70">
+            <span className="mt-0.5 block truncate text-xs text-text">
               {categoryLabel(zone.categories[0]?.category, lang)}
               {zone.categories.length > 1
                 ? ` ${t('+{n} more', { n: zone.categories.length - 1 })}`

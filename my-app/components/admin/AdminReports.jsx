@@ -216,7 +216,7 @@ export default function AdminReports({ confidentialOnly = false }) {
       <Breadcrumbs items={crumbs} />
 
       {confidentialOnly ? (
-        <div className="flex items-center gap-2.5 rounded-xl border border-ink/15 bg-surface p-4 text-sm font-medium text-ink">
+        <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface p-4 text-sm font-medium text-ink">
           <Lock className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           {t('Visible only to admins and the reporter')}
         </div>
@@ -239,7 +239,7 @@ export default function AdminReports({ confidentialOnly = false }) {
                 onClick={() => replaceParams({ status: chip.key })}
                 aria-pressed={active}
                 className={`chip inline-flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold ${
-                  active ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70 hover:bg-ink/5'
+                  active ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text hover:bg-ink/5'
                 }`}
               >
                 {chip.label}
@@ -257,14 +257,14 @@ export default function AdminReports({ confidentialOnly = false }) {
       {/* Filter bar */}
       <div className="flex flex-wrap items-end gap-2">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
           <input
             type="search"
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder={t('Search title, place or report id…')}
             aria-label={t('Search')}
-            className="field h-10 w-full rounded-xl border border-ink/15 bg-white pl-9 pr-3 text-sm text-ink placeholder:text-ink/40 focus:border-accent focus:outline-none"
+            className="field h-10 w-full rounded-xl border border-border bg-white pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
         </div>
 
@@ -282,22 +282,22 @@ export default function AdminReports({ confidentialOnly = false }) {
         <Select label={t('Sort')} value={filters.sort} onChange={(v) => replaceParams({ sort: v })}
           options={[{ value: 'newest', label: t('Newest first') }, { value: 'oldest', label: t('Oldest first') }, { value: 'severity', label: t('Highest severity') }]} />
 
-        <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
           {t('From')}
           <input type="date" value={filters.from} onChange={(e) => replaceParams({ from: e.target.value })}
-            className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" />
+            className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">
+        <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
           {t('To')}
           <input type="date" value={filters.to} onChange={(e) => replaceParams({ to: e.target.value })}
-            className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" />
+            className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" />
         </label>
 
         {hasFilters ? (
           <button
             type="button"
             onClick={() => router.replace(pathname)}
-            className="btn btn-outline px-3 text-ink/70"
+            className="btn btn-outline px-3 text-text"
           >
             <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             {t('Reset')}
@@ -306,7 +306,7 @@ export default function AdminReports({ confidentialOnly = false }) {
       </div>
 
       {selected.size > 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-ink/15 bg-surface p-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-3">
           <span className="text-sm font-semibold text-ink">{t('{n} selected', { n: selected.size })}</span>
           <button
             type="button"
@@ -318,7 +318,7 @@ export default function AdminReports({ confidentialOnly = false }) {
             <ShieldCheck className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
             {t('Move to Under verification')}
           </button>
-          <button type="button" onClick={() => setSelected(new Set())} className="text-sm font-semibold text-ink/60 hover:text-ink">
+          <button type="button" onClick={() => setSelected(new Set())} className="text-sm font-semibold text-muted hover:text-ink">
             {t('Clear selection')}
           </button>
         </div>
@@ -329,10 +329,10 @@ export default function AdminReports({ confidentialOnly = false }) {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="sticky top-0 z-10 bg-surface/95 backdrop-blur">
-              <tr className="text-xs font-semibold uppercase tracking-wider text-ink/60">
+              <tr className="text-xs font-semibold uppercase tracking-wider text-muted">
                 <th className="w-10 py-3 pl-3 pr-2">
                   <input type="checkbox" checked={rows.length > 0 && selected.size === rows.length} onChange={toggleAll}
-                    aria-label={t('Select all')} className="h-4 w-4 accent-[#ff6b5a]" />
+                    aria-label={t('Select all')} className="h-4 w-4 accent-[var(--color-accent)]" />
                 </th>
                 <th className="py-3 pr-3">{t('ID')}</th>
                 <th className="py-3 pr-3">{t('Title & photo')}</th>
@@ -357,26 +357,26 @@ export default function AdminReports({ confidentialOnly = false }) {
                 ))
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-sm text-ink/55">{t('No reports match these filters.')}</td>
+                  <td colSpan={11} className="py-12 text-center text-sm text-muted">{t('No reports match these filters.')}</td>
                 </tr>
               ) : (
                 rows.map((row) => (
                   <tr key={row.id} className="row-hover align-middle">
                     <td className="py-3 pl-3 pr-2" onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggleOne(row.id)}
-                        aria-label={`${t('Select')} ${shortId(row.id)}`} className="h-4 w-4 accent-[#ff6b5a]" />
+                        aria-label={`${t('Select')} ${shortId(row.id)}`} className="h-4 w-4 accent-[var(--color-accent)]" />
                     </td>
-                    <td className="py-3 pr-3 font-mono text-xs text-ink/60">{shortId(row.id)}</td>
+                    <td className="py-3 pr-3 font-mono text-xs text-muted">{shortId(row.id)}</td>
                     <td className="min-w-[220px] py-3 pr-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-ink/10 bg-surface">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
                           {row.isConfidential ? (
-                            <Lock className="h-4 w-4 text-ink/50" strokeWidth={2} aria-hidden="true" />
+                            <Lock className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" />
                           ) : row.imageUrl ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img src={row.imageUrl} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <ImageIcon className="h-4 w-4 text-ink/30" aria-hidden="true" />
+                            <ImageIcon className="h-4 w-4 text-muted" aria-hidden="true" />
                           )}
                         </span>
                         <Link href={`/admin/reports/${row.id}`} className="min-w-0 font-semibold text-ink hover:underline">
@@ -384,15 +384,15 @@ export default function AdminReports({ confidentialOnly = false }) {
                         </Link>
                       </div>
                     </td>
-                    <td className="py-3 pr-3 text-xs text-ink/75">{categoryLabel(row.category, lang)}</td>
-                    <td className="py-3 pr-3 text-xs text-ink/60">{row.locationName || '—'}</td>
+                    <td className="py-3 pr-3 text-xs text-text">{categoryLabel(row.category, lang)}</td>
+                    <td className="py-3 pr-3 text-xs text-muted">{row.locationName || '—'}</td>
                     <td className="py-3 pr-3"><SeverityBadge severity={row.severity} /></td>
                     <td className="py-3 pr-3"><StatusBadge status={row.status} /></td>
-                    <td className="py-3 pr-3 text-xs text-ink/70" title={formatDateTime(row.createdAt, lang)}>
+                    <td className="py-3 pr-3 text-xs text-text" title={formatDateTime(row.createdAt, lang)}>
                       {timeAgo(row.createdAt, lang)}
                     </td>
-                    <td className="py-3 pr-3 text-xs font-semibold text-ink/75">{row.verifications}</td>
-                    <td className="py-3 pr-3 text-xs text-ink/70">{row.reporterName}</td>
+                    <td className="py-3 pr-3 text-xs font-semibold text-text">{row.verifications}</td>
+                    <td className="py-3 pr-3 text-xs text-text">{row.reporterName}</td>
                     <td className="py-3 pr-3 text-right">
                       <Link href={`/admin/reports/${row.id}`} className="link-underline text-xs font-semibold text-ink">
                         {t('Update status')}
@@ -412,18 +412,18 @@ export default function AdminReports({ confidentialOnly = false }) {
               <div key={index} className="p-4"><div className="skeleton h-16 w-full rounded" /></div>
             ))
           ) : rows.length === 0 ? (
-            <p className="p-6 text-center text-sm text-ink/55">{t('No reports match these filters.')}</p>
+            <p className="p-6 text-center text-sm text-muted">{t('No reports match these filters.')}</p>
           ) : (
             rows.map((row) => (
               <Link key={row.id} href={`/admin/reports/${row.id}`} className="row-hover block p-4">
                 <div className="flex items-center gap-2">
                   <StatusBadge status={row.status} />
                   <SeverityBadge severity={row.severity} />
-                  {row.isConfidential ? <Lock className="h-3.5 w-3.5 text-ink/50" aria-hidden="true" /> : null}
-                  <span className="ml-auto font-mono text-[11px] text-ink/50">{shortId(row.id)}</span>
+                  {row.isConfidential ? <Lock className="h-3.5 w-3.5 text-muted" aria-hidden="true" /> : null}
+                  <span className="ml-auto font-mono text-[11px] text-muted">{shortId(row.id)}</span>
                 </div>
                 <p className="mt-2 font-semibold text-ink">{row.title}</p>
-                <p className="mt-0.5 text-xs text-ink/60">
+                <p className="mt-0.5 text-xs text-muted">
                   {categoryLabel(row.category, lang)} · {row.locationName || '—'} · {timeAgo(row.createdAt, lang)}
                 </p>
               </Link>
@@ -432,11 +432,11 @@ export default function AdminReports({ confidentialOnly = false }) {
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 p-3">
-          <label className="flex items-center gap-2 text-xs font-semibold text-ink/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3">
+          <label className="flex items-center gap-2 text-xs font-semibold text-muted">
             {t('Rows per page')}
             <select value={filters.size} onChange={(e) => replaceParams({ size: e.target.value })}
-              className="h-9 rounded-lg border border-ink/15 bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none">
+              className="h-9 rounded-lg border border-border bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none">
               {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
             </select>
           </label>
@@ -446,7 +446,7 @@ export default function AdminReports({ confidentialOnly = false }) {
               className="btn btn-outline h-9 gap-1 px-3 text-xs disabled:opacity-40">
               <ChevronLeft className="h-4 w-4" aria-hidden="true" /> {t('Previous')}
             </button>
-            <span className="text-xs font-medium text-ink/60">{filters.page} / {totalPages}</span>
+            <span className="text-xs font-medium text-muted">{filters.page} / {totalPages}</span>
             <button type="button" disabled={filters.page >= totalPages} onClick={() => replaceParams({ page: filters.page + 1 }, { resetPage: false })}
               className="btn btn-outline h-9 gap-1 px-3 text-xs disabled:opacity-40">
               {t('Next')} <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -465,10 +465,10 @@ export default function AdminReports({ confidentialOnly = false }) {
 
 function Select({ label, value, onChange, options }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">
+    <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
       {label}
       <select value={value} onChange={(event) => onChange(event.target.value)}
-        className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
+        className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>

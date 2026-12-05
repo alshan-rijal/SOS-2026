@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { connection } from 'next/server'
 import EventForm from '@/components/EventForm'
 import AdminBlockedCard from '@/components/AdminBlockedCard'
 import { createClient } from '@/lib/supabase/server'
@@ -22,6 +23,11 @@ async function viewerIsAdmin() {
 }
 
 async function GatedEventForm() {
+  // The form reads the current date (a min date on the date input) and builds a
+  // Supabase client during render, both of which are clock-dependent. Opt this
+  // subtree into request-time rendering so nothing time-based runs at prerender.
+  // The <Suspense> fallback still streams in the static shell.
+  await connection()
   if (await viewerIsAdmin()) {
     return (
       <AdminBlockedCard message="Admin accounts can't organise events. Use a personal account to organise as a citizen." />

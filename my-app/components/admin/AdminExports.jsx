@@ -179,20 +179,19 @@ export default function AdminExports() {
 <style>
   @page { size: A4; margin: 16mm; }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, sans-serif; color: #0b4a6f; margin: 0; }
+  body { font-family: system-ui, sans-serif; color: #1C4E8F; margin: 0; }
   h1 { font-size: 20px; margin: 0; }
   h2 { font-size: 14px; margin: 18px 0 6px; }
-  header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0b4a6f; padding-bottom: 10px; }
+  header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #1C4E8F; padding-bottom: 10px; }
   header img { height: 40px; }
-  .meta { font-size: 12px; color: rgba(11,74,111,0.7); margin-top: 4px; }
+  .meta { font-size: 12px; color: rgba(28,78,143,0.7); margin-top: 4px; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  th, td { border: 1px solid rgba(11,74,111,0.2); padding: 4px 6px; text-align: left; }
-  th { background: #eaf4fb; }
+  th, td { border: 1px solid rgba(28,78,143,0.2); padding: 4px 6px; text-align: left; }
+  th { background: #EAF1FA; }
   .kpis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-  .kpi { border: 1px solid rgba(11,74,111,0.15); border-radius: 8px; padding: 8px 12px; font-size: 12px; }
+  .kpi { border: 1px solid rgba(28,78,143,0.15); border-radius: 8px; padding: 8px 12px; font-size: 12px; }
   .kpi b { display: block; font-size: 18px; }
   .page-break { page-break-before: always; }
-  .coral { color: #ff6b5a; }
 </style></head><body>
 <header>
   <img src="/business-images/logo.png" alt="" />
@@ -268,7 +267,7 @@ ${rows.map((row) => `<tr>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {RANGE_PRESETS.map((option) => (
             <button key={option.value} type="button" onClick={() => { setPreset(option.value); setCertainDays('') }} aria-pressed={preset === option.value && !certainDays}
-              className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${preset === option.value && !certainDays ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'}`}>
+              className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${preset === option.value && !certainDays ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text'}`}>
               {t(option.label)}
             </button>
           ))}
@@ -276,14 +275,14 @@ ${rows.map((row) => `<tr>
         <div className="mt-3 flex flex-wrap items-end gap-3">
           {preset === 'custom' ? (
             <>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">{t('From')}
-                <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">{t('To')}
-                <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{t('From')}
+                <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{t('To')}
+                <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
             </>
           ) : null}
-          <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">{t('Certain days')}
-            <input type="number" min="1" value={certainDays} onChange={(e) => setCertainDays(e.target.value)} placeholder={t('Number of days')} className="field h-10 w-36 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">{t('Certain days')}
+            <input type="number" min="1" value={certainDays} onChange={(e) => setCertainDays(e.target.value)} placeholder={t('Number of days')} className="field h-10 w-36 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none" /></label>
         </div>
       </section>
 
@@ -296,8 +295,8 @@ ${rows.map((row) => `<tr>
           <Filter label={t('Confidential')} value={confidential} onChange={setConfidential} options={[{ value: 'exclude', label: t('Exclude') }, { value: 'include', label: t('Include') }, { value: 'only', label: t('Only') }]} />
         </div>
         {confidential !== 'exclude' ? (
-          <p className="mt-3 flex items-center gap-2 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm font-medium text-ink">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <p className="mt-3 flex items-center gap-2 rounded-xl border border-pending/50 bg-pending/10 p-3 text-sm font-medium text-ink">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             {t('Confidential reports are included. Handle this file carefully.')}
           </p>
         ) : null}
@@ -309,20 +308,20 @@ ${rows.map((row) => `<tr>
           <div className="mt-3 h-20 skeleton rounded-xl" />
         ) : (
           <div className="mt-3 space-y-3">
-            <p className="text-sm text-ink/70">
+            <p className="text-sm text-text">
               <span className="text-2xl font-bold text-ink">{formatNumber(preview?.count ?? 0, lang)}</span> {t('Reports in range')}
             </p>
             {summary ? (
               <div className="flex flex-wrap gap-2 text-xs">
                 {ALL_STATUSES.map((key) => (
-                  <span key={key} className="rounded-full border border-ink/15 bg-white px-2.5 py-1 font-medium text-ink/70">
+                  <span key={key} className="rounded-full border border-border bg-white px-2.5 py-1 font-medium text-text">
                     {statusLabel(key, lang)}: <span className="font-semibold text-ink">{formatNumber(summary.byStatus[key] ?? 0, lang)}</span>
                   </span>
                 ))}
-                <span className="rounded-full border border-ink/15 bg-white px-2.5 py-1 font-medium text-ink/70">
+                <span className="rounded-full border border-border bg-white px-2.5 py-1 font-medium text-text">
                   {t('Average time to verify')}: <span className="font-semibold text-ink">{formatDuration(summary.avgVerifyHours, lang)}</span>
                 </span>
-                <span className="rounded-full border border-ink/15 bg-white px-2.5 py-1 font-medium text-ink/70">
+                <span className="rounded-full border border-border bg-white px-2.5 py-1 font-medium text-text">
                   {t('Average time to resolve')}: <span className="font-semibold text-ink">{formatDuration(summary.avgResolveHours, lang)}</span>
                 </span>
               </div>
@@ -331,7 +330,7 @@ ${rows.map((row) => `<tr>
         )}
 
         {progress ? (
-          <p className="mt-3 text-sm font-medium text-ink/70">{t('Preparing {n} rows…', { n: progress.loaded })}</p>
+          <p className="mt-3 text-sm font-medium text-text">{t('Preparing {n} rows…', { n: progress.loaded })}</p>
         ) : null}
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -343,7 +342,7 @@ ${rows.map((row) => `<tr>
             className="btn btn-outline px-4">
             <Printer className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" /> {t('Print / Save as PDF')}
           </button>
-          <a href="/admin" className="btn btn-outline px-4 text-ink/70">
+          <a href="/admin" className="btn btn-outline px-4 text-text">
             <Download className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" /> {t('Overview')}
           </a>
         </div>
@@ -354,10 +353,10 @@ ${rows.map((row) => `<tr>
 
 function Filter({ label, value, onChange, options }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-semibold text-ink/60">
+    <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
       {label}
       <select value={value} onChange={(event) => onChange(event.target.value)}
-        className="field h-10 rounded-xl border border-ink/15 bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
+        className="field h-10 rounded-xl border border-border bg-white px-3 text-sm text-ink focus:border-accent focus:outline-none">
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </label>

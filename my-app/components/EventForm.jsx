@@ -49,7 +49,7 @@ const PLANTATION_QUESTIONS = [
   { key: 'wateringPlan', label: 'Watering plan', placeholder: 'Who waters, and how often' },
 ]
 
-// "answers" saved to event_applications.answers in Supabase mode.
+// "answers" saved to events.answers in Supabase mode.
 const GENERAL_QUESTIONS = [
   { key: 'goal', label: 'Goal and beneficiaries', placeholder: 'What you want to achieve, and who benefits' },
   { key: 'attendance', label: 'Expected attendance', placeholder: 'A rough number of people' },
@@ -518,12 +518,12 @@ export default function EventForm() {
             { label: t('Organise') },
           ]}
         />
-        <div className="card p-6 text-center">
-          <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/5 text-ink/60">
+        <div className="card p-[clamp(16px,2vw,24px)] text-center">
+          <span className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/5 text-muted">
             <LogIn className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
           </span>
           <h1 className="text-lg font-semibold text-ink">{t('Sign in to organise an event')}</h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink/60">
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
             {t(
               'Anyone can browse events. An account lets you submit an application and track the review decision under My events.'
             )}
@@ -557,14 +557,14 @@ export default function EventForm() {
             { label: t('Organise') },
           ]}
         />
-        <div className="card p-8 text-center">
+        <div className="card p-[clamp(16px,2vw,24px)] text-center">
           <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink">
             <CircleCheck className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />
           </span>
           <h1 className="text-xl font-bold text-ink">
             {editId ? t('Changes sent for review') : t('Application sent')}
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-ink/60">
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
             {t(
               'An admin will review it. You will see the decision in My events. Your event stays private until it is approved.'
             )}
@@ -604,18 +604,18 @@ export default function EventForm() {
         <h1 className="text-2xl font-bold tracking-tight text-ink">
           {editId ? t('Edit your event') : t('Organise an event')}
         </h1>
-        <p className="mt-1 text-sm text-ink/60">
+        <p className="mt-1 text-sm text-muted">
           {t('Five short steps. Nothing is public until an admin approves it.')}
         </p>
       </div>
 
       {/* Progress */}
       <div>
-        <div className="flex items-center justify-between text-xs font-semibold text-ink/60">
+        <div className="flex items-center justify-between text-xs font-semibold text-muted">
           <span>
             {t('Step {n} of 5', { n: step })} · {t(STEPS[step - 1])}
           </span>
-          {!editId && draftSavedAt ? <span className="text-ink/45">{t('Draft saved')}</span> : null}
+          {!editId && draftSavedAt ? <span className="text-muted">{t('Draft saved')}</span> : null}
         </div>
         <div className="mt-2 flex gap-1.5" aria-hidden="true">
           {STEPS.map((label, index) => (
@@ -628,8 +628,8 @@ export default function EventForm() {
       </div>
 
       {formError ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {formError}
         </div>
       ) : null}
@@ -637,9 +637,9 @@ export default function EventForm() {
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Step 1 — Type */}
         {step === 1 ? (
-          <section className="card p-6">
+          <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="mb-1 text-sm font-bold text-ink">{t('What kind of event is this?')}</h2>
-            <p className="mb-4 text-xs text-ink/50">
+            <p className="mb-4 text-xs text-muted">
               {t('Pick one. Each type asks a few extra questions later.')}
             </p>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -653,8 +653,8 @@ export default function EventForm() {
                     onClick={() => set('type', key)}
                     className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-center text-xs font-semibold transition-colors duration-150 ${
                       active
-                        ? 'border-accent bg-surface text-ink'
-                        : 'border-ink/15 bg-white text-ink/70 hover:bg-ink/5'
+                        ? 'border-primary bg-soft text-ink'
+                        : 'border-border bg-white text-text hover:bg-ink/5'
                     }`}
                   >
                     <Icon className="h-9 w-9" />
@@ -665,7 +665,7 @@ export default function EventForm() {
             </div>
             {errors.type ? (
               <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-ink">
-                <AlertCircle className="h-3.5 w-3.5 text-accent" strokeWidth={2.2} aria-hidden="true" />
+                <AlertCircle className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} aria-hidden="true" />
                 {errors.type}
               </p>
             ) : null}
@@ -674,7 +674,7 @@ export default function EventForm() {
 
         {/* Step 2 — Basics */}
         {step === 2 ? (
-          <section className="card p-6">
+          <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="mb-4 text-sm font-bold text-ink">{t('The basics')}</h2>
             <div className="space-y-4">
               <Field id="title" label={t('Event title')} required error={errors.title}>
@@ -768,7 +768,7 @@ export default function EventForm() {
                 <summary className="min-h-10 cursor-pointer break-words py-2 text-sm font-semibold text-ink">
                   {t('Add Nepali translation')}
                 </summary>
-                <p className="mt-2 break-words text-xs text-ink/50">
+                <p className="mt-2 break-words text-xs text-muted">
                   {t(
                     'Shown to readers who switch the site to Nepali. Leave a field blank to fall back to the English text.'
                   )}
@@ -807,10 +807,10 @@ export default function EventForm() {
               <div>
                 <span className="mb-1.5 block text-sm font-semibold text-ink">
                   {t('Cover photo')}
-                  <span className="ml-1.5 text-xs font-normal text-ink/45">{t('optional')}</span>
+                  <span className="ml-1.5 text-xs font-normal text-muted">{t('optional')}</span>
                 </span>
                 {activeCoverDisplayUrl || coverFile ? (
-                  <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-white p-3">
+                  <div className="flex items-center gap-3 rounded-xl border border-border bg-white p-3">
                     {activeCoverDisplayUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element -- local preview or Supabase Storage URL */
                       <img
@@ -819,11 +819,11 @@ export default function EventForm() {
                         className="h-14 w-20 shrink-0 rounded-lg object-cover"
                       />
                     ) : (
-                      <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-ink/45">
+                      <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-ink/5 text-muted">
                         <ImagePlus className="h-5 w-5" strokeWidth={1.8} aria-hidden="true" />
                       </span>
                     )}
-                    <span className="min-w-0 flex-1 truncate text-xs text-ink/70">
+                    <span className="min-w-0 flex-1 truncate text-xs text-text">
                       {coverFile ? coverFile.name : t('Cover selected')}
                     </span>
                     <button
@@ -833,7 +833,7 @@ export default function EventForm() {
                         set('coverUrl', null)
                         if (coverInputRef.current) coverInputRef.current.value = ''
                       }}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-ink/60 transition-colors hover:bg-ink/5"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted transition-colors hover:bg-ink/5"
                     >
                       <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                       {t('Remove')}
@@ -842,9 +842,9 @@ export default function EventForm() {
                 ) : (
                   <label
                     htmlFor="cover"
-                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-4 py-3.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:bg-accent/5"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-4 py-3.5 text-sm font-medium text-ink transition-colors hover:border-primary hover:bg-soft"
                   >
-                    <ImagePlus className="h-4 w-4 text-ink/45" strokeWidth={1.8} aria-hidden="true" />
+                    <ImagePlus className="h-4 w-4 text-muted" strokeWidth={1.8} aria-hidden="true" />
                     {t('Choose a cover photo (up to 1 MB)')}
                     <input
                       ref={coverInputRef}
@@ -863,7 +863,7 @@ export default function EventForm() {
 
         {/* Step 3 — Place */}
         {step === 3 ? (
-          <section className="card p-6">
+          <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="mb-4 text-sm font-bold text-ink">{t('Where it happens')}</h2>
             <div className="space-y-4">
               <div>
@@ -882,14 +882,14 @@ export default function EventForm() {
                     embedded
                   />
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/50">
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
                   <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                   {form.latitude.toFixed(5)}, {form.longitude.toFixed(5)} —{' '}
                   {t('tap the map to move the pin.')}
                 </p>
                 {errors.location ? (
                   <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink">
-                    <AlertCircle className="h-3.5 w-3.5 text-accent" strokeWidth={2.2} aria-hidden="true" />
+                    <AlertCircle className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} aria-hidden="true" />
                     {errors.location}
                   </p>
                 ) : null}
@@ -929,9 +929,9 @@ export default function EventForm() {
                     step="10"
                     value={form.radiusM}
                     onChange={(event) => set('radiusM', Number(event.target.value))}
-                    className="h-10 w-full accent-[#ff6b5a]"
+                    className="h-10 w-full accent-[var(--color-accent)]"
                   />
-                  <p className="text-xs text-ink/50">{t('{n} m around the pin', { n: form.radiusM })}</p>
+                  <p className="text-xs text-muted">{t('{n} m around the pin', { n: form.radiusM })}</p>
                 </div>
               </div>
             </div>
@@ -941,12 +941,12 @@ export default function EventForm() {
         {/* Step 4 — Organiser and FAQ */}
         {step === 4 ? (
           <>
-            <section className="card p-6">
+            <section className="card p-[clamp(16px,2vw,24px)]">
               <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-ink">
-                <Info className="h-4 w-4 text-ink/40" strokeWidth={2} aria-hidden="true" />
+                <Info className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" />
                 {t('Organiser details')}
               </h2>
-              <p className="mb-4 text-xs text-ink/50">
+              <p className="mb-4 text-xs text-muted">
                 {t('Private — these are never shown publicly. Admins use them to review the application.')}
               </p>
               <div className="space-y-4">
@@ -997,9 +997,9 @@ export default function EventForm() {
               </div>
             </section>
 
-            <section className="card p-6">
+            <section className="card p-[clamp(16px,2vw,24px)]">
               <h2 className="mb-1 text-sm font-bold text-ink">{t('Questions for review')}</h2>
-              <p className="mb-4 text-xs text-ink/50">
+              <p className="mb-4 text-xs text-muted">
                 {t(
                   'Private answers that help an admin judge the plan. They are not shown on the public event page.'
                 )}
@@ -1017,11 +1017,11 @@ export default function EventForm() {
             </section>
 
             {typeQuestions.length > 0 ? (
-              <section className="card p-6">
+              <section className="card p-[clamp(16px,2vw,24px)]">
                 <h2 className="mb-1 text-sm font-bold text-ink">
                   {t('{label} questions', { label: t(eventTypeMeta(form.type).label) })}
                 </h2>
-                <p className="mb-4 text-xs text-ink/50">
+                <p className="mb-4 text-xs text-muted">
                   {t('Specific to this event type. Also private.')}
                 </p>
                 <div className="space-y-4">
@@ -1037,11 +1037,11 @@ export default function EventForm() {
               </section>
             ) : null}
 
-            <section className="card p-6">
+            <section className="card p-[clamp(16px,2vw,24px)]">
               <h2 className="mb-1 text-sm font-bold text-ink">{t('Supporting documents')}</h2>
               {EVENTS_BACKEND === 'supabase' ? (
                 <>
-                  <p className="mb-4 text-xs text-ink/50">
+                  <p className="mb-4 text-xs text-muted">
                     {t(
                       'Optional. A PDF or image up to 5 MB (permission letter, plan). Private to admins.'
                     )}
@@ -1052,10 +1052,10 @@ export default function EventForm() {
                       {existingDocPaths.map((docPath) => (
                         <div
                           key={docPath}
-                          className="flex items-center gap-3 rounded-xl border border-ink/15 bg-surface/60 p-3"
+                          className="flex items-center gap-3 rounded-xl border border-border bg-surface/60 p-3"
                         >
-                          <FileUp className="h-4 w-4 shrink-0 text-ink/55" strokeWidth={1.8} />
-                          <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink/80">
+                          <FileUp className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.8} />
+                          <span className="min-w-0 flex-1 truncate text-xs font-medium text-text">
                             {docPath.split('/').pop()}
                           </span>
                           <button
@@ -1063,7 +1063,7 @@ export default function EventForm() {
                             onClick={() =>
                               setExistingDocPaths((prev) => prev.filter((p) => p !== docPath))
                             }
-                            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-ink/60 hover:bg-ink/5"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-ink/5"
                           >
                             <X className="h-3.5 w-3.5" />
                             {t('Remove')}
@@ -1074,13 +1074,13 @@ export default function EventForm() {
                   ) : null}
 
                   {docFile ? (
-                    <div className="flex items-center gap-3 rounded-xl border border-ink/15 bg-white p-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-border bg-white p-3">
                       <FileUp
-                        className="h-5 w-5 shrink-0 text-ink/45"
+                        className="h-5 w-5 shrink-0 text-muted"
                         strokeWidth={1.8}
                         aria-hidden="true"
                       />
-                      <span className="min-w-0 flex-1 truncate text-xs text-ink/70">
+                      <span className="min-w-0 flex-1 truncate text-xs text-text">
                         {docFile.name}
                       </span>
                       <button
@@ -1089,7 +1089,7 @@ export default function EventForm() {
                           setDocFile(null)
                           if (docInputRef.current) docInputRef.current.value = ''
                         }}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-ink/60 transition-colors hover:bg-ink/5"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted transition-colors hover:bg-ink/5"
                       >
                         <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                         {t('Remove')}
@@ -1098,10 +1098,10 @@ export default function EventForm() {
                   ) : (
                     <label
                       htmlFor="document"
-                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-4 py-3.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:bg-accent/5"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-ink/25 bg-ink/5 px-4 py-3.5 text-sm font-medium text-ink transition-colors hover:border-primary hover:bg-soft"
                     >
                       <FileUp
-                        className="h-4 w-4 text-ink/45"
+                        className="h-4 w-4 text-muted"
                         strokeWidth={1.8}
                         aria-hidden="true"
                       />
@@ -1118,7 +1118,7 @@ export default function EventForm() {
                   )}
                 </>
               ) : (
-                <p className="rounded-xl border border-dashed border-ink/20 bg-ink/5 px-4 py-3.5 text-sm font-medium text-ink/55">
+                <p className="rounded-xl border border-dashed border-border bg-ink/5 px-4 py-3.5 text-sm font-medium text-muted">
                   {t('Coming soon — document upload needs the Supabase backend.')}
                 </p>
               )}
@@ -1128,12 +1128,12 @@ export default function EventForm() {
 
         {/* Step 5 — Review */}
         {step === 5 ? (
-          <section className="card p-6">
+          <section className="card p-[clamp(16px,2vw,24px)]">
             <h2 className="mb-4 text-sm font-bold text-ink">{t('Review and confirm')}</h2>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               {summary.map((row) => (
                 <div key={row.label}>
-                  <dt className="text-xs text-ink/50">{row.label}</dt>
+                  <dt className="text-xs text-muted">{row.label}</dt>
                   <dd className="truncate font-medium text-ink" title={row.value}>
                     {row.value}
                   </dd>
@@ -1151,17 +1151,17 @@ export default function EventForm() {
                     .filter(([, value]) => value)
                     .map(([key, value]) => (
                       <div key={key}>
-                        <dt className="font-semibold text-ink/70">
+                        <dt className="font-semibold text-text">
                           {t(questionLabelByKey.get(key) || key)}
                         </dt>
-                        <dd className="text-ink/70">{value}</dd>
+                        <dd className="text-text">{value}</dd>
                       </div>
                     ))}
                 </dl>
               </details>
             ) : null}
 
-            <label className="mt-5 flex items-start gap-3 rounded-xl border border-ink/15 bg-white p-3.5">
+            <label className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-white p-3.5">
               <input
                 type="checkbox"
                 checked={confirm}
@@ -1169,7 +1169,7 @@ export default function EventForm() {
                   setConfirm(event.target.checked)
                   setErrors((previous) => ({ ...previous, confirm: '' }))
                 }}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#ff6b5a]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
               />
               <span className="text-sm text-ink">
                 {t(
@@ -1179,7 +1179,7 @@ export default function EventForm() {
             </label>
             {errors.confirm ? (
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-ink">
-                <AlertCircle className="h-3.5 w-3.5 text-accent" strokeWidth={2.2} aria-hidden="true" />
+                <AlertCircle className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} aria-hidden="true" />
                 {errors.confirm}
               </p>
             ) : null}

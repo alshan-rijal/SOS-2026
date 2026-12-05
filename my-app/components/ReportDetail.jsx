@@ -15,16 +15,17 @@ import {
   FileQuestion,
   History,
   LoaderCircle,
+  MapPin,
   RefreshCw,
   ShieldCheck,
   ThumbsUp,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { REPORT_ICON_URL } from '@/lib/mapIcons'
 
-// The report emblem, used where a generic location pin used to sit.
-// eslint-disable-next-line @next/next/no-img-element -- local static SVG
-const LocationIcon = () => <img src={REPORT_ICON_URL} alt="" aria-hidden="true" className="h-4 w-4 object-contain" />
+// The report's location marker: a palette pin (coral), not the crimson map art.
+const LocationIcon = () => (
+  <MapPin className="h-4 w-4 text-primary" strokeWidth={2.2} aria-hidden="true" />
+)
 import {
   ADMIN_BLOCKED_MESSAGE,
   STATUS_CONFIG,
@@ -67,10 +68,10 @@ const STATUS_ICONS = {
 
 function SectionCard({ title, icon: Icon, children, action }) {
   return (
-    <section className="card p-6">
+    <section className="card p-[clamp(16px,2vw,24px)]">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-          {Icon ? <Icon className="h-4 w-4 text-ink/45" strokeWidth={2} aria-hidden="true" /> : null}
+          {Icon ? <Icon className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" /> : null}
           {title}
         </h2>
         {action}
@@ -234,15 +235,15 @@ export default function ReportDetail() {
             { label: t('Report') },
           ]}
         />
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm font-medium text-ink">
+        <div className="flex flex-col items-start gap-3 rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm font-medium text-ink">
           <span className="flex items-start gap-2.5">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
             {t(error)}
           </span>
           <button
             type="button"
             onClick={retry}
-            className="inline-flex items-center gap-2 rounded-lg border border-accent/40 px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-accent/10"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-soft"
           >
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
             {t('Try again')}
@@ -296,19 +297,19 @@ export default function ReportDetail() {
       />
 
       {justCreated ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-ink/20 bg-ink/5 p-4 text-sm font-medium text-ink">
-          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-ink/5 p-4 text-sm font-medium text-ink">
+          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t('Report submitted successfully. It is now visible on the map.')}
         </div>
       ) : null}
 
       {/* Compact header card */}
-      <section className="card p-5 sm:p-6">
+      <section className="card p-[clamp(16px,2vw,24px)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <Link
               href="/reports"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 transition-colors duration-150 hover:text-ink"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink"
             >
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
               {t('Back to reports')}
@@ -316,7 +317,7 @@ export default function ReportDetail() {
             <h1 className="mt-1.5 break-words text-xl font-bold leading-snug tracking-tight text-ink sm:text-2xl">
               {report.title}
             </h1>
-            <p className="mt-1 text-xs text-ink/55">
+            <p className="mt-1 text-xs text-muted">
               {t('Report ID {id} · {category} · reported {when}', {
                 id: shortId(report.id),
                 category: categoryLabel(report.category, lang),
@@ -331,7 +332,7 @@ export default function ReportDetail() {
         </div>
 
         <StatusStepper
-          className="mt-5 border-t border-ink/10 pt-5"
+          className="mt-5 border-t border-border pt-5"
           status={report.status}
           reason={report.statusReason}
           history={history.map((entry) => ({
@@ -343,15 +344,15 @@ export default function ReportDetail() {
       </section>
 
       {report.officialNote ? (
-        <div className="rounded-xl border border-ink/12 bg-white p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-ink/55">{t('Official note')}</p>
-          <p className="mt-1 text-sm text-ink/80">{report.officialNote}</p>
+        <div className="rounded-xl border border-border bg-white p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t('Official note')}</p>
+          <p className="mt-1 text-sm text-text">{report.officialNote}</p>
         </div>
       ) : null}
 
       {error ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm font-medium text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm font-medium text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(error)}
         </div>
       ) : null}
@@ -361,14 +362,14 @@ export default function ReportDetail() {
         <div className="space-y-6 lg:col-span-8">
           <SectionCard title={t('Description')}>
             {report.description ? (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-ink/80">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-text">
                 {report.description}
               </p>
             ) : (
-              <p className="text-sm text-ink/60">{t('No description was provided.')}</p>
+              <p className="text-sm text-muted">{t('No description was provided.')}</p>
             )}
             {!report.imageUrl ? (
-              <p className="mt-3 flex items-center gap-2 text-xs font-medium text-ink/55">
+              <p className="mt-3 flex items-center gap-2 text-xs font-medium text-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-ink/30" aria-hidden="true" />
                 {t('No photo attached')}
               </p>
@@ -387,9 +388,9 @@ export default function ReportDetail() {
 
           <SectionCard title={t('Progress timeline')} icon={History}>
             {history.length === 0 ? (
-              <p className="text-sm text-ink/60">{t('No status changes recorded yet.')}</p>
+              <p className="text-sm text-muted">{t('No status changes recorded yet.')}</p>
             ) : (
-              <ol className="relative space-y-5 border-l border-ink/10 pl-5">
+              <ol className="relative space-y-5 border-l border-border pl-5">
                 {history.map((entry) => {
                   const key = normalizeStatus(entry.status)
                   const config = STATUS_CONFIG[key] ?? STATUS_CONFIG.reported
@@ -400,8 +401,8 @@ export default function ReportDetail() {
                         <Icon className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
                       </span>
                       <p className="text-sm font-semibold text-ink">{statusLabel(key, lang)}</p>
-                      {entry.note ? <p className="mt-0.5 text-sm text-ink/70">{entry.note}</p> : null}
-                      <p className="mt-0.5 text-xs text-ink/50">{formatDateTime(entry.created_at, lang)}</p>
+                      {entry.note ? <p className="mt-0.5 text-sm text-text">{entry.note}</p> : null}
+                      <p className="mt-0.5 text-xs text-muted">{formatDateTime(entry.created_at, lang)}</p>
                     </li>
                   )
                 })}
@@ -415,25 +416,25 @@ export default function ReportDetail() {
           <SectionCard title={t('Status & actions')}>
             <dl className="space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-ink/60">{t('Status')}</dt>
+                <dt className="text-muted">{t('Status')}</dt>
                 <dd>
                   <StatusBadge status={report.status} />
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-ink/60">{t('Severity')}</dt>
+                <dt className="text-muted">{t('Severity')}</dt>
                 <dd>
                   <SeverityBadge severity={report.severity} />
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-ink/60">{t('Category')}</dt>
+                <dt className="text-muted">{t('Category')}</dt>
                 <dd className="min-w-0 truncate text-right font-medium text-ink" title={report.category}>
                   {categoryLabel(report.category, lang)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="shrink-0 text-ink/60">{t('Reported by')}</dt>
+                <dt className="shrink-0 text-muted">{t('Reported by')}</dt>
                 <dd className="flex min-w-0 items-center gap-2">
                   <Avatar src={reporter?.avatar_url} name={reporterName} size={22} />
                   <span className="min-w-0 truncate font-medium text-ink" title={reporterName}>
@@ -442,14 +443,14 @@ export default function ReportDetail() {
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-1.5 text-ink/60">
+                <dt className="flex items-center gap-1.5 text-muted">
                   <Clock className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                   {t('Reported')}
                 </dt>
                 <dd className="text-right font-medium text-ink">{formatDateTime(report.createdAt, lang)}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="flex items-center gap-1.5 text-ink/60">
+                <dt className="flex items-center gap-1.5 text-muted">
                   <CalendarClock className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                   {t('Last updated')}
                 </dt>
@@ -466,7 +467,7 @@ export default function ReportDetail() {
                 type="button"
                 disabled
                 title={t("Admins can't verify")}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-surface px-4 py-2.5 text-sm font-semibold text-ink/60"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-surface px-4 py-2.5 text-sm font-semibold text-muted"
               >
                 <ThumbsUp className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                 {t("Admins can't verify")}
@@ -490,7 +491,7 @@ export default function ReportDetail() {
               </button>
             )}
             {!user ? (
-              <p className="mt-2 text-center text-xs text-ink/60">
+              <p className="mt-2 text-center text-xs text-muted">
                 <Link href="/login" className="link-underline font-semibold text-ink">
                   {t('Sign in')}
                 </Link>{' '}
@@ -498,7 +499,7 @@ export default function ReportDetail() {
               </p>
             ) : null}
 
-            <p className="mt-5 rounded-lg bg-surface px-3 py-2.5 text-center text-xs font-medium text-ink/70">
+            <p className="mt-5 rounded-lg bg-surface px-3 py-2.5 text-center text-xs font-medium text-text">
               {t('Status updates are made by the authorities.')}
             </p>
 
@@ -535,7 +536,7 @@ export default function ReportDetail() {
                 {locationName || t('No address given')}
               </p>
               {hasCoords(report) ? (
-                <p className="text-xs tabular-nums text-ink/55">
+                <p className="text-xs tabular-nums text-muted">
                   {report.latitude.toFixed(5)}, {report.longitude.toFixed(5)}
                 </p>
               ) : null}
@@ -554,7 +555,7 @@ export default function ReportDetail() {
                 />
               </div>
             ) : (
-              <p className="mt-3 rounded-lg border border-dashed border-ink/20 bg-ink/5 px-3 py-3 text-center text-xs text-ink/55">
+              <p className="mt-3 rounded-lg border border-dashed border-border bg-ink/5 px-3 py-3 text-center text-xs text-muted">
                 {t('This report has no map location.')}
               </p>
             )}
@@ -562,7 +563,7 @@ export default function ReportDetail() {
 
           <SectionCard title={t('Verified by')}>
             {verifiers.length === 0 ? (
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-muted">
                 {t('No verifications yet. Be the first to confirm this problem.')}
               </p>
             ) : (
@@ -578,7 +579,7 @@ export default function ReportDetail() {
                     />
                   ))}
                 </div>
-                <p className="text-sm text-ink/70">
+                <p className="text-sm text-text">
                   <span className="font-semibold text-ink">{report.verifications}</span>{' '}
                   {t(
                     report.verifications === 1
@@ -592,7 +593,7 @@ export default function ReportDetail() {
 
           <SectionCard title={t('Similar reports nearby')}>
             {similar.length === 0 ? (
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-muted">
                 {t('No other {category} reports within 500 m.', {
                   category: categoryLabel(report.category, lang),
                 })}
@@ -603,7 +604,7 @@ export default function ReportDetail() {
                   <li key={item.id}>
                     <Link
                       href={`/reports/${item.id}`}
-                      className="block rounded-lg border border-ink/12 p-3 transition-colors duration-150 hover:bg-ink/5"
+                      className="block rounded-lg border border-border p-3 transition-colors duration-150 hover:bg-ink/5"
                     >
                       <span className="flex items-center justify-between gap-2">
                         <SeverityBadge severity={item.severity} />
@@ -612,7 +613,7 @@ export default function ReportDetail() {
                       <span className="mt-2 block truncate text-sm font-semibold text-ink" title={item.title}>
                         {item.title}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-ink/60">
+                      <span className="mt-0.5 block truncate text-xs text-muted">
                         {timeAgo(item.createdAt, lang)}
                         {localize(item, 'locationName') ? ` · ${localize(item, 'locationName')}` : ''}
                       </span>

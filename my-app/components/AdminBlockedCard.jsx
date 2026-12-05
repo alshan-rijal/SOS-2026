@@ -25,8 +25,8 @@ export default function AdminBlockedCard({
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="card bg-surface p-6 text-center">
-        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink ring-1 ring-ink/10">
+      <div className="card bg-surface p-[clamp(16px,2vw,24px)] text-center">
+        <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink ring-1 ring-border">
           <Lock className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
         </span>
         <p className="mt-4 text-sm font-medium leading-relaxed text-ink">{t(message)}</p>

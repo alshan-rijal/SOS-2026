@@ -44,7 +44,7 @@ import { useLanguage } from '@/components/LanguageContext'
 
 // Palette-only donut tones. The legend carries the number and the percentage, so
 // the chart is never read by colour alone.
-const DONUT_TONES = ['#ff6b5a', '#0b4a6f', 'rgba(11,74,111,0.55)', 'rgba(11,74,111,0.25)', '#eaf4fb']
+const DONUT_TONES = ['#9A6600', '#B97A00', '#2563B0', '#2E7D4F', '#C0392B']
 const DONUT_STATUSES = ['reported', 'under_verification', 'in_progress', 'fixed', 'cannot_fix']
 
 const AUDIT_ICONS = {
@@ -60,7 +60,7 @@ async function fetchPendingEvents(supabase) {
   const { count, error } = await supabase
     .from('events')
     .select('id', { count: 'exact', head: true })
-    .eq('status', 'pending_review')
+    .eq('status', 'pending')
   return error ? null : count ?? 0
 }
 
@@ -183,7 +183,7 @@ export default function AdminOverview() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">{t('Civic Moderation Dashboard')}</h1>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-muted">
             {t('Sajha Pahal — Community Problem Reporting')} · {formatDate(new Date(), lang)}
           </p>
         </div>
@@ -207,10 +207,10 @@ export default function AdminOverview() {
               <p className="text-2xl font-bold tracking-tight text-ink">
                 {loading ? <span className="skeleton inline-block h-6 w-10 rounded" /> : formatNumber(value, lang)}
               </p>
-              <p className="mt-0.5 text-xs font-medium text-ink/60">{t(label)}</p>
+              <p className="mt-0.5 text-xs font-medium text-muted">{t(label)}</p>
             </div>
             {key === 'total' && data ? (
-              <p className={`text-[11px] font-semibold ${data.trend.delta >= 0 ? 'text-ink/60' : 'text-accent'}`}>
+              <p className={`text-[11px] font-semibold ${data.trend.delta >= 0 ? 'text-muted' : 'text-danger'}`}>
                 {data.trend.delta >= 0 ? '+' : ''}
                 {formatNumber(data.trend.delta, lang)} {t('vs previous 7 days')}
               </p>
@@ -221,7 +221,7 @@ export default function AdminOverview() {
 
       {/* Range selector */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-ink/50">{t('Date range')}</span>
+        <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">{t('Date range')}</span>
         {RANGE_PRESETS.map((option) => (
           <button
             key={option.value}
@@ -229,7 +229,7 @@ export default function AdminOverview() {
             onClick={() => setRange({ range: option.value })}
             aria-pressed={preset === option.value}
             className={`chip inline-flex h-9 items-center rounded-full border px-3 text-xs font-semibold ${
-              preset === option.value ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'
+              preset === option.value ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text'
             }`}
           >
             {t(option.label)}
@@ -238,16 +238,16 @@ export default function AdminOverview() {
         {preset === 'custom' ? (
           <span className="flex items-center gap-2">
             <input type="date" value={customFrom} onChange={(e) => setRange({ from: e.target.value })}
-              className="h-9 rounded-lg border border-ink/15 bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none" aria-label={t('From')} />
+              className="h-9 rounded-lg border border-border bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none" aria-label={t('From')} />
             <input type="date" value={customTo} onChange={(e) => setRange({ to: e.target.value })}
-              className="h-9 rounded-lg border border-ink/15 bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none" aria-label={t('To')} />
+              className="h-9 rounded-lg border border-border bg-white px-2 text-sm text-ink focus:border-accent focus:outline-none" aria-label={t('To')} />
           </span>
         ) : null}
       </div>
 
       {/* Quick actions */}
       <section>
-        <h2 className="text-sm font-bold uppercase tracking-wider text-ink/60">{t('Quick actions')}</h2>
+        <h2 className="text-sm font-bold uppercase tracking-wider text-muted">{t('Quick actions')}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {quickActions.map((action) => {
             const Icon = action.icon
@@ -255,13 +255,13 @@ export default function AdminOverview() {
               <Link
                 key={action.href}
                 href={action.href}
-                className="card card-hover row-hover group flex items-center gap-3 p-4"
+                className="card card-hover row-hover group flex items-center gap-3 p-[clamp(16px,2vw,24px)]"
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-ink">
                   <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1 text-sm font-semibold text-ink">{t(action.label)}</span>
-                <ArrowRight className="h-5 w-5 shrink-0 text-ink/40 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+                <ArrowRight className="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
               </Link>
             )
           })}
@@ -278,17 +278,11 @@ export default function AdminOverview() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={volumeData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="adminVolume" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#ff6b5a" stopOpacity={0.15} />
-                      <stop offset="100%" stopColor="#ff6b5a" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,74,111,0.12)" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#0b4a6f' }} axisLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#0b4a6f' }} axisLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(28,78,143,0.12)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#1C4E8F' }} axisLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#1C4E8F' }} axisLine={false} />
                   <Tooltip contentStyle={tooltipStyle} />
-                  <Area type="monotone" dataKey="count" name={t('Reports')} stroke="#ff6b5a" strokeWidth={2.2} fill="url(#adminVolume)" />
+                  <Area type="monotone" dataKey="count" name={t('Reports')} stroke="#1C4E8F" strokeWidth={2.2} fill="#1C4E8F" fillOpacity={0.12} />
                 </AreaChart>
               </ResponsiveContainer>
             )}
@@ -300,7 +294,7 @@ export default function AdminOverview() {
           {loading ? (
             <div className="mt-4 h-44 w-44 self-center skeleton rounded-full" />
           ) : donutData.length === 0 ? (
-            <p className="mt-4 text-sm text-ink/55">{t('No data in this range.')}</p>
+            <p className="mt-4 text-sm text-muted">{t('No data in this range.')}</p>
           ) : (
             <>
               <div className="mt-2 self-center">
@@ -308,8 +302,8 @@ export default function AdminOverview() {
               </div>
               <ul className="mt-3 space-y-1.5">
                 {donutData.map((entry) => (
-                  <li key={entry.status} className="flex items-center gap-2 text-xs text-ink/75">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-ink/20" style={{ backgroundColor: entry.tone }} aria-hidden="true" />
+                  <li key={entry.status} className="flex items-center gap-2 text-xs text-text">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: entry.tone }} aria-hidden="true" />
                     <span className="truncate">{entry.name}</span>
                     <span className="ml-auto font-semibold text-ink">{formatNumber(entry.value, lang)} · {formatPercent(entry.percent, lang)}</span>
                   </li>
@@ -329,13 +323,13 @@ export default function AdminOverview() {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(11,74,111,0.12)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#0b4a6f' }} axisLine={false} interval={0} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#0b4a6f' }} axisLine={false} />
-                <Tooltip cursor={{ fill: 'rgba(234,244,251,0.5)' }} contentStyle={tooltipStyle} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(28,78,143,0.12)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#1C4E8F' }} axisLine={false} interval={0} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#1C4E8F' }} axisLine={false} />
+                <Tooltip cursor={{ fill: 'rgba(234,241,250,0.5)' }} contentStyle={tooltipStyle} />
                 <Bar dataKey="count" name={t('Reports')} radius={[6, 6, 0, 0]}>
                   {categoryData.map((row) => (
-                    <Cell key={row.name} fill={row.count === maxCategory ? '#ff6b5a' : '#0b4a6f'} />
+                    <Cell key={row.name} fill={row.count === maxCategory ? '#F2A900' : '#1C4E8F'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -357,14 +351,14 @@ export default function AdminOverview() {
         <section className="card p-[clamp(16px,2vw,24px)] lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-ink">{t('Recent admin activity')}</h2>
-            <Link href="/admin/activity" className="inline-flex items-center gap-1 text-xs font-semibold text-ink/70 hover:text-ink">
+            <Link href="/admin/activity" className="inline-flex items-center gap-1 text-xs font-semibold text-text hover:text-ink">
               {t('View all')} <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
             </Link>
           </div>
           {loading ? (
             <div className="mt-4 space-y-3">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-11 rounded" />)}</div>
           ) : auditRows.length === 0 ? (
-            <p className="mt-4 text-sm text-ink/55">{t('No activity yet.')}</p>
+            <p className="mt-4 text-sm text-muted">{t('No activity yet.')}</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {auditRows.map((row) => {
@@ -376,11 +370,11 @@ export default function AdminOverview() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">{auditLabel(row.action, t)}</p>
-                      <p className="truncate text-xs text-ink/55">
+                      <p className="truncate text-xs text-muted">
                         {row.entity_id ? `${row.entity} · ${String(row.entity_id).slice(0, 8)}` : row.entity}
                       </p>
                     </div>
-                    <time className="shrink-0 text-xs font-medium text-ink/55" dateTime={row.created_at}>{timeAgo(row.created_at, lang)}</time>
+                    <time className="shrink-0 text-xs font-medium text-muted" dateTime={row.created_at}>{timeAgo(row.created_at, lang)}</time>
                   </li>
                 )
               })}
@@ -396,9 +390,9 @@ export default function AdminOverview() {
             <AttentionList title={t('Most verifications')} rows={data?.needsAttention.mostVerified ?? []} lang={lang} t={t} overdue={false} showVerifications />
           </div>
           {data?.cannotFixReasons?.length ? (
-            <div className="mt-5 border-t border-ink/10 pt-4">
+            <div className="mt-5 border-t border-border pt-4">
               <h3 className="text-sm font-bold text-ink">{t('Top cannot-fix reasons')}</h3>
-              <ul className="mt-2 space-y-1 text-sm text-ink/75">
+              <ul className="mt-2 space-y-1 text-sm text-text">
                 {data.cannotFixReasons.slice(0, 5).map((row) => (
                   <li key={row.reason} className="flex items-center justify-between gap-3">
                     <span className="truncate">{row.reason}</span>
@@ -416,9 +410,9 @@ export default function AdminOverview() {
 
 const tooltipStyle = {
   borderRadius: '10px',
-  borderColor: 'rgba(11,74,111,0.12)',
+  borderColor: 'rgba(28,78,143,0.12)',
   fontSize: '12px',
-  boxShadow: '0 8px 24px rgba(11,74,111,0.12)',
+  boxShadow: '0 8px 24px rgba(28,78,143,0.12)',
 }
 
 /** Friendly copy for an audit action code; unknown codes pass through. */
@@ -440,7 +434,7 @@ function auditLabel(action, t) {
 function Metric({ label, value }) {
   return (
     <div className="card card-hover p-[clamp(16px,2vw,24px)]">
-      <p className="text-xs font-semibold uppercase tracking-wider text-ink/55">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
       <p className="mt-2 text-2xl font-bold tracking-tight text-ink">{value}</p>
     </div>
   )
@@ -451,17 +445,17 @@ function AttentionList({ title, rows, lang, t, overdue = false, showVerification
     <div>
       <h3 className="mb-2 text-sm font-bold text-ink">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-sm text-ink/50">{t('No data in this range.')}</p>
+        <p className="text-sm text-muted">{t('No data in this range.')}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => (
             <li key={row.id}>
-              <Link href={`/admin/reports/${row.id}`} className="block rounded-lg border border-ink/10 bg-white p-2.5 hover:bg-surface/50">
+              <Link href={`/admin/reports/${row.id}`} className="block rounded-lg border border-border bg-white p-2.5 hover:bg-surface/50">
                 <span className="line-clamp-1 text-sm font-semibold text-ink">{row.title}</span>
-                <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink/55">
+                <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <StatusBadge status={row.status} />
                   {overdue ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 font-semibold text-accent">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 font-semibold text-danger">
                       <AlertTriangle className="h-3 w-3" aria-hidden="true" /> {t('Overdue')}
                     </span>
                   ) : null}

@@ -63,17 +63,17 @@ export default function Modal({ open, title, onClose, children, footer, labelled
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="pop-in safe-bottom relative z-10 w-full max-w-md overflow-hidden rounded-t-2xl border border-ink/12 bg-white shadow-[0_24px_64px_rgba(11,74,111,0.28)] sm:rounded-[14px]"
+        className="pop-in safe-bottom relative z-10 w-full max-w-md overflow-hidden rounded-t-2xl border border-border bg-white shadow-[0_24px_64px_rgba(28,78,143,0.28)] sm:rounded-[14px]"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-ink/10 p-4">
+        <div className="flex items-center justify-between gap-3 border-b border-border p-4">
           <h2 id={labelledBy} className="text-base font-bold text-ink">{title}</h2>
           <button type="button" onClick={onClose} aria-label={t('Close')}
-            className="btn btn-ghost h-9 w-9 px-0 text-ink/60">
+            className="btn btn-ghost h-9 w-9 px-0 text-muted">
             <X className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
         <div className="max-h-[min(70dvh,32rem)] overflow-y-auto p-4">{children}</div>
-        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-ink/10 p-4">{footer}</div> : null}
+        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-border p-4">{footer}</div> : null}
       </div>
     </div>
   )

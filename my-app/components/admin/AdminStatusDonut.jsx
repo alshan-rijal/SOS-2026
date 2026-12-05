@@ -102,7 +102,7 @@ export default function AdminStatusDonut({ data, total, label, size = 190 }) {
           <span className="text-2xl font-bold leading-none tracking-tight text-ink">
             {formatNumber(displayValue ?? 0, lang)}
           </span>
-          <span className="mt-1 max-w-[7rem] text-xs font-medium text-ink/60">{displayLabel}</span>
+          <span className="mt-1 max-w-[7rem] text-xs font-medium text-muted">{displayLabel}</span>
         </div>
       </div>
     </div>

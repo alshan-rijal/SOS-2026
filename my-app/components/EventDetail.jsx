@@ -46,10 +46,10 @@ const ItahariMap = dynamic(() => import('@/components/ItahariMap'), {
 
 function SectionCard({ title, icon: Icon, children, action }) {
   return (
-    <section className="card p-6">
+    <section className="card p-[clamp(16px,2vw,24px)]">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-          {Icon ? <Icon className="h-4 w-4 text-ink/45" strokeWidth={2} aria-hidden="true" /> : null}
+          {Icon ? <Icon className="h-4 w-4 text-muted" strokeWidth={2} aria-hidden="true" /> : null}
           {title}
         </h2>
         {action}
@@ -95,16 +95,16 @@ function DevReviewPanel({ event, onReviewed }) {
   return (
     <section className="rounded-2xl border border-dashed border-ink/25 bg-white p-5">
       <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
-        <Wrench className="h-4 w-4 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+        <Wrench className="h-4 w-4 text-muted" strokeWidth={2.2} aria-hidden="true" />
         Dev: simulate admin review
       </h2>
-      <p className="mt-1 text-xs text-ink/55">
+      <p className="mt-1 text-xs text-muted">
         Visible only in development with the local backend. The real admin panel replaces this.
       </p>
 
       {error ? (
         <p className="mt-3 flex items-start gap-2 text-xs font-medium text-ink">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {error}
         </p>
       ) : null}
@@ -135,7 +135,7 @@ function DevReviewPanel({ event, onReviewed }) {
           type="button"
           disabled={busy !== ''}
           onClick={() => act('changes')}
-          className="inline-flex h-9 items-center rounded-lg border border-accent/50 px-3 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-accent/10 disabled:opacity-50"
+          className="inline-flex h-9 items-center rounded-lg border border-danger/50 px-3 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-soft disabled:opacity-50"
         >
           {busy === 'changes' ? 'Saving…' : 'Request changes'}
         </button>
@@ -326,8 +326,8 @@ export default function EventDetail() {
       <Breadcrumbs items={crumbs} />
 
       {isPrivate ? (
-        <div className="flex items-start gap-2.5 rounded-xl border border-ink/20 bg-ink/5 p-4 text-sm font-medium text-ink">
-          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-ink/60" strokeWidth={2.2} aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-ink/5 p-4 text-sm font-medium text-ink">
+          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
           {event.isAdmin
             ? 'Not public yet — you are viewing this as an admin.'
             : 'Not public yet — only you can see this. It appears on Events once an admin approves it.'}
@@ -335,24 +335,24 @@ export default function EventDetail() {
       ) : null}
 
       {event.status === 'changes_requested' || event.status === 'rejected' ? (
-        <div className="rounded-xl border border-accent/40 bg-accent/10 p-4 text-sm text-ink">
+        <div className="rounded-xl border border-pending/50 bg-pending/10 p-4 text-sm text-ink">
           <p className="font-semibold">
             {event.status === 'rejected' ? t('Rejected') : t('Changes requested')}
           </p>
-          <p className="mt-1 text-ink/80">
+          <p className="mt-1 text-text">
             {event.reviewNotes || event.rejectionReason || t('No note was left.')}
           </p>
         </div>
       ) : null}
 
-      <section className="card p-5 sm:p-6">
+      <section className="card p-[clamp(16px,2vw,24px)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <EventTypeIcon type={event.type} className="h-14 w-14 shrink-0" />
             <div className="min-w-0">
               <Link
                 href="/events"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/60 transition-colors duration-150 hover:text-ink"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink"
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
                 {t('Back to events')}
@@ -360,7 +360,7 @@ export default function EventDetail() {
               <h1 className="mt-1.5 break-words text-xl font-bold leading-snug tracking-tight text-ink sm:text-2xl">
                 {title}
               </h1>
-              <p className="mt-1 text-xs text-ink/55">{t(meta.label)}</p>
+              <p className="mt-1 text-xs text-muted">{t(meta.label)}</p>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -376,11 +376,11 @@ export default function EventDetail() {
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-8">
           <SectionCard title={t('About this event')}>
-            <p className="whitespace-pre-line text-sm leading-relaxed text-ink/80">{description}</p>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-text">{description}</p>
             {event.whatToBring ? (
               <div className="mt-4 rounded-xl bg-surface p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-ink/60">{t('What to bring')}</p>
-                <p className="mt-1 whitespace-pre-line text-sm text-ink/80">{event.whatToBring}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">{t('What to bring')}</p>
+                <p className="mt-1 whitespace-pre-line text-sm text-text">{event.whatToBring}</p>
               </div>
             ) : null}
           </SectionCard>
@@ -388,21 +388,21 @@ export default function EventDetail() {
           <SectionCard title={t('Where and when')} icon={MapPin}>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="flex items-center gap-1.5 text-xs text-ink/50">
+                <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <CalendarDays className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   {t('Date')}
                 </dt>
                 <dd className="font-medium text-ink">{formatEventDate(event.eventDate, lang)}</dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-xs text-ink/50">
+                <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <Clock className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   {t('Time')}
                 </dt>
                 <dd className="font-medium text-ink">{formatEventTimeRange(event)}</dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="flex items-center gap-1.5 text-xs text-ink/50">
+                <dt className="flex items-center gap-1.5 text-xs text-muted">
                   <MapPin className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                   {t('Place')}
                 </dt>
@@ -428,7 +428,7 @@ export default function EventDetail() {
                 />
               </div>
             ) : (
-              <p className="mt-3 rounded-lg border border-dashed border-ink/20 bg-ink/5 px-3 py-3 text-center text-xs text-ink/55">
+              <p className="mt-3 rounded-lg border border-dashed border-border bg-ink/5 px-3 py-3 text-center text-xs text-muted">
                 This event has no map location.
               </p>
             )}
@@ -444,7 +444,7 @@ export default function EventDetail() {
                   {event.organizationName || 'Individual organiser'}
                 </p>
                 {event.contactName ? (
-                  <p className="truncate text-xs text-ink/60">
+                  <p className="truncate text-xs text-muted">
                     Contact: {event.contactName}
                     {event.contactPhone ? ` · ${event.contactPhone}` : ''}
                   </p>
@@ -457,7 +457,7 @@ export default function EventDetail() {
         <aside className="space-y-6 lg:col-span-4">
           <SectionCard title="Joining">
             {event.isAdmin || viewerIsAdmin ? (
-              <p className="rounded-lg bg-ink/5 px-3 py-2.5 text-center text-sm font-semibold text-ink/70">
+              <p className="rounded-lg bg-ink/5 px-3 py-2.5 text-center text-sm font-semibold text-text">
                 {t('Review only — admins cannot join or apply.')}
               </p>
             ) : event.isOrganiser ? (
@@ -470,14 +470,14 @@ export default function EventDetail() {
                     type="button"
                     onClick={handleCancel}
                     disabled={busy}
-                    className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-accent/40 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-accent/10 disabled:opacity-60"
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-border px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-soft disabled:opacity-60"
                   >
                     {busy ? 'Working…' : 'Cancel this event'}
                   </button>
                 ) : null}
               </div>
             ) : ended ? (
-              <p className="rounded-lg bg-ink/5 px-3 py-2.5 text-center text-sm font-semibold text-ink/60">
+              <p className="rounded-lg bg-ink/5 px-3 py-2.5 text-center text-sm font-semibold text-muted">
                 This event has ended
               </p>
             ) : (
@@ -491,7 +491,7 @@ export default function EventDetail() {
                   {busy ? 'Saving…' : event.joined ? 'Leave event' : full ? 'Event full' : 'Join event'}
                 </button>
                 {full && !event.joined ? (
-                  <p className="mt-2 text-center text-xs text-ink/55">
+                  <p className="mt-2 text-center text-xs text-muted">
                     This event has reached its participant limit.
                   </p>
                 ) : null}
@@ -499,7 +499,7 @@ export default function EventDetail() {
             )}
 
             <div className="mt-5">
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-ink/60">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-muted">
                 <Users className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 {event.goingCount} going
                 {event.maxParticipants ? ` · ${event.maxParticipants} max` : ''}
@@ -518,11 +518,11 @@ export default function EventDetail() {
                     ))}
                   </div>
                   {participants.length > 8 ? (
-                    <span className="text-xs text-ink/55">+{participants.length - 8} more</span>
+                    <span className="text-xs text-muted">+{participants.length - 8} more</span>
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-ink/55">No one has joined yet. Be the first.</p>
+                <p className="mt-2 text-xs text-muted">No one has joined yet. Be the first.</p>
               )}
             </div>
           </SectionCard>

@@ -92,14 +92,14 @@ export default function AdminQueue() {
       <Breadcrumbs items={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Admin', href: '/admin' }, { label: 'Moderation Queue' }]} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink/60">{t('Oldest first. Verify to move a report to Under verification.')}</p>
+        <p className="text-sm text-muted">{t('Oldest first. Verify to move a report to Under verification.')}</p>
         <div className="flex gap-2">
           <button type="button" onClick={() => setSort('oldest')} aria-pressed={sort === 'oldest'}
-            className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${sort === 'oldest' ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'}`}>
+            className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${sort === 'oldest' ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text'}`}>
             {t('Sorted by oldest')}
           </button>
           <button type="button" onClick={() => setSort('verifications')} aria-pressed={sort === 'verifications'}
-            className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${sort === 'verifications' ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'}`}>
+            className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${sort === 'verifications' ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text'}`}>
             {t('Sorted by verifications')}
           </button>
         </div>
@@ -112,7 +112,7 @@ export default function AdminQueue() {
       {loading ? (
         <div className="space-y-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-20 rounded-[14px]" />)}</div>
       ) : rows.length === 0 ? (
-        <div className="card p-8 text-center text-sm text-ink/60">{t('Queue is empty.')}</div>
+        <div className="card p-[clamp(16px,2vw,24px)] text-center text-sm text-muted">{t('Queue is empty.')}</div>
       ) : (
         <ul className="space-y-3">
           {rows.map((row) => (
@@ -120,12 +120,12 @@ export default function AdminQueue() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <SeverityBadge severity={row.severity} />
-                  <span className="font-mono text-[11px] text-ink/50">{shortId(row.id)}</span>
+                  <span className="font-mono text-[11px] text-muted">{shortId(row.id)}</span>
                 </div>
                 <Link href={`/admin/reports/${row.id}`} className="mt-1.5 block font-semibold text-ink hover:underline">
                   <span className="line-clamp-1">{row.title}</span>
                 </Link>
-                <p className="mt-0.5 text-xs text-ink/55">
+                <p className="mt-0.5 text-xs text-muted">
                   {categoryLabel(row.category, lang)} · {severityLabel(row.severity, lang)} · {row.locationName || '—'} ·{' '}
                   <span title={formatDateTime(row.createdAt, lang)}>{timeAgo(row.createdAt, lang)}</span> · {row.verifications} {t('Verifications')}
                 </p>

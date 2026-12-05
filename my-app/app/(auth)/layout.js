@@ -8,7 +8,7 @@ import AuthAside from './AuthAside'
 export default function AuthLayout({ children }) {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-surface lg:flex-row">
-      <section className="order-1 flex flex-1 flex-col items-center justify-center px-6 py-12 sm:px-10 lg:order-2 lg:max-w-xl lg:px-16">
+      <section className="app-container order-1 flex flex-1 flex-col items-center justify-center py-12 lg:order-2 lg:max-w-xl">
         <div className="w-full max-w-sm">
           <div className="mb-8">
             <Logo />

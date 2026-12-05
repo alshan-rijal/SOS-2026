@@ -140,7 +140,7 @@ export default function AdminLoginForm() {
 
   return (
     <div className="w-full max-w-[420px]">
-      <div className="rounded-[14px] border border-ink/12 bg-white p-[clamp(16px,4vw,28px)] shadow-[0_18px_48px_rgba(11,74,111,0.12)]">
+      <div className="rounded-[14px] border border-border bg-white p-[clamp(16px,4vw,28px)] shadow-[0_18px_48px_rgba(28,78,143,0.12)]">
         <div className="flex items-center justify-between gap-2">
           <Logo />
           <LanguageToggle />
@@ -152,14 +152,14 @@ export default function AdminLoginForm() {
           </span>
           <div>
             <h1 className="text-lg font-bold tracking-tight text-ink">{t('Admin sign in')}</h1>
-            <p className="text-xs text-ink/60">{t('For authorised staff only')}</p>
+            <p className="text-xs text-muted">{t('For authorised staff only')}</p>
           </div>
         </div>
 
         {nonAdmin ? (
           <div className="mt-5 space-y-3">
-            <div className="flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink" role="alert">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-3.5 text-sm text-ink" role="alert">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
               {t('This account is not an admin')}
             </div>
             <button
@@ -173,7 +173,7 @@ export default function AdminLoginForm() {
             >
               {t('Sign out')}
             </button>
-            <Link href="/" className="block text-center text-sm text-ink/60 hover:text-ink">
+            <Link href="/" className="block text-center text-sm text-muted hover:text-ink">
               {t('Back to public site')}
             </Link>
           </div>
@@ -181,13 +181,13 @@ export default function AdminLoginForm() {
           <>
             <div aria-live="polite" className="min-h-0">
               {serverError ? (
-                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-accent bg-accent/10 p-3.5 text-sm text-ink" role="alert">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+                <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-pending bg-pending/10 p-3.5 text-sm text-ink" role="alert">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
                   <span>{t(serverError)}</span>
                 </div>
               ) : null}
               {locked ? (
-                <div className="mt-3 rounded-xl border border-ink/15 bg-surface p-3 text-sm font-medium text-ink">
+                <div className="mt-3 rounded-xl border border-border bg-surface p-3 text-sm font-medium text-ink">
                   {t('Too many attempts. Try again in {n}s.', { n: lockSeconds })}
                 </div>
               ) : null}
@@ -195,7 +195,7 @@ export default function AdminLoginForm() {
 
             {/* Not security: this is a browser-only convenience. The real limit
                 is Supabase's server-side sign-in rate limit. */}
-            <p className="mt-3 text-xs leading-relaxed text-ink/55">
+            <p className="mt-3 text-xs leading-relaxed text-muted">
               {t('The attempt limit here is a browser convenience only. Supabase rate-limits sign-ins on the server — do not treat this as security.')}
             </p>
 
@@ -214,7 +214,7 @@ export default function AdminLoginForm() {
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'admin-email-error' : undefined}
                   className={`h-11 w-full rounded-xl border bg-white px-3.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/30 ${
-                    errors.email ? 'border-accent' : 'border-ink/15 focus:border-accent'
+                    errors.email ? 'border-danger' : 'border-border focus:border-accent'
                   }`}
                 />
                 {errors.email ? (
@@ -243,14 +243,14 @@ export default function AdminLoginForm() {
                     }}
                     aria-invalid={Boolean(errors.password)}
                     className={`h-11 w-full rounded-xl border bg-white px-3.5 pr-11 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent/30 ${
-                      errors.password ? 'border-accent' : 'border-ink/15 focus:border-accent'
+                      errors.password ? 'border-danger' : 'border-border focus:border-accent'
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? t('Hide password') : t('Show password')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink/50 hover:bg-ink/5 hover:text-ink"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted hover:bg-ink/5 hover:text-ink"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
@@ -276,7 +276,7 @@ export default function AdminLoginForm() {
       </div>
 
       <p className="mt-4 text-center text-sm">
-        <Link href="/" className="text-ink/60 transition-colors hover:text-ink">
+        <Link href="/" className="text-muted transition-colors hover:text-ink">
           {t('Back to public site')}
         </Link>
       </p>

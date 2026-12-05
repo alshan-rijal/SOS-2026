@@ -14,7 +14,7 @@ export default function AppLayout({ children }) {
       <AppHeader />
 
       <main id="main" className="flex-1">
-        <div className="app-container py-6 lg:py-8">
+        <div className="app-container py-6">
           {children}
         </div>
       </main>

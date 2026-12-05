@@ -52,11 +52,11 @@ export default function AdminActivity() {
         {loading ? (
           <div className="space-y-2 p-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton h-10 rounded" />)}</div>
         ) : rows.length === 0 ? (
-          <p className="p-8 text-center text-sm text-ink/60">{t('No data in this range.')}</p>
+          <p className="p-8 text-center text-sm text-muted">{t('No data in this range.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
-              <thead className="bg-surface/60 text-xs font-semibold uppercase tracking-wider text-ink/60">
+              <thead className="bg-surface/60 text-xs font-semibold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="py-3 pl-4 pr-3">{t('Reported')}</th>
                   <th className="py-3 pr-3">{t('Actions')}</th>
@@ -67,10 +67,10 @@ export default function AdminActivity() {
               <tbody className="divide-y divide-ink/10">
                 {rows.map((row) => (
                   <tr key={row.id} className="row-hover">
-                    <td className="whitespace-nowrap py-3 pl-4 pr-3 text-xs text-ink/60">{formatDateTime(row.created_at, lang)}</td>
+                    <td className="whitespace-nowrap py-3 pl-4 pr-3 text-xs text-muted">{formatDateTime(row.created_at, lang)}</td>
                     <td className="py-3 pr-3 text-xs font-semibold text-ink">{row.action}</td>
-                    <td className="py-3 pr-3 font-mono text-[11px] text-ink/50">{row.entity_id ? row.entity_id.slice(0, 8) : '—'}</td>
-                    <td className="max-w-[320px] truncate py-3 pr-3 text-xs text-ink/70">{row.details ? JSON.stringify(row.details) : '—'}</td>
+                    <td className="py-3 pr-3 font-mono text-[11px] text-muted">{row.entity_id ? row.entity_id.slice(0, 8) : '—'}</td>
+                    <td className="max-w-[320px] truncate py-3 pr-3 text-xs text-text">{row.details ? JSON.stringify(row.details) : '—'}</td>
                   </tr>
                 ))}
               </tbody>

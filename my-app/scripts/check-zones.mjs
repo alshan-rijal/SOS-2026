@@ -85,8 +85,8 @@ assert.equal(
     .severityTier,
   'moderate'
 )
-assert.equal(ZONE_TIER_COLOR.high, '#ff6b5a')
-assert.equal(ZONE_TIER_COLOR.moderate, '#0b4a6f')
+assert.equal(ZONE_TIER_COLOR.high, '#F2A900')
+assert.equal(ZONE_TIER_COLOR.moderate, '#1C4E8F')
 
 // 11. Every radius the toolbar offers stays at or under the 1 km default.
 assert.deepEqual([...ZONE_RADIUS_OPTIONS].sort((a, b) => a - b), [500, 1000])

@@ -13,14 +13,14 @@ export default function ErrorCard({ message, detail, onRetry, className = '' }) 
   return (
     <div
       role="alert"
-      className={`flex items-start gap-3 rounded-xl border border-accent/50 p-4 text-sm text-ink ${className}`}
-      style={{ backgroundColor: 'rgba(255, 107, 90, 0.12)' }}
+      className={`flex items-start gap-3 rounded-xl border border-danger/50 p-4 text-sm text-ink ${className}`}
+      style={{ backgroundColor: 'rgba(242, 169, 0, 0.12)' }}
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-medium">{t(message || 'Something went wrong. Please try again.')}</p>
         {detail ? (
-          <p className="mt-1 break-words font-mono text-[11px] leading-relaxed text-ink/55">{detail}</p>
+          <p className="mt-1 break-words font-mono text-[11px] leading-relaxed text-muted">{detail}</p>
         ) : null}
       </div>
       {onRetry ? (

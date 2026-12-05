@@ -10,9 +10,9 @@ export default function Logo({ href = "/", compact = false, className = "", text
         src={logoMark}
         alt=""
         priority
-        className="h-8 w-8 shrink-0 object-contain"
+        className="h-9 w-9 shrink-0 rounded-lg object-contain"
       />
-      <span className={`text-base font-bold tracking-tight text-ink ${textClassName}`}>
+      <span className={`text-lg font-semibold tracking-tight text-ink ${textClassName}`}>
         Sajha Pahal
         {compact ? null : (
           <span className="sr-only"> — community problem reporting</span>

@@ -1,17 +1,35 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens — one palette for the whole app.
-   Ink (navy) carries structure, accent (coral) carries action, surface is the
-   page canvas. Soft tints come from opacity modifiers on ink/accent, so no
-   colour outside #eaf4fb / #0b4a6f / #ff6b5a / #ffffff ever enters the UI.
+   Design tokens — the "Clean Civic" palette, defined once here.
+   primary carries structure (headings, buttons, active nav, links), accent
+   carries action (CTAs, highlights), and info/success/pending/danger name each
+   status. The legacy aliases ink/surface keep older markup on the new palette.
 --------------------------------------------------------------------------- */
 @theme {
   --font-sans: var(--font-poppins), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #0b4a6f;
-  --color-accent: #ff6b5a;
-  --color-surface: #eaf4fb;
+  --color-background: #EAF1FA;
+  --color-card: #FFFFFF;
+  --color-primary: #1C4E8F;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #F2A900;
+  --color-on-accent: #12263F;
+  --color-text: #12263F;
+  --color-muted: #566A85;
+  --color-border: #CFDCEC;
+  --color-soft: #DCE8F6;
+  --color-info: #2563B0;
+  --color-success: #2E7D4F;
+  --color-pending: #B97A00;
+  /* #B97A00 measures 3.6:1 on white (below AA for text); pending text chips use
+     this darker amber, which measures 4.9:1. Borders/tints keep the exact value. */
+  --color-pending-text: #9A6600;
+  --color-danger: #C0392B;
+
+  /* Legacy aliases so existing ink/surface markup lands on the new palette. */
+  --color-ink: #1C4E8F;
+  --color-surface: #EAF1FA;
 }
 
 /* ---------------------------------------------------------------------------
@@ -22,12 +40,28 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 150ms;
   --t-med: 250ms;
-  --shadow-sm: 0 1px 2px rgba(11, 74, 111, 0.08);
-  --shadow-md: 0 6px 18px rgba(11, 74, 111, 0.14);
-  --shadow-lg: 0 14px 34px rgba(11, 74, 111, 0.2);
+  --shadow-sm: 0 1px 2px rgba(18, 38, 63, 0.06);
+  --shadow-md: 0 4px 12px rgba(18, 38, 63, 0.1);
+  --shadow-lg: 0 10px 28px rgba(18, 38, 63, 0.14);
   /* Fully opaque stop for CSS masks: masks use the alpha channel, so any opaque
      palette colour works — white keeps black out of the stylesheet. */
   --mask-opaque: #ffffff;
+
+  /* One container box for the whole app: the header row, breadcrumbs, page
+     main, footer, landing sections, admin shell and auth pages all share these
+     two values, so every left/right edge lines up. */
+  --container-max: 1760px;
+  --container-pad: clamp(16px, 3vw, 48px);
+  /* Vertical rhythm on one scale. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* Header metrics. */
+  --header-h: 64px;
 }
 
 @layer base {
@@ -45,8 +79,8 @@
   body {
     /* Poppins carries Latin, Noto Sans Devanagari picks up Nepali glyphs. */
     font-family: var(--font-poppins), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--color-background);
+    color: var(--color-text);
     /* 100vh fallback for browsers without dvh (dynamic toolbar). */
     min-height: 100vh;
     min-height: 100dvh;
@@ -54,11 +88,10 @@
     overflow-wrap: anywhere;
   }
 
-  /* Media never pushes a container past its width. */
-  img,
-  svg,
-  video,
-  canvas {
+  /* Media never pushes a container past its width. Leaflet's own panes are
+     excluded: Leaflet sizes its tiles, marker icons and overlay SVG in exact
+     pixels, and this cap would squish them (see the .leaflet-container rule). */
+  :where(img, svg, video, canvas):not(.leaflet-container *) {
     max-width: 100%;
   }
 
@@ -83,7 +116,7 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+    color: var(--color-muted);
   }
 
   * {
@@ -123,13 +156,23 @@
    Leaflet — match the map chrome to the app instead of Leaflet's defaults.
 --------------------------------------------------------------------------- */
 .leaflet-container {
+  position: relative;
   font-family: var(--font-sans);
-  background: color-mix(in srgb, var(--color-ink) 6%, white);
+  background: var(--color-background);
+}
+
+/* Leaflet draws its panes at exact pixel sizes (tiles, divIcon svg, the overlay
+   renderer). The app's global media cap must never touch them. */
+.leaflet-container img,
+.leaflet-container svg,
+.leaflet-container canvas {
+  max-width: none !important;
+  max-height: none !important;
 }
 
 .leaflet-popup-content-wrapper {
   border-radius: 16px;
-  box-shadow: 0 12px 32px rgb(11 74 111 / 0.2);
+  box-shadow: 0 12px 32px rgb(28 78 143 / 0.2);
 }
 
 .leaflet-popup-content {
@@ -140,10 +183,25 @@
 }
 
 .leaflet-popup-tip {
-  box-shadow: 0 12px 32px rgb(11 74 111 / 0.2);
+  box-shadow: 0 12px 32px rgb(28 78 143 / 0.2);
 }
 
 .leaflet-bar a {
+  color: var(--color-ink);
+}
+
+/* Leaflet ships a default blue link colour and near-black popup chrome; keep
+   every map link, close button and control in the app palette. */
+.leaflet-container a {
+  color: var(--color-ink);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: rgba(28, 78, 143, 0.55);
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
   color: var(--color-ink);
 }
 
@@ -198,8 +256,16 @@
   height: calc(100dvh - 4rem);
 }
 
+/* The dashboard mini map: short enough to read on a phone, tall enough to hold
+   pins and their controls without crowding the card. */
+.map-frame-mini {
+  height: clamp(300px, 46vh, 460px);
+  height: clamp(300px, 46dvh, 460px);
+}
+
 /* Safe areas: notch/home-indicator padding for headers, bars, sheets and toasts.
-   max() keeps the normal padding when the inset is zero. */
+   The inline variant keeps the shared container gutter and only adds the notch
+   inset on top of it, so a header bar lines up with the body's .app-container. */
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -207,19 +273,23 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .safe-x {
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-}
-
-/* One app container shared by every non-landing page: fluid, capped, and clear
-   of the notch in landscape. */
-.app-container {
-  width: 100%;
-  max-width: 1760px;
-  margin-inline: auto;
-  padding-block: 1.5rem;
   padding-left: max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px));
   padding-right: max(clamp(16px, 3vw, 48px), env(safe-area-inset-right, 0px));
+}
+
+/* One app container shared by every surface: header, breadcrumbs, main, footer,
+   landing, admin shell and auth. Fluid, capped, and clear of the notch. */
+.app-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-left: max(var(--container-pad), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--container-pad), env(safe-area-inset-right, 0px));
+}
+
+/* Same box, no vertical padding — used where the caller owns its own rhythm. */
+.app-container-flush {
+  padding-block: 0;
 }
 
 /* iOS zooms the whole page when a focused control is under 16px. */
@@ -232,9 +302,9 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Map pins — teardrop divIcons built with inline SVG (no image files).
-   Drop-in plays once on mount, a soft pulse runs for high/critical pins, and
-   selecting a pin bounces it once. All motion is disabled by the
+   Map pins — the supplied pin artwork (public/map-pins/*.svg) rendered in a
+   divIcon. Drop-in plays once on mount, a soft pulse runs for high/critical
+   pins, and selecting a pin bounces it once. All motion is disabled by the
    prefers-reduced-motion rule above.
 --------------------------------------------------------------------------- */
 .sos-pin-wrap {
@@ -245,21 +315,45 @@
 .sos-pin {
   position: relative;
   display: block;
-  width: var(--pin-size);
+  width: var(--pin-w);
   height: var(--pin-h);
-  /* No drop-shadow: the custom SVG emblem sits on a transparent background. */
   transform-origin: 50% 100%;
   transition: transform 150ms ease;
 }
 
-.sos-pin-img {
+/* The pin image carries fixed px width/height; the `.leaflet-container .sos-pin`
+   chain outranks Leaflet's own `.leaflet-marker-pane img { width:auto }`, which
+   would otherwise size the image to its intrinsic 512px canvas. object-fit keeps
+   the artwork's own aspect inside the box. Motion lives on .sos-pin /
+   .sos-pin-bob, never on the Leaflet marker element. */
+.leaflet-container .sos-pin .sos-pin-img {
   display: block;
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
+  width: var(--pin-w);
+  height: var(--pin-h);
+  max-width: none;
+  max-height: none;
   object-fit: contain;
-  /* transparent — no white box, no ring, no halo around the emblem */
+}
+
+/* Severity dot in the pin's head: one report pin was supplied for every
+   severity, so the dot (coral for high/critical, navy otherwise) carries the
+   severity cue next to the size. */
+.sos-pin-sev {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: calc(var(--pin-h) * 0.34);
+  height: calc(var(--pin-h) * 0.34);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+}
+
+.sos-pin.is-high .sos-pin-sev {
+  background: var(--color-danger);
+}
+
+.sos-pin.is-moderate .sos-pin-sev {
+  background: var(--color-primary);
 }
 
 /* The gentle up-and-down bob. Each pin takes its index as a negative delay, so
@@ -318,12 +412,12 @@
   width: var(--cluster-size);
   height: var(--cluster-size);
   border-radius: 9999px;
-  background: var(--cluster-bg, #0b4a6f);
+  background: var(--cluster-bg, #1C4E8F);
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   border: 2px solid #ffffff;
-  box-shadow: 0 6px 16px rgba(11, 74, 111, 0.28);
+  box-shadow: 0 6px 16px rgba(28, 78, 143, 0.28);
   transition: transform 150ms var(--ease);
 }
 
@@ -331,23 +425,30 @@
   transform: scale(1.08);
 }
 
-/* Map control buttons: locate / fit all / fullscreen. */
+/* Map control buttons: zoom / locate / fit / fullscreen / attribution. */
 .sos-map-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   background: #ffffff;
-  color: #0b4a6f;
-  border: 1px solid rgba(11, 74, 111, 0.12);
-  box-shadow: 0 2px 8px rgba(11, 74, 111, 0.18);
+  color: #1C4E8F;
+  border: 1px solid rgba(28, 78, 143, 0.12);
+  box-shadow: 0 2px 8px rgba(28, 78, 143, 0.18);
   transition: background-color 150ms var(--ease);
 }
 
 .sos-map-btn:hover {
-  background: #eaf4fb;
+  background: #EAF1FA;
+}
+
+/* Short/compact maps fit a smaller control column (5 buttons at 34px + 4px). */
+.sos-map-btn-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
 }
 
 .sos-pin.is-pulse::before {
@@ -355,7 +456,7 @@
   position: absolute;
   inset: -22%;
   border-radius: 9999px;
-  background: rgba(255, 107, 90, 0.28);
+  background: rgba(192, 57, 43, 0.28);
   z-index: 0;
   animation: pin-pulse 2200ms ease-out infinite;
 }
@@ -414,23 +515,62 @@
   }
 }
 
-/* Problem-prone zone: a severity-coloured outline with a slow soft pulse on a
-   second circle. Reduced motion is handled globally by the prefers-reduced-motion
-   rule above, so the ring simply holds its first frame there. */
-.sos-zone-pulse {
-  animation: zone-pulse 3200ms ease-out infinite;
+/* ---------------------------------------------------------------------------
+   Event badge — a white pill with a coral ring holding the event type icon, so
+   approved events read as a different layer from report pins. */
+.sos-event-wrap {
+  background: transparent;
+  border: 0;
 }
 
-@keyframes zone-pulse {
-  0% {
-    stroke-opacity: 0.8;
-    stroke-width: 2;
-  }
-  70%,
-  100% {
-    stroke-opacity: 0;
-    stroke-width: 12;
-  }
+.sos-event-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--event-badge);
+  height: var(--event-badge);
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #F2A900;
+  color: #1C4E8F;
+  box-shadow: 0 4px 12px rgba(28, 78, 143, 0.22);
+  transition: transform 150ms var(--ease);
+}
+
+.sos-event-badge svg {
+  display: block;
+  width: 58%;
+  height: 58%;
+  max-width: none;
+  max-height: none;
+}
+
+.leaflet-marker-icon:hover .sos-event-badge {
+  transform: scale(1.08);
+}
+
+/* Event markers that use the supplied category pin artwork. Same fixed-px and
+   tip-anchor rules as report pins; the badge above is only the fallback for
+   categories with no supplied art (health_camp, other). */
+.sos-event-pin {
+  display: block;
+  width: var(--event-w);
+  height: var(--event-h);
+  transform-origin: 50% 100%;
+  transition: transform 150ms var(--ease);
+}
+
+.leaflet-container .sos-event-pin .sos-event-pin-img {
+  display: block;
+  width: var(--event-w);
+  height: var(--event-h);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+.leaflet-marker-icon:hover .sos-event-pin {
+  transform: scale(1.08);
 }
 
 /* Zone label: a white pill with a coral border, lifted above the zone's north
@@ -450,18 +590,18 @@
 .sos-zone-pill {
   display: inline-block;
   border-radius: 9999px;
-  border: 1.5px solid #ff6b5a;
+  border: 1.5px solid #F2A900;
   background: #ffffff;
   padding: 3px 10px;
   font-size: 11px;
   font-weight: 600;
-  color: #0b4a6f;
-  box-shadow: 0 6px 16px rgba(11, 74, 111, 0.18);
+  color: #1C4E8F;
+  box-shadow: 0 6px 16px rgba(28, 78, 143, 0.18);
 }
 
 /* Zones without a high/critical report read navy instead of coral. */
 .sos-zone-pill.is-moderate {
-  border-color: #0b4a6f;
+  border-color: #1C4E8F;
 }
 
 .sos-zone-short {
@@ -489,10 +629,10 @@
 @keyframes stepper-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 107, 90, 0.4);
+    box-shadow: 0 0 0 0 rgba(242, 169, 0, 0.4);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(255, 107, 90, 0);
+    box-shadow: 0 0 0 7px rgba(242, 169, 0, 0);
   }
 }
 
@@ -516,36 +656,16 @@
   }
 }
 
-/* Event pins now use the shared `.sos-pin` emblem (custom Map-Icons SVG), so the
-   old event-pin badge/tip rules are gone. */
-
-/* Today's event circles get a slow breath; reduced motion holds the first frame. */
-.event-zone-pulse {
-  animation: event-zone-pulse 3000ms ease-out infinite;
-}
-
-@keyframes event-zone-pulse {
-  0% {
-    stroke-opacity: 0.7;
-    stroke-width: 2;
-  }
-  70%,
-  100% {
-    stroke-opacity: 0;
-    stroke-width: 10;
-  }
-}
-
 /* ---------------------------------------------------------------------------
    Shared surface utilities — one card shape for the whole app.
 --------------------------------------------------------------------------- */
 @layer components {
   /* ---- Surfaces ---------------------------------------------------------- */
   .card {
-    border-radius: 1rem;
-    border: 1px solid rgba(11, 74, 111, 0.12);
-    background: #ffffff;
-    box-shadow: var(--shadow-sm), 0 10px 28px rgba(11, 74, 111, 0.06);
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
   }
 
   .card-hover {
@@ -610,34 +730,34 @@
   }
 
   .btn-primary {
-    background-color: var(--color-ink);
-    color: #ffffff;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
 
   .btn-cta {
     background-color: var(--color-accent);
-    color: #ffffff;
+    color: var(--color-on-accent);
   }
 
   .btn-outline {
-    background-color: #ffffff;
-    border-color: rgba(11, 74, 111, 0.25);
-    color: var(--color-ink);
+    background-color: transparent;
+    border-color: var(--color-border);
+    color: var(--color-primary);
   }
 
   .btn-ghost {
     background-color: transparent;
-    color: var(--color-ink);
+    color: var(--color-primary);
     box-shadow: none;
   }
 
   .btn-danger-soft {
-    background-color: rgba(255, 107, 90, 0.12);
-    border-color: rgba(255, 107, 90, 0.4);
-    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+    color: var(--color-danger);
   }
 
-  /* Clipped colour overlays: lighter navy on primary, deeper coral on cta. */
+  /* Clipped colour overlays: lighter fill on primary, deeper in on the gold cta. */
   .btn-primary::after,
   .btn-cta::after {
     content: "";
@@ -653,7 +773,7 @@
   }
 
   .btn-cta::after {
-    background: rgba(11, 74, 111, 0.12);
+    background: rgba(18, 38, 63, 0.12);
   }
 
   /* Arrow icons slide right on hover; the icon carries .btn-arrow. */
@@ -661,14 +781,14 @@
     transition: transform var(--t-fast) var(--ease);
   }
 
-  /* CSS-only click highlight: a soft radial flash while the button is pressed. */
+  /* CSS-only click highlight: a flat wash while the button is pressed. */
   .btn-ripple::before {
     content: "";
     position: absolute;
     inset: 0;
     opacity: 0;
     pointer-events: none;
-    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.32), transparent 62%);
+    background: rgba(255, 255, 255, 0.2);
     transition: opacity var(--t-fast) var(--ease);
   }
 
@@ -700,14 +820,14 @@
       opacity: 1;
     }
     .btn-outline:hover {
-      background-color: var(--color-surface);
-      border-color: rgba(11, 74, 111, 0.4);
+      background-color: var(--color-soft);
+      border-color: var(--color-primary);
     }
     .btn-ghost:hover {
-      background-color: rgba(11, 74, 111, 0.06);
+      background-color: var(--color-soft);
     }
     .btn-danger-soft:hover {
-      background-color: rgba(255, 107, 90, 0.18);
+      background-color: color-mix(in srgb, var(--color-danger) 16%, transparent);
     }
     .btn:hover .btn-arrow {
       transform: translateX(2px);
@@ -715,10 +835,10 @@
     .card-hover:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
-      border-color: rgba(11, 74, 111, 0.25);
+      border-color: var(--color-primary);
     }
     .row-hover:hover {
-      background-color: rgba(234, 244, 251, 0.7);
+      background-color: var(--color-soft);
     }
   }
 
@@ -775,7 +895,7 @@
 
   .field:focus {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(255, 107, 90, 0.18);
+    box-shadow: 0 0 0 3px rgba(242, 169, 0, 0.18);
     outline: none;
   }
 
@@ -788,16 +908,8 @@
   .skeleton {
     position: relative;
     overflow: hidden;
-    background-color: rgba(11, 74, 111, 0.08);
-  }
-
-  .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
-    animation: skeleton-shimmer 1400ms ease-in-out infinite;
+    background-color: var(--color-soft);
+    animation: skeleton-pulse 1400ms ease-in-out infinite;
   }
 
   /* ---- Scroll reveal ----------------------------------------------------- */
@@ -833,13 +945,17 @@
   }
 }
 
-@keyframes skeleton-shimmer {
-  to {
-    transform: translateX(100%);
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
 
-/* Reduced motion: no movement, no shimmer, no lift — colour changes stay. */
+/* Reduced motion: no pulse, no lift — colour changes stay. */
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
@@ -852,7 +968,7 @@
     transform: none;
   }
 
-  .skeleton::after {
+  .skeleton {
     animation: none;
   }
 }

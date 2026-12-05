@@ -51,20 +51,20 @@ export default function ForgotPasswordForm() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight text-ink">{t('Reset password')}</h1>
-      <p className="mt-1.5 text-sm text-ink/60">
+      <p className="mt-1.5 text-sm text-muted">
         {t("Enter your email address and we'll send you a link to set a new password.")}
       </p>
 
       {serverError ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-accent/40 bg-accent/10 p-3.5 text-sm text-ink">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-pending/50 bg-pending/10 p-3.5 text-sm text-ink">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(serverError)}
         </div>
       ) : null}
 
       {message ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-ink/20 bg-ink/5 p-3.5 text-sm text-ink">
-          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-border bg-ink/5 p-3.5 text-sm text-ink">
+          <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
           {t(message)}
         </div>
       ) : null}

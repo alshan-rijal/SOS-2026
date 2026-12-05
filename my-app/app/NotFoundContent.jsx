@@ -9,14 +9,14 @@ export default function NotFoundContent() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-4 py-16 text-center">
       <Logo />
-      <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-xl bg-ink/5 text-ink/50">
+      <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-xl bg-ink/5 text-muted">
         <Compass className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
       </span>
-      <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-ink/40">
+      <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-muted">
         {t('Error 404')}
       </p>
       <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">{t('Page not found')}</h1>
-      <p className="mt-2 max-w-md text-sm text-ink/60">
+      <p className="mt-2 max-w-md text-sm text-muted">
         {t('The page you were looking for does not exist or has moved.')}
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">

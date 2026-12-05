@@ -59,12 +59,12 @@ export default function AdminMap() {
         <div className="flex flex-wrap gap-2">
           {[{ key: 'all', label: 'All' }, ...ALL_STATUSES.map((key) => ({ key, label: statusLabel(key, lang) }))].map((chip) => (
             <button key={chip.key} type="button" onClick={() => setStatus(chip.key)} aria-pressed={status === chip.key}
-              className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${status === chip.key ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white text-ink/70'}`}>
+              className={`chip h-9 rounded-full border px-3 text-xs font-semibold ${status === chip.key ? 'border-ink bg-ink text-white' : 'border-border bg-white text-text'}`}>
               {chip.label}
             </button>
           ))}
         </div>
-        <p className="ml-auto flex items-center gap-1.5 text-xs text-ink/60">
+        <p className="ml-auto flex items-center gap-1.5 text-xs text-muted">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" /> {confidentialCount} {t('Confidential')}
         </p>
       </div>
@@ -80,7 +80,7 @@ export default function AdminMap() {
           )}
         </div>
       </section>
-      <p className="text-xs text-ink/55">{t('Confidential pins are ringed in coral and visible to admins only.')}</p>
+      <p className="text-xs text-muted">{t('Confidential pins are ringed in coral and visible to admins only.')}</p>
     </div>
   )
 }

@@ -34,7 +34,7 @@ export default function LandingBody({ device }) {
               <div className="hero-copy hero-rise hero-rise-1">
                 <h1 className="display-xl">
                   {t('Report a local problem.')}{' '}
-                  <span className="text-accent">{t("Follow it until it's fixed.")}</span>
+                  <span className="text-primary">{t("Follow it until it's fixed.")}</span>
                 </h1>
 
                 <p className="hero-lede">
@@ -81,8 +81,8 @@ export default function LandingBody({ device }) {
 
                 <ul className="hero-reassurance">
                   {REASSURANCE.map(({ icon: Icon, label }) => (
-                    <li key={label} className="flex items-center gap-2 text-xs font-medium text-ink/65">
-                      <Icon className="h-4 w-4 shrink-0 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
+                    <li key={label} className="flex items-center gap-2 text-xs font-medium text-muted">
+                      <Icon className="h-4 w-4 shrink-0 text-muted" strokeWidth={2.2} aria-hidden="true" />
                       {t(label)}
                     </li>
                   ))}
@@ -100,7 +100,7 @@ export default function LandingBody({ device }) {
         <div className="landing-container">
           <p className="eyebrow">{t('The cost of waiting')}</p>
           <h2 className="display mt-5 max-w-3xl">{t('Problems get noticed, then forgotten.')}</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t(
               'Everyone can see the broken streetlight, the blocked drain, the crater in the road. Knowing about it was never the hard part — keeping it visible until it is fixed is.'
             )}
@@ -143,7 +143,7 @@ export default function LandingBody({ device }) {
           <h2 className="display mt-5 max-w-3xl">
             {t('One public record instead of scattered complaints.')}
           </h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t(
               'Sajha Pahal turns scattered complaints into one public, trackable record that anyone can check, verify and follow.'
             )}
@@ -162,7 +162,7 @@ export default function LandingBody({ device }) {
                     </span>
                     {t(title)}
                   </h3>
-                  <p className="text-sm leading-relaxed text-ink/65">{t(text)}</p>
+                  <p className="text-sm leading-relaxed text-muted">{t(text)}</p>
                   <div className="mt-auto pt-2">
                     <FeatureMock kind={mock} t={t} />
                   </div>
@@ -178,7 +178,7 @@ export default function LandingBody({ device }) {
         <div className="landing-container">
           <p className="eyebrow">{t('How a report moves')}</p>
           <h2 className="display mt-5 max-w-3xl">{t('Five steps, each one written down.')}</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t(
               'Status is not a label on a wall. Every move is stamped with a date, and a report that cannot be fixed always carries a reason.'
             )}
@@ -186,10 +186,10 @@ export default function LandingBody({ device }) {
 
           <ol className="stagger mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {STATUS_JOURNEY.map(({ status, text }, index) => (
-              <li key={status} className="card card-hover flex flex-col gap-3 p-5">
-                <span className="text-xs font-bold text-ink/40">{String(index + 1).padStart(2, '0')}</span>
+              <li key={status} className="card card-hover flex flex-col gap-3 p-[clamp(16px,2vw,24px)]">
+                <span className="text-xs font-bold text-muted">{String(index + 1).padStart(2, '0')}</span>
                 <StatusBadge status={status} />
-                <p className="text-sm leading-relaxed text-ink/65">{t(text)}</p>
+                <p className="text-sm leading-relaxed text-muted">{t(text)}</p>
               </li>
             ))}
           </ol>
@@ -204,7 +204,7 @@ export default function LandingBody({ device }) {
         <div className="landing-container">
           <p className="eyebrow">{t('How it works')}</p>
           <h2 className="display mt-5 max-w-3xl">{t('Three steps, and the record is public.')}</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/65 sm:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t(
               'From spotting something to watching it close — no forms to print and no office to visit.'
             )}
@@ -215,16 +215,16 @@ export default function LandingBody({ device }) {
               <li key={title} className="step-card">
                 <div className="flex items-center justify-between gap-3">
                   <span className="step-number">{index + 1}</span>
-                  <Icon className="h-5 w-5 text-accent" strokeWidth={2.2} aria-hidden="true" />
+                  <Icon className="h-5 w-5 text-primary" strokeWidth={2.2} aria-hidden="true" />
                 </div>
                 <h3 className="mt-6 text-base font-semibold text-ink">{t(title)}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/65">{t(text)}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{t(text)}</p>
               </li>
             ))}
           </ol>
 
-          <p className="mt-10 flex items-start gap-3 text-sm font-medium leading-relaxed text-ink/75">
-            <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+          <p className="mt-10 flex items-start gap-3 text-sm font-medium leading-relaxed text-text">
+            <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.2} aria-hidden="true" />
             {t(
               'No fees. No long forms. A report is public from the moment you submit it, so it cannot disappear into a private file. Still deciding? The answers are just below.'
             )}
@@ -240,12 +240,12 @@ export default function LandingBody({ device }) {
 
           <div className="stagger mt-12 grid gap-5 md:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="card card-hover flex flex-col gap-3 p-6">
+              <article key={title} className="card card-hover flex flex-col gap-3 p-[clamp(16px,2vw,24px)]">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink/5 text-ink">
                   <Icon className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
                 </span>
                 <h3 className="text-base font-semibold text-ink">{t(title)}</h3>
-                <p className="text-sm leading-relaxed text-ink/65">{t(text)}</p>
+                <p className="text-sm leading-relaxed text-muted">{t(text)}</p>
               </article>
             ))}
           </div>
@@ -257,7 +257,7 @@ export default function LandingBody({ device }) {
         <div className="landing-container">
           <div className="mx-auto mb-10 max-w-xl text-center md:mb-12">
             <h2 className="display">{t('Straight answers, before you report.')}</h2>
-            <p className="mx-auto mt-4 max-w-[52ch] text-sm leading-relaxed text-ink/65 sm:text-base">
+            <p className="mx-auto mt-4 max-w-[52ch] text-sm leading-relaxed text-muted sm:text-base">
               {t(
                 'Sajha Pahal is a public record, not a repair crew. Here is exactly what it does, and who does the digging.'
               )}
