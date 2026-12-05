@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Lock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 
 /**
  * Shown instead of a create form when the viewer is an admin. Server pages
@@ -16,11 +17,20 @@ export default function AdminBlockedCard({
 }) {
   const { t } = useLanguage()
   const router = useRouter()
+  const confirm = useConfirm()
 
   async function signOut() {
-    await createClient().auth.signOut()
-    router.push('/')
-    router.refresh()
+    await confirm({
+      title: t('Sign out'),
+      message: t('Are you sure you want to log out?'),
+      confirmText: t('Sign out'),
+      danger: true,
+      onConfirm: async () => {
+        await createClient().auth.signOut()
+        router.push('/')
+        router.refresh()
+      },
+    })
   }
 
   return (

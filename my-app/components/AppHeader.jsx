@@ -26,6 +26,7 @@ import Logo from '@/components/Logo'
 import Avatar from '@/components/Avatar'
 import LanguageToggle from '@/components/LanguageToggle'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -98,6 +99,7 @@ function RouteWatcher({ onChange }) {
 
 function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin, onClose }) {
   const { t } = useLanguage()
+  const confirm = useConfirm()
   const itemRefs = useRef([])
   const router = useRouter()
 
@@ -110,10 +112,18 @@ function AccountPopup({ id, open, displayName, email, avatarUrl, stats, isAdmin,
 
   async function handleLogout() {
     const supabase = createClient()
-    await supabase.auth.signOut()
-    onClose()
-    router.push('/')
-    router.refresh()
+    await confirm({
+      title: t('Log out'),
+      message: t('Are you sure you want to log out?'),
+      confirmText: t('Log out'),
+      danger: true,
+      onConfirm: async () => {
+        await supabase.auth.signOut()
+        onClose()
+        router.push('/')
+        router.refresh()
+      },
+    })
   }
 
   function handleKeyDown(event) {

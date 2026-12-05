@@ -15,6 +15,7 @@ import EmptyState from '@/components/EmptyState'
 import ErrorCard from '@/components/admin/ErrorCard'
 import Modal from '@/components/admin/Modal'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 
 /**
  * Events waiting for review. The review state lives on the `events` row itself
@@ -27,6 +28,7 @@ export default function AdminEvents() {
   const { t, lang } = useLanguage()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
+  const confirm = useConfirm()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -86,9 +88,19 @@ export default function AdminEvents() {
       router.refresh()
     } catch (err) {
       setActionError(describeError(err, `admin event ${decision}`).message)
+      throw err
     } finally {
       setBusyId(null)
     }
+  }
+
+  async function confirmApprove(row) {
+    await confirm({
+      title: t('Approve this event?'),
+      message: row.title,
+      confirmText: t('Approve'),
+      onConfirm: () => decide(row, 'approve'),
+    })
   }
 
   function submitReject() {
@@ -97,7 +109,8 @@ export default function AdminEvents() {
       setActionError(t('At least 10 characters.'))
       return
     }
-    decide(rejecting, 'reject', reason)
+    // The reason modal stays open on failure; the error is shown inline.
+    decide(rejecting, 'reject', reason).catch(() => {})
   }
 
   return (
@@ -142,7 +155,7 @@ export default function AdminEvents() {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => decide(row, 'approve')}
+                    onClick={() => confirmApprove(row)}
                     className="btn btn-primary px-3.5 disabled:opacity-50"
                   >
                     {busy ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />}
@@ -174,6 +187,7 @@ export default function AdminEvents() {
               {t('Cancel')}
             </button>
             <button type="button" onClick={submitReject} disabled={busyId === rejecting?.id} className="btn btn-cta px-4 disabled:opacity-50">
+              {busyId === rejecting?.id ? <span className="btn-spinner" aria-hidden="true" /> : null}
               {t('Reject event')}
             </button>
           </>

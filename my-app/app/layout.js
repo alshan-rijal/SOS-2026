@@ -1,5 +1,7 @@
 import { Poppins, Noto_Sans_Devanagari } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageContext";
+import { ToastProvider } from "@/components/Toast";
+import { ConfirmProvider } from "@/components/ConfirmDialog";
 // Leaflet's own stylesheet first, so the app's rules (and its media/Leaflet
 // isolation) always win the cascade.
 import "leaflet/dist/leaflet.css";
@@ -46,7 +48,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${poppins.variable} ${devanagari.variable} h-full`}>
       <body className="antialiased min-h-full flex flex-col">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <ToastProvider>
+            <ConfirmProvider>{children}</ConfirmProvider>
+          </ToastProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

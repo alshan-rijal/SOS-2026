@@ -50,8 +50,15 @@ import { Field, inputClass, inputIdle, inputInvalid } from '@/components/Field'
 import EmptyState from '@/components/EmptyState'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
+import { useToast } from '@/components/Toast'
+import { checkImageFile, revealFirstError } from '@/lib/formFeedback'
 
 const STATUS_FILTERS = ['all', 'reported', 'under_verification', 'in_progress', 'fixed', 'cannot_fix']
+
+// Profile photo limit, mirrored from lib/reports.js uploadAvatar.
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024
+const MAX_AVATAR_LABEL = '2 MB'
 
 // Tabs mirror the account menu in the header.
 const TABS = [
@@ -186,6 +193,8 @@ export default function ProfileView() {
   const supabase = createClient()
   const { t, lang } = useLanguage()
   const { isAdmin } = usePermissions()
+  const confirm = useConfirm()
+  const toast = useToast()
 
   const [user, setUser] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -277,13 +286,20 @@ export default function ProfileView() {
     }
     if (bio.length > 280) nextErrors.bio = t('Keep your bio under 280 characters.')
     setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
+    return nextErrors
   }
 
   async function handleSave(event) {
     event.preventDefault()
     setSaveError('')
-    if (!validate() || !user) return
+    const nextErrors = validate()
+    if (!user) return
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, ['fullName', 'phone', 'bio'])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(first)
+      return
+    }
 
     setSaveState('saving')
     const values = {
@@ -309,6 +325,26 @@ export default function ProfileView() {
   async function handleAvatarChange(event) {
     const file = event.target.files?.[0]
     if (!file || !user) return
+
+    // Reject a bad photo before any request, same limits as uploadAvatar().
+    const problem = checkImageFile(file, MAX_AVATAR_BYTES, MAX_AVATAR_LABEL)
+    if (problem) {
+      const message =
+        problem.type === 'size'
+          ? t('{name} is {size}. Maximum is {max}.', {
+              name: file.name,
+              size: problem.size,
+              max: problem.max,
+            })
+          : t('Please choose an image file.')
+      setSaveState('error')
+      setSaveError(message)
+      toast.error(message)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      revealFirstError({ avatar: message }, ['avatar'])
+      return
+    }
+
     setIsUploading(true)
     setSaveError('')
     try {
@@ -319,6 +355,7 @@ export default function ProfileView() {
     } catch (err) {
       setSaveState('error')
       setSaveError(err?.message || t('Could not upload the photo.'))
+      toast.error(err?.message || t('Could not upload the photo.'))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -329,11 +366,17 @@ export default function ProfileView() {
     event.preventDefault()
     setPasswordError('')
     if (newPassword.length < 8) {
-      setPasswordError(t('Password must be at least 8 characters.'))
+      const message = t('Password must be at least 8 characters.')
+      setPasswordError(message)
+      toast.error(message)
+      revealFirstError({ newPassword: message }, ['newPassword'])
       return
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError(t('The two passwords do not match.'))
+      const message = t('The two passwords do not match.')
+      setPasswordError(message)
+      toast.error(message)
+      revealFirstError({ confirmPassword: message }, ['confirmPassword'])
       return
     }
 
@@ -342,6 +385,7 @@ export default function ProfileView() {
     if (error) {
       setPasswordState('error')
       setPasswordError(error.message)
+      toast.error(error.message)
       return
     }
     setPasswordState('saved')
@@ -350,25 +394,47 @@ export default function ProfileView() {
   }
 
   async function handleSignOut() {
-    setIsSigningOut(true)
-    await supabase.auth.signOut()
-    router.push('/login')
-    router.refresh()
+    await confirm({
+      title: t('Log out'),
+      message: t('Are you sure you want to log out?'),
+      confirmText: t('Log out'),
+      danger: true,
+      onConfirm: async () => {
+        setIsSigningOut(true)
+        const { error } = await supabase.auth.signOut()
+        if (error) {
+          setIsSigningOut(false)
+          throw error
+        }
+        router.push('/login')
+        router.refresh()
+      },
+    })
   }
 
   async function handleEventAction(action, event) {
-    setEventError('')
-    setBusyEvent(event.id)
-    try {
-      if (action === 'withdraw') await withdraw(event.id)
-      else await cancel(event.id)
-      const events = await listMyEvents()
-      setMyEvents(events)
-    } catch (err) {
-      setEventError(eventsErrorMessage(err))
-    } finally {
-      setBusyEvent(null)
-    }
+    await confirm({
+      title: action === 'withdraw' ? t('Withdraw') : t('Cancel event'),
+      message: t('Are you sure?'),
+      confirmText: action === 'withdraw' ? t('Withdraw') : t('Cancel event'),
+      danger: true,
+      onConfirm: async () => {
+        setEventError('')
+        setBusyEvent(event.id)
+        try {
+          if (action === 'withdraw') await withdraw(event.id)
+          else await cancel(event.id)
+          const events = await listMyEvents()
+          setMyEvents(events)
+        } catch (err) {
+          const message = eventsErrorMessage(err)
+          setEventError(message)
+          throw err
+        } finally {
+          setBusyEvent(null)
+        }
+      },
+    })
   }
 
   const activity = useMemo(() => {

@@ -20,10 +20,12 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import DbNotice from '@/components/admin/DbNotice'
 import ErrorCard from '@/components/admin/ErrorCard'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 
 export default function AdminQueue() {
   const { t, lang } = useLanguage()
   const supabase = useMemo(() => createClient(), [])
+  const confirm = useConfirm()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(null)
@@ -69,6 +71,7 @@ export default function AdminQueue() {
       await load()
     } catch (err) {
       setError(describeError(err, 'verify report'))
+      throw err
     } finally {
       setBusy(null)
     }
@@ -82,9 +85,29 @@ export default function AdminQueue() {
       await load()
     } catch (err) {
       setError(describeError(err, 'reject duplicate'))
+      throw err
     } finally {
       setBusy(null)
     }
+  }
+
+  function confirmVerify(row) {
+    return confirm({
+      title: t('Verify this report?'),
+      message: row.title,
+      confirmText: t('Verify'),
+      onConfirm: () => verify(row),
+    })
+  }
+
+  function confirmRejectDuplicate(row) {
+    return confirm({
+      title: t('Reject this report as a duplicate?'),
+      message: row.title,
+      confirmText: t('Reject as duplicate'),
+      danger: true,
+      onConfirm: () => rejectDuplicate(row),
+    })
   }
 
   return (
@@ -131,11 +154,11 @@ export default function AdminQueue() {
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => verify(row)} disabled={busy === row.id || workflowReady !== true} aria-busy={busy === row.id}
+                <button type="button" onClick={() => confirmVerify(row)} disabled={busy === row.id || workflowReady !== true} aria-busy={busy === row.id}
                   className="btn btn-primary px-3.5">
                   {busy === row.id ? <span className="btn-spinner" aria-hidden="true" /> : <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />} {t('Verify')}
                 </button>
-                <button type="button" onClick={() => rejectDuplicate(row)} disabled={busy === row.id || workflowReady !== true}
+                <button type="button" onClick={() => confirmRejectDuplicate(row)} disabled={busy === row.id || workflowReady !== true}
                   className="btn btn-outline px-3.5">
                   <Copy className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" /> {t('Reject as duplicate')}
                 </button>

@@ -31,6 +31,8 @@ import { EVENT_TYPES, eventTypeMeta } from '@/components/EventTypeIcon'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { Field, inputClass, inputIdle, inputInvalid } from '@/components/Field'
 import { useLanguage } from '@/components/LanguageContext'
+import { useToast } from '@/components/Toast'
+import { checkImageFile, formatBytes, revealFieldError, revealFirstError } from '@/lib/formFeedback'
 
 const ItahariMap = dynamic(() => import('@/components/ItahariMap'), {
   ssr: false,
@@ -129,6 +131,7 @@ export default function EventForm() {
   const editId = searchParams.get('edit')
   const { t } = useLanguage()
   const { isAdmin } = usePermissions()
+  const toast = useToast()
 
   const [user, setUser] = useState(undefined) // undefined = loading, null = signed out
   const [todayDate, setTodayDate] = useState('')
@@ -336,11 +339,26 @@ export default function EventForm() {
     }
     if (current === 5 && !confirm) next.confirm = t('Please confirm before submitting.')
     setErrors(next)
-    return Object.keys(next).length === 0
+    return next
+  }
+
+  // Field key -> element id order per step, for scroll/focus on the first error.
+  const STEP_FIELDS = {
+    1: ['type'],
+    2: ['title', 'description', 'eventDate', 'startTime', 'endTime', 'maxParticipants'],
+    3: ['location', 'address'],
+    4: ['contactName', 'contactPhone', 'contactEmail'],
+    5: ['confirm'],
   }
 
   function goNext() {
-    if (!validateStep(step)) return
+    const nextErrors = validateStep(step)
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, STEP_FIELDS[step])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(first)
+      return
+    }
     setStep((current) => Math.min(5, current + 1))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -353,12 +371,20 @@ export default function EventForm() {
   function handleCoverChange(event) {
     const file = event.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) {
-      setFormError(t('Please choose an image file.'))
-      return
-    }
-    if (file.size > MAX_COVER_BYTES) {
-      setFormError(t('Cover photos must be 1 MB or smaller.'))
+    const problem = checkImageFile(file, MAX_COVER_BYTES, '1 MB')
+    if (problem) {
+      const message =
+        problem.type === 'size'
+          ? t('{name} is {size}. Maximum is {max}.', {
+              name: file.name,
+              size: problem.size,
+              max: problem.max,
+            })
+          : t('Please choose an image file.')
+      setFormError(message)
+      toast.error(message)
+      if (coverInputRef.current) coverInputRef.current.value = ''
+      revealFieldError('cover')
       return
     }
     setFormError('')
@@ -377,11 +403,23 @@ export default function EventForm() {
     const file = event.target.files?.[0]
     if (!file) return
     if (file.size > MAX_DOC_BYTES) {
-      setFormError(t('Documents must be 5 MB or smaller.'))
+      const message = t('{name} is {size}. Maximum is {max}.', {
+        name: file.name,
+        size: formatBytes(file.size),
+        max: '5 MB',
+      })
+      setFormError(message)
+      toast.error(message)
+      if (docInputRef.current) docInputRef.current.value = ''
+      revealFieldError('document')
       return
     }
     if (!(file.type === 'application/pdf' || file.type.startsWith('image/'))) {
-      setFormError(t('Documents must be a PDF or an image.'))
+      const message = t('Documents must be a PDF or an image.')
+      setFormError(message)
+      toast.error(message)
+      if (docInputRef.current) docInputRef.current.value = ''
+      revealFieldError('document')
       return
     }
     setFormError('')
@@ -421,9 +459,17 @@ export default function EventForm() {
     // Enforce the admin rule before any request.
     if (isAdmin) {
       setFormError(t(ADMIN_BLOCKED_MESSAGE))
+      toast.error(t(ADMIN_BLOCKED_MESSAGE))
       return
     }
-    if (!validateStep(5) || !user || isSubmitting) return
+    const nextErrors = validateStep(5)
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, STEP_FIELDS[5])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(first)
+      return
+    }
+    if (!user || isSubmitting) return
 
     setIsSubmitting(true)
     setFormError('')
@@ -470,7 +516,9 @@ export default function EventForm() {
       if (process.env.NODE_ENV === 'development') {
         console.error('[Event Upload Error]', err)
       }
-      setFormError(eventsErrorMessage(err))
+      const message = eventsErrorMessage(err)
+      setFormError(message)
+      toast.error(message)
       setIsSubmitting(false)
     }
   }
@@ -1164,6 +1212,7 @@ export default function EventForm() {
             <label className="mt-5 flex items-start gap-3 rounded-xl border border-border bg-white p-3.5">
               <input
                 type="checkbox"
+                id="confirm"
                 checked={confirm}
                 onChange={(event) => {
                   setConfirm(event.target.checked)
@@ -1220,7 +1269,11 @@ export default function EventForm() {
               disabled={isSubmitting}
               className="btn btn-cta justify-center px-5"
             >
-              <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              {isSubmitting ? (
+                <span className="btn-spinner" aria-hidden="true" />
+              ) : (
+                <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+              )}
               {isSubmitting
                 ? t('Submitting…')
                 : editId

@@ -36,6 +36,7 @@ import Modal from '@/components/admin/Modal'
 import DbNotice from '@/components/admin/DbNotice'
 import ErrorCard from '@/components/admin/ErrorCard'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 
 const ItahariMap = dynamic(() => import('@/components/ItahariMap'), {
   ssr: false,
@@ -50,6 +51,7 @@ export default function AdminReportReview({ reportId }) {
   const { t, lang } = useLanguage()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
+  const confirm = useConfirm()
 
   const [report, setReport] = useState(null)
   const [history, setHistory] = useState([])
@@ -63,12 +65,10 @@ export default function AdminReportReview({ reportId }) {
 
   // Dialog state
   const [statusModal, setStatusModal] = useState(null) // target status or null
-  const [deleteModal, setDeleteModal] = useState(false)
   const [reasonPreset, setReasonPreset] = useState('')
   const [reasonText, setReasonText] = useState('')
   const [publicNote, setPublicNote] = useState('')
   const [internalNote, setInternalNote] = useState('')
-  const [deleteReason, setDeleteReason] = useState('')
   const [toast, setToast] = useState(null) // { message, prevStatus }
 
   const load = useCallback(async (guard) => {
@@ -242,20 +242,22 @@ export default function AdminReportReview({ reportId }) {
   }
 
   async function confirmDelete() {
-    setBusy(true)
-    try {
-      await logAdminAction(supabase, {
-        action: 'report.delete',
-        entity: 'report',
-        entityId: reportId,
-        details: { reason: deleteReason.trim() || null, title: report.title },
-      })
-      await deleteReport(supabase, reportId)
-      router.push('/admin/reports')
-    } catch (err) {
-      setError(describeError(err, 'delete report'))
-      setBusy(false)
-    }
+    await confirm({
+      title: t('Delete this report?'),
+      message: t('This cannot be undone.'),
+      confirmText: t('Delete'),
+      danger: true,
+      onConfirm: async () => {
+        await logAdminAction(supabase, {
+          action: 'report.delete',
+          entity: 'report',
+          entityId: reportId,
+          details: { title: report.title },
+        })
+        await deleteReport(supabase, reportId)
+        router.push('/admin/reports')
+      },
+    })
   }
 
   if (loading) {
@@ -440,7 +442,7 @@ export default function AdminReportReview({ reportId }) {
           </section>
 
           <section className="card p-[clamp(16px,2vw,24px)]">
-            <button type="button" onClick={() => setDeleteModal(true)} disabled={busy}
+            <button type="button" onClick={confirmDelete} disabled={busy}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-danger/50 px-3.5 text-sm font-semibold text-danger hover:bg-danger/10 disabled:opacity-50">
               <Trash2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
               {t('Delete report')}
@@ -507,27 +509,6 @@ export default function AdminReportReview({ reportId }) {
             <span className="text-xs font-normal text-muted">{t('Optional. Only other admins see this.')}</span>
           </label>
         </div>
-      </Modal>
-
-      {/* Delete dialog */}
-      <Modal
-        open={deleteModal}
-        title={t('Delete this report?')}
-        onClose={() => setDeleteModal(false)}
-        footer={
-          <>
-            <button type="button" onClick={() => setDeleteModal(false)} className="btn btn-outline px-4">{t('Cancel')}</button>
-            <button type="button" onClick={confirmDelete} disabled={busy}
-              className="btn btn-cta px-4">{t('Delete')}</button>
-          </>
-        }
-      >
-        <p className="text-sm text-text">{t('This cannot be undone.')}</p>
-        <label className="mt-3 flex flex-col gap-1 text-sm font-semibold text-ink">
-          {t('Reason for deleting')}
-          <textarea value={deleteReason} onChange={(e) => setDeleteReason(e.target.value)} rows={2}
-            className="rounded-xl border border-border bg-white px-3 py-2 text-sm font-normal text-ink focus:border-accent focus:outline-none" />
-        </label>
       </Modal>
 
       {/* Undo toast */}

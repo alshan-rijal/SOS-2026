@@ -223,6 +223,23 @@ const NE_CORE = {
   'Documents must be 5 MB or smaller.': 'कागजात ५ MB वा सानो हुनुपर्छ।',
   'Documents must be a PDF or an image.': 'कागजात PDF वा तस्बिर हुनुपर्छ।',
 
+  // Confirmation dialog, toasts and file-size feedback
+  'Please confirm': 'कृपया पुष्टि गर्नुहोस्',
+  'Are you sure?': 'के तपाईं निश्चित हुनुहुन्छ?',
+  'Are you sure you want to log out?': 'के तपाईं लग आउट गर्न निश्चित हुनुहुन्छ?',
+  Approve: 'स्वीकृत गर्नुहोस्',
+  Reject: 'अस्वीकार गर्नुहोस्',
+  'Approve this event?': 'यो कार्यक्रम स्वीकृत गर्ने?',
+  'Reject this event?': 'यो कार्यक्रम अस्वीकार गर्ने?',
+  'Verify this report?': 'यो रिपोर्ट प्रमाणित गर्ने?',
+  'Reject this report as a duplicate?': 'यो रिपोर्ट दोहोरो भनी अस्वीकार गर्ने?',
+  '{name} is {size}. Maximum is {max}.': '{name} {size} छ। अधिकतम {max} हो।',
+  'Something went wrong. Please try again.': 'केही गलत भयो। कृपया पुनः प्रयास गर्नुहोस्।',
+  'You have unsaved changes. Leave without saving?':
+    'तपाईंका सुरक्षित नगरिएका परिवर्तनहरू छन्। सुरक्षित नगरी छोड्ने?',
+  'Discard changes': 'परिवर्तनहरू खारेज गर्नुहोस्',
+  'This cannot be undone.': 'यो पूर्ववत गर्न सकिँदैन।',
+
   // Map chrome
   Legend: 'संकेत',
   Severity: 'गम्भीरता',

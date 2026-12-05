@@ -33,6 +33,12 @@ import { usePermissions } from '@/lib/permissions'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import { Field, inputClass, inputIdle, inputInvalid } from '@/components/Field'
 import { useLanguage } from '@/components/LanguageContext'
+import { useToast } from '@/components/Toast'
+import { checkImageFile, revealFieldError, revealFirstError } from '@/lib/formFeedback'
+
+// Report photo limit, mirrored from lib/reports.js uploadReportImage.
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_LABEL = '5 MB'
 
 const ItahariMap = dynamic(() => import('@/components/ItahariMap'), {
   ssr: false,
@@ -44,6 +50,7 @@ export default function ReportForm() {
   const supabase = createClient()
   const { t, lang } = useLanguage()
   const { isAdmin } = usePermissions()
+  const toast = useToast()
 
   const [user, setUser] = useState(undefined) // undefined = loading, null = signed out
   const [reporterName, setReporterName] = useState('')
@@ -132,7 +139,7 @@ export default function ReportForm() {
     if (!description.trim()) nextErrors.description = t('Please describe the problem.')
     if (!locationName.trim()) nextErrors.locationName = t('Please enter the location.')
     setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
+    return nextErrors
   }
 
   function clearError(field) {
@@ -142,8 +149,21 @@ export default function ReportForm() {
   function handleFileChange(event) {
     const selected = event.target.files?.[0]
     if (!selected) return
-    if (!selected.type.startsWith('image/')) {
-      setFormError('Please choose an image file.')
+    // Reject a bad photo immediately, before any upload attempt.
+    const problem = checkImageFile(selected, MAX_IMAGE_BYTES, MAX_IMAGE_LABEL)
+    if (problem) {
+      const message =
+        problem.type === 'size'
+          ? t('{name} is {size}. Maximum is {max}.', {
+              name: selected.name,
+              size: problem.size,
+              max: problem.max,
+            })
+          : t('Please choose an image file.')
+      setFormError(message)
+      toast.error(message)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      revealFieldError('photo')
       return
     }
     setFormError('')
@@ -177,10 +197,18 @@ export default function ReportForm() {
     // Enforce the same rule the database enforces, before any request.
     if (isAdmin) {
       setFormError(t(ADMIN_BLOCKED_MESSAGE))
+      toast.error(t(ADMIN_BLOCKED_MESSAGE))
       return
     }
     setFormError('')
-    if (!validate() || !user) return
+    const nextErrors = validate()
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, ['title', 'category', 'description', 'locationName'])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(first)
+      return
+    }
+    if (!user) return
 
     setIsSubmitting(true)
     const reportId = crypto.randomUUID()
@@ -213,11 +241,12 @@ export default function ReportForm() {
 
       router.push(`/reports/${reportId}?created=1`)
     } catch (err) {
-      setFormError(
+      const message =
         err?.message === 'Images must be 5 MB or smaller.'
           ? err.message
           : reportErrorMessage(err, 'report form')
-      )
+      setFormError(message)
+      toast.error(message)
       setIsSubmitting(false)
     }
   }
@@ -554,7 +583,11 @@ export default function ReportForm() {
             disabled={isSubmitting}
             className="btn btn-cta justify-center px-5"
           >
-            <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            {isSubmitting ? (
+              <span className="btn-spinner" aria-hidden="true" />
+            ) : (
+              <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+            )}
             {isSubmitting ? t('Submitting…') : t('Submit report')}
           </button>
         </div>

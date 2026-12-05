@@ -8,6 +8,9 @@ import { createClient } from '@/lib/supabase/client'
 import Logo from '@/components/Logo'
 import LanguageToggle from '@/components/LanguageToggle'
 import { useLanguage } from '@/components/LanguageContext'
+import { useToast } from '@/components/Toast'
+import { useConfirm } from '@/components/ConfirmDialog'
+import { revealFirstError } from '@/lib/formFeedback'
 
 const GENERIC_ERROR = 'Invalid ID or password, or this account is not an admin.'
 const MAX_ATTEMPTS = 5
@@ -26,6 +29,8 @@ export default function AdminLoginForm() {
   const searchParams = useSearchParams()
   const supabase = useMemo(() => createClient(), [])
   const emailRef = useRef(null)
+  const toast = useToast()
+  const confirm = useConfirm()
 
   const nextPath = safeNext(searchParams.get('next'))
 
@@ -83,14 +88,20 @@ export default function AdminLoginForm() {
     if (!email.trim()) next.email = 'Enter your email.'
     if (!password) next.password = 'Enter your password.'
     setErrors(next)
-    return Object.keys(next).length === 0
+    return next
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
     if (locked) return
     setServerError('')
-    if (!validate()) return
+    const nextErrors = validate()
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, ['email', 'password'])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(t(first))
+      return
+    }
 
     setIsLoading(true)
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -124,6 +135,7 @@ export default function AdminLoginForm() {
 
   function handleFailure() {
     setServerError(GENERIC_ERROR)
+    toast.error(t(GENERIC_ERROR))
     setAttempts((previous) => {
       const next = previous + 1
       if (next >= MAX_ATTEMPTS) {
@@ -165,9 +177,17 @@ export default function AdminLoginForm() {
             <button
               type="button"
               onClick={async () => {
-                await supabase.auth.signOut()
-                setNonAdmin(false)
-                setChecking(false)
+                await confirm({
+                  title: t('Sign out'),
+                  message: t('Are you sure you want to log out?'),
+                  confirmText: t('Sign out'),
+                  danger: true,
+                  onConfirm: async () => {
+                    await supabase.auth.signOut()
+                    setNonAdmin(false)
+                    setChecking(false)
+                  },
+                })
               }}
               className="h-10 w-full rounded-xl border border-ink bg-white text-sm font-semibold text-ink hover:bg-surface"
             >
@@ -204,6 +224,7 @@ export default function AdminLoginForm() {
                 <span className="mb-1.5 block text-sm font-semibold text-ink">{t('Admin ID (email)')}</span>
                 <input
                   ref={emailRef}
+                  id="email"
                   type="email"
                   autoComplete="username"
                   value={email}
@@ -267,7 +288,11 @@ export default function AdminLoginForm() {
                 disabled={isLoading || locked}
                 className="btn btn-primary h-11 w-full"
               >
-                <LogIn className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                {isLoading ? (
+                  <span className="btn-spinner" aria-hidden="true" />
+                ) : (
+                  <LogIn className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                )}
                 {isLoading ? t('Signing in…') : locked ? t('Too many attempts. Try again in {n}s.', { n: lockSeconds }) : t('Sign in')}
               </button>
             </form>

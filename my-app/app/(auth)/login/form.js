@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/client'
 import TextField from '@/components/Field'
 import OAuthButtons from '@/components/OAuthButtons'
 import { useLanguage } from '@/components/LanguageContext'
+import { useToast } from '@/components/Toast'
+import { revealFirstError } from '@/lib/formFeedback'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -16,6 +18,7 @@ export default function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
+  const toast = useToast()
 
   const callbackError = searchParams.get('error')
     ? 'Authentication failed or the link expired. Please try again.'
@@ -35,13 +38,19 @@ export default function LoginForm() {
     else if (!emailPattern.test(email.trim())) nextErrors.email = 'Please enter a valid email address.'
     if (!password) nextErrors.password = 'Please enter your password.'
     setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
+    return nextErrors
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
     setServerError('')
-    if (!validate()) return
+    const nextErrors = validate()
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, ['email', 'password'])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(t(first))
+      return
+    }
 
     setIsLoading(true)
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -51,11 +60,12 @@ export default function LoginForm() {
     setIsLoading(false)
 
     if (error || !data?.user) {
-      setServerError(
+      const message =
         error?.message === 'Invalid login credentials'
           ? 'Email or password is incorrect.'
           : error?.message || 'Sign in failed. Please try again.'
-      )
+      setServerError(message)
+      toast.error(t(message))
       return
     }
 
@@ -176,6 +186,7 @@ export default function LoginForm() {
           disabled={isLoading}
           className="btn btn-cta w-full px-4"
         >
+          {isLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
           {isLoading ? t('Signing in…') : t('Sign in')}
         </button>
       </form>

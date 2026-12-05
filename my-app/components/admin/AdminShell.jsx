@@ -22,6 +22,7 @@ import {
 import { createClient } from '@/lib/supabase/client'
 import { EVENTS_BACKEND } from '@/lib/events'
 import { useLanguage } from '@/components/LanguageContext'
+import { useConfirm } from '@/components/ConfirmDialog'
 import LanguageToggle from '@/components/LanguageToggle'
 import Avatar from '@/components/Avatar'
 import Logo from '@/components/Logo'
@@ -55,6 +56,7 @@ function navActive(pathname, item) {
 
 export default function AdminShell({ children }) {
   const { t } = useLanguage()
+  const confirm = useConfirm()
   const pathname = usePathname()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -156,9 +158,17 @@ export default function AdminShell({ children }) {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut()
-    router.push('/admin/login')
-    router.refresh()
+    await confirm({
+      title: t('Log out'),
+      message: t('Are you sure you want to log out?'),
+      confirmText: t('Log out'),
+      danger: true,
+      onConfirm: async () => {
+        await supabase.auth.signOut()
+        router.push('/admin/login')
+        router.refresh()
+      },
+    })
   }
 
   const sidebar = (

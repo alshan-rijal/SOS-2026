@@ -8,6 +8,8 @@ import { createClient } from '@/lib/supabase/client'
 import TextField from '@/components/Field'
 import OAuthButtons from '@/components/OAuthButtons'
 import { useLanguage } from '@/components/LanguageContext'
+import { useToast } from '@/components/Toast'
+import { revealFirstError } from '@/lib/formFeedback'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -15,6 +17,7 @@ export default function RegisterForm() {
   const { t } = useLanguage()
   const router = useRouter()
   const supabase = createClient()
+  const toast = useToast()
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -40,14 +43,20 @@ export default function RegisterForm() {
     }
 
     setErrors(nextErrors)
-    return Object.keys(nextErrors).length === 0
+    return nextErrors
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
     setServerError('')
     setSuccessMessage('')
-    if (!validate()) return
+    const nextErrors = validate()
+    if (Object.keys(nextErrors).length > 0) {
+      revealFirstError(nextErrors, ['fullName', 'email', 'password'])
+      const first = Object.values(nextErrors).find(Boolean)
+      if (first) toast.error(t(first))
+      return
+    }
 
     setIsLoading(true)
     const { data, error } = await supabase.auth.signUp({
@@ -59,6 +68,7 @@ export default function RegisterForm() {
 
     if (error) {
       setServerError(error.message)
+      toast.error(t(error.message))
       return
     }
 
@@ -184,6 +194,7 @@ export default function RegisterForm() {
           disabled={isLoading}
           className="btn btn-cta w-full px-4"
         >
+          {isLoading ? <span className="btn-spinner" aria-hidden="true" /> : null}
           {isLoading ? t('Creating account…') : t('Create account')}
         </button>
       </form>
